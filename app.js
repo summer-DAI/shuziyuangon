@@ -9,12 +9,12 @@
   // -----------------------------------------------------------------
   // 1. 常量与配置
   // -----------------------------------------------------------------
-  const SMS_PRICE = 0.23;          // 短信单价 元/条
-  const EXP_MIN = 1000;            // 基础过滤：实验发送人数最小值
-  const CTRL_MIN = 1000;           // 有效 AB：对照组人数最小值
-  const TOL = 0.0002;              // 基本持平容差 = 0.02 个百分点
-  const MAX_MODULES_PER_POOL = 5;  // 每个策略池最多 5 个三级策略模块
-  const MAX_STRATS_PER_SIDE = 5;   // 每侧最多 5 条具体策略
+  const SMS_PRICE = 0.23;
+  const EXP_MIN = 1000;
+  const CTRL_MIN = 1000;
+  const TOL = 0.0002;
+  const MAX_MODULES_PER_POOL = 5;
+  const MAX_STRATS_PER_SIDE = 5;
 
   // 4 个手机品牌店铺 + 默认竞店关系
   const BRAND_SHOPS = [
@@ -39,8 +39,8 @@
       config: {
         target: '方太京东自营旗舰店',
         competitors: ['老板电器京东自营旗舰店'],
-        timing: '大促节点',
-        budget: 50000,
+        timing: '非大促节点',
+        budget: 20000,
         pools: [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }]
       }
     },
@@ -49,8 +49,8 @@
       file: 'reports/iqoo.html',
       tagline: '一加 VS IQOO · 大促节点',
       config: {
-        target: 'iQOO京东自营旗舰店',
-        competitors: ['一加手机京东自营旗舰店'],
+        target: '一加手机京东自营旗舰店',
+        competitors: ['iQOO京东自营旗舰店'],
         timing: '大促节点',
         budget: 50000,
         pools: [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }]
@@ -58,66 +58,77 @@
     }
   };
 
-  // 5 个一级任务标签
-  const TAGS = ['forecast', 'execute', 'strategy', 'review', 'content'];
-  const TAG_NAMES = {
-    forecast: '投前分析', execute: '营销执行', strategy: '营销策略',
-    review: '投后复盘', content: '内容生成'
+  // 全部店铺（手机 + 厨电）
+  const ALL_SHOPS = BRAND_SHOPS.concat([
+    '方太京东自营旗舰店', '老板电器京东自营旗舰店'
+  ]);
+
+  // 5 个专家
+  const EXPERTS = {
+    forecast: { name: '林初', role: '投前分析专家', avatar: '🧭', desc: '擅长转化瓶颈诊断｜竞对爆款监控｜客源流失排查' },
+    strategy: { name: '苏屿', role: '营销策略专家', avatar: '🎯', desc: '结合本店、竞店和行业数据发现机会，帮你制定营销策略' },
+    execute:  { name: '林野', role: '营销执行专家', avatar: '⚡', desc: '自动执行交给系统，精力留给策略' },
+    review:   { name: '沐辰', role: '投后复盘专家', avatar: '📊', desc: '搞定数据提取、处理、分析，为您提供专业、准确的复盘报告' },
+    content:  { name: '云栖', role: '内容生成专家', avatar: '✍️', desc: '帮你生成符合品牌调性、合规的文案，一键即用' }
   };
-
-  // 目标层级
-  const TARGET_OPTIONS = [
-    { v: '促转', layer: 'L1' },
-    { v: '拉新', layer: 'L1' },
-    { v: '老客', layer: 'L1' },
-    { v: '定向场景', layer: 'L1' },
-    { v: '竞品拉新', layer: 'AGG' },     // 业务聚合：一级=拉新 AND 二级以「拉新-竞品」开头
-    { v: '店铺高潜促转', layer: 'L2' },
-    { v: '品牌高潜促转', layer: 'L2' },
-    { v: '竞品拉新-摇摆', layer: 'L2' },
-    { v: '竞品拉新-全新', layer: 'L2' },
-    { v: '品类摇摆拉新', layer: 'L2' }
-  ];
-
-  // 引导提问
-  const GUIDE_QUESTIONS = [
-    '如何在预算有限的情况下提升大促转化率？',
-    '我和竞店相比应该优先抢哪些人群？',
-    '今年双 11 怎么分配预算？',
-    '新品上市怎么做冷启动？',
-    '如何提升老客复购率？'
-  ];
 
   // 报告模板
   const TEMPLATES = {
-    '增长': '请帮我做一份「增长密码」诊断：从 GMV / 流量 / 转化 / 客单价四个维度看自己当前的健康度，找出最该先补的板块。',
-    '竞品': '请做一份「知己知彼」分析：拆解核心竞店的活动节奏、价格策略、内容打法，找出可借鉴与差异化点。',
-    '大促': '请围绕今年大促做一份「预算最优解」方案：分阶段、分目标（拉新 / 促转 / 老客）的人群与预算分配。',
-    '新品': '请为新品上市做一份「从 0 到 1」冷启动方案：上市前后的拉新、种草、转化节奏与触达策略。',
-    '老客': '请做一份「唤醒沉睡」复购方案：老客召回、权益设计、复购提升的具体人群与触达节奏。'
+    budget:   '请帮我做一份「预算不知如何分配」分析：从店铺增长趋势、转化漏斗、流入流出三个角度，挖掘可投入的增长点。',
+    new:      '请帮我做一份「新品启航」分析：分析品类品牌相关度，挖掘适合我的新品类机会。',
+    comp:     '请帮我做一份「知己知彼」分析：拆解竞对新品态势、流入流出分析。',
+    content:  '请帮我批量生成一批「内容生成」文案：符合品牌调性、品类特征，合规可用。',
+    daily:    '请帮我做一份「日常复盘」分析：寻求营销策略优化方向。',
+    bigpromo: '请帮我做一份「大促多波次复盘」：识别异常波动、智能归因。'
+  };
+
+  // 执行步骤
+  const EXEC_STEPS = [
+    '正在理解你的营销目标',
+    '正在按三级策略分组并计算整体转化率',
+    '正在判断「人有我优/弱/无/有/基本持平」',
+    '正在挑选每侧的优秀策略并生成策略指纹',
+    '正在按策略池分配预算与人数',
+    '正在生成可视化报告'
+  ];
+
+  // 资产库 mock 数据
+  const ASSETS_INIT = {
+    kb: [
+      { id: 'kb1', name: '一加手机品牌调性手册', meta: '知识库 · 12 篇 · 2 天前', icon: '📘' },
+      { id: 'kb2', name: '京东 3C 类目大促节奏', meta: '知识库 · 8 篇 · 1 周前', icon: '📗' }
+    ],
+    memory: [
+      { id: 'mem1', name: '上次大促复盘要点', meta: '记忆库 · 一加 vs IQOO · 3 天前', icon: '🧠' },
+      { id: 'mem2', name: '高潜人群包偏好', meta: '记忆库 · 5 条 · 1 周前', icon: '🧠' }
+    ],
+    metric: [
+      { id: 'm1', name: 'GMV 增长趋势', meta: '数据指标库 · 12 个月 · 每日更新', icon: '📈' },
+      { id: 'm2', name: '用户转化漏斗', meta: '数据指标库 · 5 阶段 · 实时', icon: '📉' },
+      { id: 'm3', name: '流入流出分析', meta: '数据指标库 · TOP100 · 每日', icon: '🔁' }
+    ]
   };
 
   // -----------------------------------------------------------------
   // 2. 全局状态
   // -----------------------------------------------------------------
   const State = {
-    currentTag: 'strategy',
-    rawRows: [],                // 已加载的原始数据
+    rawRows: [],
     fileMeta: { name: '', size: 0, source: '' },
     presetDataset: null,        // 'fotile' | 'iqoo' | null
     config: {
-      target: 'OPPO京东自营旗舰店',
-      competitors: ['vivo京东自营旗舰店'],
-      timing: '大促节点',
-      budget: 500000,
-      pools: [
-        { type: '促转', ratio: 70 },
-        { type: '竞品拉新', ratio: 30 }
-      ],
-      natural: ''
+      target: '',
+      competitors: [],
+      timing: '',
+      budget: 0,
+      pools: []
     },
-    configApplied: false,       // 是否已点过「应用配置」
-    analysisResult: null
+    configApplied: false,
+    analysisResult: null,
+    currentExpert: 'strategy',
+    assets: JSON.parse(JSON.stringify(ASSETS_INIT)),
+    currentAssetsTab: 'kb',
+    chatMode: false
   };
 
   // -----------------------------------------------------------------
@@ -139,9 +150,7 @@
     if (!isFiniteNum(v)) return '—';
     return (Number(v) * 100).toFixed(d) + '%';
   }
-  function intNum(v) {
-    return Math.round(Number(v) || 0);
-  }
+  function intNum(v) { return Math.round(Number(v) || 0); }
   function fmtMoney(v) {
     if (!isFiniteNum(v)) return '—';
     const n = Number(v);
@@ -151,6 +160,12 @@
   function fmtInt(v) {
     if (!isFiniteNum(v)) return '—';
     return intNum(v).toLocaleString();
+  }
+  function escapeHtml(s) {
+    if (s === null || s === undefined) return '';
+    return String(s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function toast(msg, type) {
     const t = $('#toast');
@@ -197,7 +212,6 @@
     reader.readAsArrayBuffer(file);
   }
 
-  // 把任意来源的字段归一化成内部结构
   function normalizeRawRows(raw) {
     const aliasMap = {
       tag1: ['策略一级标签', '策略目的一级标签', 'tag1'],
@@ -297,206 +311,60 @@
   }
 
   // -----------------------------------------------------------------
-  // 5. 标签 & 弹窗
+  // 5. 专家卡片
   // -----------------------------------------------------------------
-  function bindTags() {
-    $$('.tag').forEach(el => {
-      el.onclick = () => {
-        $$('.tag').forEach(t => t.classList.remove('active'));
-        el.classList.add('active');
-        State.currentTag = el.dataset.tag;
-        const tagName = TAG_NAMES[State.currentTag] || '';
-        $('#nlInput').placeholder = State.currentTag === 'strategy'
-          ? '在这里问任何营销相关的问题…'
-          : '请描述你的' + tagName + '需求（数据 / 时段 / 目标等），可点击下方「竞品学习模式」配置详细参数';
-      };
-    });
-  }
-
-  // 竞品学习模式 弹窗
-  function bindLearnModal() {
-    // 触发按钮
-    $('#learnBtn').onclick = () => {
-      openLearnModal();
-    };
-    // 关闭按钮
-    $('#modalClose').onclick = () => closeLearnModal();
-    // 点击背景关闭
-    $('#learnModal').addEventListener('click', (e) => {
-      if (e.target.id === 'learnModal') closeLearnModal();
-    });
-    // ESC 关闭
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && $('#learnModal').classList.contains('show')) closeLearnModal();
-    });
-    // 重置
-    $('#resetBtn').onclick = resetStrategyForm;
-    // 应用配置
-    $('#applyConfigBtn').onclick = applyConfig;
-  }
-
-  function openLearnModal() {
-    renderStrategyForm();
-    $('#learnModal').classList.add('show');
-  }
-  function closeLearnModal() {
-    $('#learnModal').classList.remove('show');
-  }
-
-  function applyConfig() {
-    // 校验
-    const total = State.config.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
-    if (total !== 100) { toast('策略池占比合计必须等于 100%', 'error'); return; }
-    if (!State.config.target) { toast('请选择目标店铺', 'error'); return; }
-    if (!State.config.competitors.length) { toast('请至少选择 1 家竞店', 'error'); return; }
-    if (!(State.config.budget > 0)) { toast('预算必须大于 0', 'error'); return; }
-    State.configApplied = true;
-    closeLearnModal();
-    renderConfigChip();
-    toast('已应用配置', 'success');
-    // 自动滚回主区
-    document.querySelector('.content').scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function renderConfigChip() {
-    const chip = $('#configChip');
-    if (!chip) return;
-    if (!State.configApplied) { chip.style.display = 'none'; return; }
-    const cfg = State.config;
-    const total = cfg.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
-    const poolsStr = cfg.pools.map(p => p.type + p.ratio + '%').join('+');
-    const summary = cfg.target.replace('京东自营旗舰店', '') +
-      ' · ' + cfg.timing.replace('节点', '') +
-      ' · ' + (cfg.budget / 10000).toFixed(0) + '万' +
-      ' · ' + poolsStr;
-    chip.style.display = 'inline-flex';
-    chip.querySelector('.summary').textContent = summary;
-  }
-
-  function renderStrategyForm() {
-    // 目标店铺
-    const targetSel = $('#fTarget');
-    targetSel.innerHTML = BRAND_SHOPS.map(s => `<option value="${s}" ${s === State.config.target ? 'selected' : ''}>${s}</option>`).join('');
-    targetSel.onchange = () => {
-      State.config.target = targetSel.value;
-      // 自动设置默认竞店
-      const def = DEFAULT_COMPETITORS[State.config.target] || [];
-      State.config.competitors = def.slice();
-      renderCompetitors();
-    };
-    // 时机
-    $('#fTiming').value = State.config.timing;
-    $('#fTiming').onchange = (e) => State.config.timing = e.target.value;
-    // 预算
-    $('#fBudget').value = State.config.budget;
-    $('#fBudget').onchange = (e) => State.config.budget = Number(e.target.value) || 0;
-    // 竞店
-    renderCompetitors();
-    // 策略池
-    renderPools();
-    // 自然语言
-    $('#fNatural').value = State.config.natural;
-    $('#fNatural').oninput = (e) => State.config.natural = e.target.value;
-    // 按钮
-    $('#addPoolBtn').onclick = addPool;
-  }
-
-  function renderCompetitors() {
-    const wrap = $('#fCompetitors');
-    const opts = BRAND_SHOPS.filter(s => s !== State.config.target);
-    wrap.innerHTML = '';
-    // 已选 chips
-    State.config.competitors.forEach(c => {
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.innerHTML = `${escapeHtml(c)} <button title="移除">×</button>`;
-      chip.querySelector('button').onclick = () => {
-        State.config.competitors = State.config.competitors.filter(x => x !== c);
-        renderCompetitors();
-      };
-      wrap.appendChild(chip);
-    });
-    // 下拉添加
-    const sel = document.createElement('select');
-    sel.innerHTML = `<option value="">+ 添加竞店</option>` +
-      opts.filter(o => !State.config.competitors.includes(o))
-        .map(o => `<option value="${o}">${o}</option>`).join('');
-    sel.onchange = () => {
-      if (sel.value) {
-        State.config.competitors.push(sel.value);
-        renderCompetitors();
+  function bindExperts() {
+    $$('.expert-card').forEach(card => {
+      const expertKey = card.dataset.expert;
+      // 点击卡片（除按钮外）切换 active
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.expert-summon')) return; // 按钮单独处理
+        $$('.expert-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        State.currentExpert = expertKey;
+        fillInputFromExpert(expertKey);
+      });
+      // 召唤按钮
+      const summonBtn = card.querySelector('.expert-summon');
+      if (summonBtn) {
+        summonBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          $$('.expert-card').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          State.currentExpert = expertKey;
+          fillInputFromExpert(expertKey);
+          $('#nlInput').focus();
+        });
       }
-    };
-    wrap.appendChild(sel);
-  }
-
-  function renderPools() {
-    const list = $('#poolList');
-    list.innerHTML = '';
-    State.config.pools.forEach((p, idx) => {
-      const row = document.createElement('div');
-      row.className = 'pool-row';
-      row.innerHTML = `
-        <select>
-          ${TARGET_OPTIONS.map(o => `<option value="${o.v}" ${o.v === p.type ? 'selected' : ''}>${o.v}${o.layer === 'AGG' ? '（聚合）' : ''}</option>`).join('')}
-        </select>
-        <input type="number" value="${p.ratio}" min="0" max="100" step="5" />
-        <button class="remove" title="删除">×</button>`;
-      row.querySelector('select').onchange = (e) => { State.config.pools[idx].type = e.target.value; };
-      row.querySelector('input').oninput = (e) => { State.config.pools[idx].ratio = Number(e.target.value) || 0; updateRatioHint(); };
-      row.querySelector('.remove').onclick = () => { State.config.pools.splice(idx, 1); renderPools(); updateRatioHint(); };
-      list.appendChild(row);
     });
-    updateRatioHint();
   }
 
-  function addPool() {
-    State.config.pools.push({ type: '老客', ratio: 0 });
-    renderPools();
-  }
-  function resetStrategyForm() {
-    State.config = {
-      target: 'OPPO京东自营旗舰店',
-      competitors: ['vivo京东自营旗舰店'],
-      timing: '大促节点',
-      budget: 500000,
-      pools: [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }],
-      natural: ''
+  function fillInputFromExpert(key) {
+    const cfg = State.configApplied ? State.config : null;
+    const target = cfg && cfg.target ? cfg.target.replace('京东自营旗舰店', '') : '一加';
+    const timing = cfg && cfg.timing ? cfg.timing.replace('节点', '') : '大促';
+    const budget = cfg && cfg.budget ? (cfg.budget / 10000).toFixed(0) + '万' : '5万';
+    const ratio = cfg && cfg.pools && cfg.pools.length
+      ? cfg.pools.map(p => p.type + p.ratio + '%').join('+')
+      : '促转70%+拉新30%';
+    const templateMap = {
+      forecast: `请帮我做一份「投前分析」：从转化瓶颈诊断、竞对爆款监控、客源流失排查三个角度，看${target}目前最该先补的板块。`,
+      strategy: `请帮我制定营销策略：我的店铺是${target}，需要在「${timing}」节点投放，预算总共「${budget}元」以「${ratio}」为目标，请结合本店、竞店和行业数据给出建议。`,
+      execute:  `请帮我执行营销策略：自动执行交给系统，精力留给策略（目标店铺：${target}）。`,
+      review:   `请帮我做一份「投后复盘」：搞定数据提取、处理、分析，为${target}提供专业、准确的复盘报告。`,
+      content:  `请帮我生成内容：符合${target}品牌调性、合规的文案，一键即用。`
     };
-    renderStrategyForm();
-  }
-  function updateRatioHint() {
-    const total = State.config.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
-    const h = $('#ratioHint');
-    h.textContent = '占比合计 ' + total + '%';
-    h.className = 'ratio-hint ' + (total === 100 ? 'ok' : 'warn');
+    const input = $('#nlInput');
+    input.value = templateMap[key] || '';
+    input.focus();
   }
 
   // -----------------------------------------------------------------
-  // 6. 模板 / 引导提问
+  // 6. 引导提问 & 报告模板
   // -----------------------------------------------------------------
-  function bindTemplates() {
-    $$('.tpl-card').forEach(t => {
-      t.onclick = () => {
-        const tplKey = t.dataset.tpl;
-        const tplName = t.querySelector('.tpl-name').textContent;
-        const input = $('#nlInput');
-        input.value = TEMPLATES[tplKey] || ('请使用「' + tplName + '」模板生成策略');
-        input.focus();
-        toast('已带入模板：' + tplName);
-        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      };
-    });
-  }
   function bindGuideQuestions() {
     $$('#guideFloat .guide-chip').forEach(g => {
       g.onclick = () => {
-        // 自动切换到营销策略
-        if (State.currentTag !== 'strategy') {
-          $$('.tag').forEach(t => t.classList.remove('active'));
-          document.querySelector('.tag[data-tag="strategy"]').classList.add('active');
-          State.currentTag = 'strategy';
-        }
         const input = $('#nlInput');
         input.value = g.dataset.q;
         input.focus();
@@ -505,32 +373,43 @@
       };
     });
   }
+  function bindTemplates() {
+    $$('.tpl-card').forEach(t => {
+      t.onclick = () => {
+        const tplKey = t.dataset.tpl;
+        const tplName = t.querySelector('.tpl-name').textContent;
+        const input = $('#nlInput');
+        input.value = TEMPLATES[tplKey] || ('请使用「' + tplName + '」模板生成');
+        input.focus();
+        toast('已带入模板：' + tplName);
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    });
+  }
 
   // -----------------------------------------------------------------
-  // 7. 文件上传交互 + 数据源选择
+  // 7. 上传 & 数据源下拉
   // -----------------------------------------------------------------
   function bindUpload() {
     const input = $('#fileInput');
-    const uploadBtn = $('#uploadBtn');
     const select = $('#dataSourceSelect');
 
-    // 数据源下拉
     select.onchange = (e) => {
       const val = e.target.value;
       if (val === 'local') {
-        clearPresetDataset();
-        uploadBtn.style.display = 'inline-flex';
+        // 弹出文件选择器（上传 icon 移动到此）
+        input.click();
+        // 不切换 select
+        select.value = State.presetDataset || 'local';
       } else {
         selectPresetDataset(val);
-        uploadBtn.style.display = 'none';
       }
     };
 
-    uploadBtn.onclick = () => input.click();
     input.onchange = (e) => {
       const f = e.target.files[0];
       if (f) loadUploadedFile(f);
-      e.target.value = ''; // 允许重复上传同名文件
+      e.target.value = '';
     };
   }
 
@@ -542,14 +421,17 @@
     State.configApplied = true;
     renderPresetChip();
     renderConfigChip();
-    toast('已选择：' + preset.label, 'success');
+    $('#dataSourceSelect').value = key;
+    toast('已选择：' + preset.label + '，已自动配置竞品学习参数', 'success');
   }
 
   function clearPresetDataset() {
     State.presetDataset = null;
-    $('#dataSourceSelect').value = 'local';
+    State.configApplied = false;
+    State.config = { target: '', competitors: [], timing: '', budget: 0, pools: [] };
     renderPresetChip();
-    uploadBtn.style.display = 'inline-flex';
+    renderConfigChip();
+    $('#dataSourceSelect').value = 'local';
   }
 
   function renderPresetChip() {
@@ -578,105 +460,659 @@
   }
 
   // -----------------------------------------------------------------
-  // 8. 任务执行流程
+  // 8. 竞品学习模式 弹窗
   // -----------------------------------------------------------------
-  const EXEC_STEPS = [
-    '正在理解你的营销目标',
-    '正在校验数据完整性',
-    '正在按三级策略分组并计算整体转化率',
-    '正在判断「人有我优/弱/无/有/基本持平」',
-    '正在挑选每侧的优秀策略并生成策略指纹',
-    '正在按策略池分配预算与人数',
-    '正在生成可视化报告'
-  ];
-  function runStrategyFlow() {
-    // 预设数据集模式：跳过数据校验，直接执行
-    if (State.presetDataset) {
-      const p = PRESET_REPORTS[State.presetDataset];
-      showExec(p.label);
-      setTimeout(() => stepExec(0), 300);
-      return;
-    }
+  function bindLearnModal() {
+    $('#learnBtn').onclick = () => openLearnModal();
+    $('#modalClose').onclick = () => closeLearnModal();
+    $('#learnModal').addEventListener('click', (e) => {
+      if (e.target.id === 'learnModal') closeLearnModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('#learnModal').classList.contains('show')) closeLearnModal();
+    });
+    $('#resetBtn').onclick = resetStrategyForm;
+    $('#applyConfigBtn').onclick = applyConfig;
+  }
 
-    // 校验
-    if (!State.rawRows.length) {
-      toast('请先上传数据', 'error');
-      $('#fileInput').click();
-      return;
-    }
-    if (!State.configApplied) {
-      toast('请先点击「竞品学习模式」完成配置', 'error');
-      openLearnModal();
-      return;
-    }
+  function openLearnModal() {
+    renderStrategyForm();
+    $('#learnModal').classList.add('show');
+  }
+  function closeLearnModal() {
+    $('#learnModal').classList.remove('show');
+  }
+
+  function applyConfig() {
     const total = State.config.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
-    if (total !== 100) { toast('策略池占比合计必须等于 100%', 'error'); openLearnModal(); return; }
-    if (!State.config.target) { toast('请选择目标店铺', 'error'); openLearnModal(); return; }
-    if (!State.config.competitors.length) { toast('请至少选择 1 家竞店', 'error'); openLearnModal(); return; }
-    if (!(State.config.budget > 0)) { toast('预算必须大于 0', 'error'); openLearnModal(); return; }
-
-    showExec();
-    setTimeout(() => stepExec(0), 300);
+    if (total !== 100) { toast('策略池占比合计必须等于 100%', 'error'); return; }
+    if (!State.config.target) { toast('请选择目标店铺', 'error'); return; }
+    if (!State.config.competitors.length) { toast('请至少选择 1 家竞店', 'error'); return; }
+    if (!(State.config.budget > 0)) { toast('预算必须大于 0', 'error'); return; }
+    if (!State.config.timing) { toast('请选择投放时机', 'error'); return; }
+    State.configApplied = true;
+    closeLearnModal();
+    renderConfigChip();
+    toast('已应用配置', 'success');
   }
 
-  function showExec(presetLabel) {
-    $('#execOverlay').classList.add('show');
-    if (presetLabel) {
-      $('#execTaskTitle').textContent = '正在生成「' + presetLabel + '」策略报告…';
-    } else {
-      $('#execTaskTitle').textContent = '为「' + State.config.target + '」生成' + State.config.timing + '营销策略方案…';
+  function renderConfigChip() {
+    const chip = $('#configChip');
+    if (!chip) return;
+    if (!State.configApplied) { chip.style.display = 'none'; return; }
+    const cfg = State.config;
+    const total = cfg.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
+    const poolsStr = cfg.pools.map(p => p.type + p.ratio + '%').join('+');
+    const summary = cfg.target.replace('京东自营旗舰店', '') +
+      ' · ' + cfg.timing.replace('节点', '') +
+      ' · ' + (cfg.budget / 10000).toFixed(0) + '万' +
+      ' · ' + poolsStr;
+    chip.style.display = 'inline-flex';
+    chip.querySelector('.summary').textContent = summary;
+  }
+
+  function renderStrategyForm() {
+    const targetSel = $('#fTarget');
+    // 目标店铺：下拉所有店铺；如果有预设/已应用则锁定当前值
+    const allTargets = State.presetDataset
+      ? ALL_SHOPS.filter(s => s !== State.config.target)
+      : ALL_SHOPS;
+    targetSel.innerHTML = '<option value="">-- 请选择目标店铺 --</option>' +
+      ALL_SHOPS.map(s => `<option value="${s}" ${s === State.config.target ? 'selected' : ''}>${s}</option>`).join('');
+    targetSel.disabled = !!State.presetDataset;
+    targetSel.onchange = () => {
+      State.config.target = targetSel.value;
+      // 自动设置默认竞店
+      const def = DEFAULT_COMPETITORS[State.config.target] || [];
+      State.config.competitors = def.slice();
+      renderCompetitors();
+    };
+
+    // 时机：未选预设时空白
+    $('#fTiming').value = State.config.timing || '';
+    $('#fTiming').disabled = !!State.presetDataset;
+    $('#fTiming').onchange = (e) => State.config.timing = e.target.value;
+
+    // 预算：未选预设时空白
+    $('#fBudget').value = State.config.budget || '';
+    $('#fBudget').disabled = !!State.presetDataset;
+    $('#fBudget').onchange = (e) => State.config.budget = Number(e.target.value) || 0;
+
+    // 竞店
+    renderCompetitors();
+
+    // 策略池：未选预设时为空，已选预设时显示
+    if (State.presetDataset) {
+      // 保持现有 pools
+    } else if (!State.configApplied) {
+      State.config.pools = [];
     }
-    $('#execBar').style.width = '0%';
-    $('#execBar').style.width = '0%';
-    const steps = $('#execSteps');
-    steps.innerHTML = EXEC_STEPS.map((s, i) => `
-      <div class="exec-step" data-step="${i}">
-        <div class="dot"></div>
-        <div>${s}</div>
-      </div>`).join('');
+    renderPools();
+
+    // 按钮
+    $('#addPoolBtn').onclick = addPool;
   }
-  function stepExec(i) {
-    if (i >= EXEC_STEPS.length) {
-      finishExec();
+
+  function renderCompetitors() {
+    const wrap = $('#fCompetitors');
+    const opts = ALL_SHOPS.filter(s => s !== State.config.target);
+    wrap.innerHTML = '';
+    if (!State.config.target) {
+      // 占位
+      const ph = document.createElement('span');
+      ph.className = 'placeholder';
+      ph.textContent = '请先选择目标店铺';
+      wrap.appendChild(ph);
       return;
     }
-    const steps = $$('.exec-step');
-    if (i > 0) {
-      steps[i - 1].classList.remove('active');
-      steps[i - 1].classList.add('done');
-    }
-    steps[i].classList.add('active');
-    $('#execBar').style.width = (((i + 1) / EXEC_STEPS.length) * 100) + '%';
-    setTimeout(() => stepExec(i + 1), 350 + Math.random() * 250);
-  }
-  function finishExec() {
-    try {
-      if (State.presetDataset) {
-        renderPresetReport(State.presetDataset);
-      } else {
-        State.analysisResult = analyze();
-        renderReport(State.analysisResult);
+    State.config.competitors.forEach(c => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.innerHTML = `${escapeHtml(c)} <button title="移除">×</button>`;
+      chip.querySelector('button').onclick = () => {
+        State.config.competitors = State.config.competitors.filter(x => x !== c);
+        renderCompetitors();
+      };
+      wrap.appendChild(chip);
+    });
+    const sel = document.createElement('select');
+    sel.innerHTML = `<option value="">+ 添加竞店</option>` +
+      opts.filter(o => !State.config.competitors.includes(o))
+        .map(o => `<option value="${o}">${o}</option>`).join('');
+    sel.onchange = () => {
+      if (sel.value) {
+        State.config.competitors.push(sel.value);
+        renderCompetitors();
       }
-      $('#execOverlay').classList.remove('show');
-      $('#reportOverlay').classList.add('show');
+    };
+    wrap.appendChild(sel);
+  }
+
+  function renderPools() {
+    const list = $('#poolList');
+    list.innerHTML = '';
+    if (!State.config.pools.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.style.padding = '14px';
+      empty.textContent = '尚未添加策略池';
+      list.appendChild(empty);
+      updateRatioHint();
+      return;
+    }
+    State.config.pools.forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'pool-row';
+      row.innerHTML = `
+        <select>
+          ${POOL_OPTIONS.map(o => `<option value="${o.v}" ${o.v === p.type ? 'selected' : ''}>${o.v}${o.layer === 'AGG' ? '（聚合）' : ''}</option>`).join('')}
+        </select>
+        <input type="number" value="${p.ratio}" min="0" max="100" step="5" />
+        <button class="remove" title="删除">×</button>`;
+      row.querySelector('select').onchange = (e) => { State.config.pools[idx].type = e.target.value; };
+      row.querySelector('input').oninput = (e) => { State.config.pools[idx].ratio = Number(e.target.value) || 0; updateRatioHint(); };
+      row.querySelector('.remove').onclick = () => { State.config.pools.splice(idx, 1); renderPools(); updateRatioHint(); };
+      list.appendChild(row);
+    });
+    updateRatioHint();
+  }
+
+  // 策略池选项（精简）
+  const POOL_OPTIONS = [
+    { v: '促转', layer: 'L1' },
+    { v: '拉新', layer: 'L1' },
+    { v: '老客', layer: 'L1' },
+    { v: '定向场景', layer: 'L1' },
+    { v: '竞品拉新', layer: 'AGG' },
+    { v: '店铺高潜促转', layer: 'L2' },
+    { v: '品牌高潜促转', layer: 'L2' },
+    { v: '竞品拉新-摇摆', layer: 'L2' },
+    { v: '竞品拉新-全新', layer: 'L2' },
+    { v: '品类摇摆拉新', layer: 'L2' }
+  ];
+
+  function addPool() {
+    State.config.pools.push({ type: '老客', ratio: 0 });
+    renderPools();
+  }
+  function resetStrategyForm() {
+    if (State.presetDataset) {
+      // 重置为当前预设的配置
+      State.config = JSON.parse(JSON.stringify(PRESET_REPORTS[State.presetDataset].config));
+    } else {
+      State.config = {
+        target: '', competitors: [], timing: '', budget: 0, pools: []
+      };
+    }
+    State.configApplied = false;
+    renderStrategyForm();
+  }
+  function updateRatioHint() {
+    const total = State.config.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
+    const h = $('#ratioHint');
+    h.textContent = '占比合计 ' + total + '%';
+    h.className = 'ratio-hint ' + (total === 100 ? 'ok' : 'warn');
+  }
+
+  // -----------------------------------------------------------------
+  // 9. 资产库 弹窗
+  // -----------------------------------------------------------------
+  function bindAssets() {
+    const navItem = $('#assetsNavItem');
+    const sublist = $('#assetsSublist');
+
+    navItem.addEventListener('click', () => {
+      navItem.classList.toggle('expanded');
+    });
+
+    $$('.nav-subitem').forEach(s => {
+      s.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openAssetsModal(s.dataset.assets);
+      });
+    });
+
+    // tabs
+    $$('.assets-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        $$('.assets-tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        State.currentAssetsTab = t.dataset.assetsTab;
+        renderAssetsList();
+      });
+    });
+
+    $('#assetsModalClose').onclick = () => $('#assetsModal').classList.remove('show');
+    $('#assetsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'assetsModal') $('#assetsModal').classList.remove('show');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('#assetsModal').classList.contains('show')) $('#assetsModal').classList.remove('show');
+    });
+
+    $('#assetsAddBtn').onclick = () => {
+      const tab = State.currentAssetsTab;
+      const tabName = { kb: '知识', memory: '记忆', metric: '指标' }[tab];
+      const name = prompt('请输入' + tabName + '库资产名称：');
+      if (!name) return;
+      const id = tab + '_' + Date.now();
+      const iconMap = { kb: '📘', memory: '🧠', metric: '📊' };
+      const metaPrefix = { kb: '知识库', memory: '记忆库', metric: '数据指标库' }[tab];
+      State.assets[tab].unshift({
+        id, name,
+        meta: metaPrefix + ' · 刚刚',
+        icon: iconMap[tab]
+      });
+      renderAssetCounts();
+      renderAssetsList();
+      toast('已新增：' + name, 'success');
+    };
+  }
+
+  function openAssetsModal(tab) {
+    State.currentAssetsTab = tab || 'kb';
+    $$('.assets-tab').forEach(t => t.classList.toggle('active', t.dataset.assetsTab === State.currentAssetsTab));
+    renderAssetCounts();
+    renderAssetsList();
+    $('#assetsModal').classList.add('show');
+  }
+
+  function renderAssetCounts() {
+    $('#countKb').textContent = State.assets.kb.length;
+    $('#countMemory').textContent = State.assets.memory.length;
+    $('#countMetric').textContent = State.assets.metric.length;
+  }
+
+  function renderAssetsList() {
+    const list = $('#assetsList');
+    const items = State.assets[State.currentAssetsTab] || [];
+    if (!items.length) {
+      list.innerHTML = `<div class="assets-empty">
+        <div class="emoji">📂</div>
+        <div>暂无资产，点击右上角「新增」添加</div>
+      </div>`;
+      return;
+    }
+    const iconClass = { kb: 'kb', memory: 'mem', metric: 'metric' }[State.currentAssetsTab];
+    list.innerHTML = items.map(it => `
+      <div class="asset-item">
+        <div class="asset-icon ${iconClass}">${it.icon || '📄'}</div>
+        <div class="asset-info">
+          <div class="asset-name">${escapeHtml(it.name)}</div>
+          <div class="asset-meta">${escapeHtml(it.meta)}</div>
+        </div>
+        <div class="asset-actions">
+          <button class="asset-action-btn" data-act="view" data-id="${it.id}">查看</button>
+          <button class="asset-action-btn danger" data-act="del" data-id="${it.id}">删除</button>
+        </div>
+      </div>
+    `).join('');
+    list.querySelectorAll('.asset-action-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        const act = btn.dataset.act;
+        const id = btn.dataset.id;
+        if (act === 'del') {
+          State.assets[State.currentAssetsTab] =
+            State.assets[State.currentAssetsTab].filter(x => x.id !== id);
+          renderAssetCounts();
+          renderAssetsList();
+          toast('已删除');
+        } else {
+          toast('查看 ' + id);
+        }
+      };
+    });
+  }
+
+  // -----------------------------------------------------------------
+  // 10. 我的技能 弹窗
+  // -----------------------------------------------------------------
+  function bindSkills() {
+    $('#skillsBtn').onclick = () => $('#skillsModal').classList.add('show');
+    $('#skillsModalClose').onclick = () => $('#skillsModal').classList.remove('show');
+    $('#skillsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'skillsModal') $('#skillsModal').classList.remove('show');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('#skillsModal').classList.contains('show')) $('#skillsModal').classList.remove('show');
+    });
+    $$('.skill-item .toggle').forEach(t => {
+      t.onclick = () => {
+        t.classList.toggle('off');
+        t.dataset.on = t.classList.contains('off') ? 'false' : 'true';
+      };
+    });
+  }
+
+  // -----------------------------------------------------------------
+  // 11. 自动补全浮窗
+  // -----------------------------------------------------------------
+  function bindAutoComplete() {
+    const input = $('#nlInput');
+    const popup = $('#autoCompletePopup');
+    const acClose = $('#acClose');
+
+    let acDismissed = false;
+    let acShown = false;
+
+    function showAc() {
+      if (acDismissed) return;
+      const val = (input.value || '').trim();
+      // 触发条件：包含"店铺/策略/制定/营销"等关键词 且 长度 > 4
+      const trigger = /(店铺|策略|制定|营销|帮我|如何|怎么|分析|投放|竞品|复盘|内容)/.test(val) && val.length >= 4;
+      if (!trigger) {
+        hideAc();
+        return;
+      }
+      popup.classList.add('show');
+      acShown = true;
+    }
+    function hideAc() {
+      popup.classList.remove('show');
+      acShown = false;
+    }
+
+    input.addEventListener('input', () => {
+      // 用户开始编辑，重新启用（如果之前关掉过）
+      // 但保留用户主动 dismiss 的状态
+      showAc();
+    });
+    input.addEventListener('focus', showAc);
+    input.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (!popup.matches(':hover')) hideAc();
+      }, 200);
+    });
+
+    acClose.addEventListener('click', () => {
+      hideAc();
+      acDismissed = true;
+    });
+
+    $$('.autocomplete-popup .ac-item').forEach(it => {
+      it.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        input.value = it.dataset.ac;
+        input.focus();
+        hideAc();
+        toast('已填入推荐话术');
+      });
+    });
+  }
+
+  // -----------------------------------------------------------------
+  // 12. 任务执行流程（对话式）
+  // -----------------------------------------------------------------
+  function switchToChat() {
+    State.chatMode = true;
+    $('#homeView').classList.add('hide');
+    $('#chatView').classList.add('show');
+    $('#chatStream').innerHTML = '';
+  }
+  function switchToHome() {
+    State.chatMode = false;
+    $('#homeView').classList.remove('hide');
+    $('#chatView').classList.remove('show');
+    $('#chatStream').innerHTML = '';
+  }
+
+  function appendUserMsg(text) {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg user';
+    wrap.innerHTML = `
+      <div class="avatar">林</div>
+      <div class="bubble">${escapeHtml(text)}<div class="meta">${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</div></div>
+    `;
+    $('#chatStream').appendChild(wrap);
+    scrollChat();
+  }
+
+  function appendStatusBlock() {
+    const wrap = document.createElement('div');
+    wrap.className = 'status-block';
+    wrap.innerHTML = `
+      <div class="avatar">${EXPERTS[State.currentExpert].avatar}</div>
+      <div class="panel" id="statusPanel">
+        <div class="status-row searching" data-step="-1">
+          <div class="icon"></div>
+          <div>正在搜索全网数据，为您匹配最佳的店铺…</div>
+        </div>
+      </div>
+    `;
+    $('#chatStream').appendChild(wrap);
+    scrollChat();
+    return wrap.querySelector('#statusPanel');
+  }
+
+  function appendStatusStep(panel, text, state) {
+    const row = document.createElement('div');
+    row.className = 'status-row ' + (state || '');
+    row.innerHTML = `<div class="icon"></div><div>${escapeHtml(text)}</div>`;
+    panel.appendChild(row);
+    scrollChat();
+  }
+
+  function appendClarifyPanel() {
+    const wrap = document.createElement('div');
+    wrap.className = 'clarify-card';
+    wrap.innerHTML = `
+      <div class="avatar">${EXPERTS[State.currentExpert].avatar}</div>
+      <div class="panel">
+        <div class="clarify-q">已为您在全网匹配到了适合的竞店，您需要指定<b>竞品店铺</b>吗？</div>
+        <div class="clarify-options">
+          <div class="clarify-opt" data-opt="OPPO">
+            <span class="opt-tag">A</span>
+            <span class="opt-name">OPPO京东自营旗舰店</span>
+          </div>
+          <div class="clarify-opt" data-opt="VIVO">
+            <span class="opt-tag">B</span>
+            <span class="opt-name">VIVO京东自营旗舰店</span>
+          </div>
+          <div class="clarify-opt" data-opt="manual">
+            <span class="opt-tag">C</span>
+            <span class="opt-name">手动补充</span>
+          </div>
+        </div>
+      </div>
+    `;
+    $('#chatStream').appendChild(wrap);
+    scrollChat();
+    // bind
+    wrap.querySelectorAll('.clarify-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const key = opt.dataset.opt;
+        wrap.remove();
+        if (key === 'manual') {
+          // 切回首页让用户继续填写
+          appendBotText('好的，请在输入框中告诉我您想要指定的竞品店铺，我再继续为您分析。');
+          switchToHome();
+          $('#nlInput').value = '我希望指定竞品店铺为：';
+          $('#nlInput').focus();
+        } else {
+          const map = { OPPO: 'OPPO京东自营旗舰店', VIVO: 'VIVO京东自营旗舰店' };
+          const competitor = map[key];
+          // 用默认目标 + 选中的竞店继续
+          State.config = {
+            target: State.config.target || '一加手机京东自营旗舰店',
+            competitors: [competitor],
+            timing: State.config.timing || '大促节点',
+            budget: State.config.budget || 50000,
+            pools: State.config.pools.length ? State.config.pools : [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }]
+          };
+          State.configApplied = true;
+          renderConfigChip();
+          appendBotText('已为您指定竞品店铺：' + competitor + '。继续为您生成策略方案…');
+          // 继续执行
+          setTimeout(() => continueAfterClarify(), 600);
+        }
+      });
+    });
+  }
+
+  function appendBotText(text) {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg bot';
+    wrap.innerHTML = `
+      <div class="avatar">${EXPERTS[State.currentExpert].avatar}</div>
+      <div class="bubble">${escapeHtml(text)}</div>
+    `;
+    $('#chatStream').appendChild(wrap);
+    scrollChat();
+  }
+
+  function appendProductCard(res) {
+    const wrap = document.createElement('div');
+    wrap.className = 'product-card';
+    const fileName = (State.presetDataset ? PRESET_REPORTS[State.presetDataset].label : State.config.target.replace('京东自营旗舰店', '')) + '_' + (State.config.timing || '大促') + '_v1.html';
+    wrap.innerHTML = `
+      <div class="avatar">${EXPERTS[State.currentExpert].avatar}</div>
+      <div class="panel">
+        <div class="product-header">📦 报告生成完成</div>
+        <div class="product-list">
+          <div class="product-row" data-act="open-split">
+            <div class="ico">📄</div>
+            <div class="name">报告_${escapeHtml(fileName)}</div>
+            <div class="actions">
+              <button class="act-btn" data-act="open-split" title="分屏查看">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg>
+              </button>
+              <button class="act-btn" data-act="open-full" title="全屏">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4M21 9V5a2 2 0 0 0-2-2h-4M3 15v4a2 2 0 0 0 2 2h4M15 21h4a2 2 0 0 0 2-2v-4"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    $('#chatStream').appendChild(wrap);
+    scrollChat();
+
+    // 绑定
+    wrap.querySelectorAll('[data-act]').forEach(el => {
+      el.addEventListener('click', () => {
+        const act = el.dataset.act;
+        if (act === 'open-split' || act === 'open-full') {
+          // 渲染报告
+          renderSplitView(res, act === 'open-full');
+        }
+      });
+    });
+  }
+
+  function scrollChat() {
+    const c = document.querySelector('.content');
+    c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' });
+  }
+
+  function runStrategyFlow() {
+    const userText = $('#nlInput').value.trim() || '请帮我做一份营销策略规划';
+    // 切换到对话视图
+    switchToChat();
+    appendUserMsg(userText);
+    // 如果当前是 strategy 专家或文本中含策略/分析词，保持，否则默认 strategy
+    if (!['forecast','strategy','execute','review','content'].includes(State.currentExpert)) {
+      State.currentExpert = 'strategy';
+    }
+    setTimeout(() => {
+      // 搜索状态
+      const panel = appendStatusBlock();
+      setTimeout(() => {
+        // 搜索完成：判断是否需要澄清
+        const needClarify = !State.configApplied && !State.presetDataset;
+        if (needClarify) {
+          panel.remove();
+          appendClarifyPanel();
+        } else {
+          // 直接进入执行
+          startExecutionSteps(panel);
+        }
+      }, 1500);
+    }, 300);
+  }
+
+  function continueAfterClarify() {
+    const panel = appendStatusBlock();
+    startExecutionSteps(panel);
+  }
+
+  function startExecutionSteps(panel) {
+    // 移除 searching 行
+    const searching = panel.querySelector('.status-row.searching');
+    if (searching) searching.remove();
+    // 加 done 占位
+    EXEC_STEPS.forEach((s, i) => {
+      appendStatusStep(panel, s, '');
+    });
+    const rows = panel.querySelectorAll('.status-row');
+    let i = 0;
+    function next() {
+      if (i >= rows.length) {
+        finishChatRun();
+        return;
+      }
+      if (i > 0) {
+        rows[i - 1].classList.remove('active');
+        rows[i - 1].classList.add('done');
+      }
+      rows[i].classList.add('active');
+      setTimeout(() => {
+        i++;
+        next();
+      }, 380 + Math.random() * 240);
+    }
+    next();
+  }
+
+  function finishChatRun() {
+    try {
+      let res;
+      if (State.presetDataset) {
+        res = { presetDataset: State.presetDataset };
+        appendProductCard(res);
+        return;
+      }
+      // 校验 - 兼容未配置
+      if (!State.configApplied) {
+        // 用一加 + OPPO + 大促 + 5万 + 70/30 默认
+        State.config = {
+          target: '一加手机京东自营旗舰店',
+          competitors: ['OPPO京东自营旗舰店'],
+          timing: '大促节点',
+          budget: 50000,
+          pools: [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }]
+        };
+        State.configApplied = true;
+        renderConfigChip();
+      }
+      if (!State.rawRows.length) {
+        // 自动加载示例数据
+        fetch('data/sample_data.json').then(r => r.json()).then(rows => {
+          setLoadedData(rows, { name: 'oppo vivo 手机策略数据 0717.xlsx', size: 1790368, source: '示例数据' });
+          const result = analyze();
+          State.analysisResult = result;
+          appendProductCard(result);
+        }).catch(err => {
+          console.error(err);
+          appendBotText('数据加载失败：' + err.message);
+        });
+        return;
+      }
+      const result = analyze();
+      State.analysisResult = result;
+      appendProductCard(result);
     } catch (e) {
       console.error(e);
-      toast('分析过程出错：' + e.message, 'error');
-      $('#execOverlay').classList.remove('show');
+      appendBotText('分析过程出错：' + e.message);
     }
   }
-  window.cancelExec = function () {
-    $('#execOverlay').classList.remove('show');
-  };
 
   // -----------------------------------------------------------------
-  // 9. 分析引擎（核心）
+  // 13. 分析引擎（核心，保持不变）
   // -----------------------------------------------------------------
   function analyze() {
     const cfg = State.config;
     const rows = State.rawRows;
 
-    // 9.1 标准化时机
     function normTiming(t) {
       if (!t) return null;
       if (String(t).includes('非大促')) return '非大促节点';
@@ -684,25 +1120,21 @@
     }
     const normedRows = rows.map(r => ({ ...r, _timing: normTiming(r.timing) }));
 
-    // 9.2 标签完整性
     const tagComplete = normedRows.filter(r =>
       r.tag1 && r.tag2 && r.tag3 && !String(r.tag1).includes('无法判断')
     );
 
-    // 9.3 手机品类判断
     const phoneRows = tagComplete.filter(r => {
       if (r.cat3) return r.cat3 === '手机';
       if (r.cat2) return r.cat2 === '手机';
       return r.cat1 === '手机通讯';
     });
 
-    // 9.4 整体基础过滤
     const allPoolRows = phoneRows.filter(r =>
       isFiniteNum(r.exp_sent) && r.exp_sent >= EXP_MIN &&
       r._timing === cfg.timing
     );
 
-    // 9.5 检查策略池目标重叠
     const targetMatches = pool => row => {
       const t1 = row.tag1, t2 = row.tag2, t3 = row.tag3;
       if (pool.type === '促转') return t1 === '促转';
@@ -728,12 +1160,9 @@
       }
     }
 
-    // 9.6 总人数
     const totalSent = Math.floor(cfg.budget / SMS_PRICE);
 
-    // 9.7 逐个策略池分析
     const poolResults = cfg.pools.map((pool, idx) => {
-      // 策略池人数 = 最后一池承接余数
       let targetCount;
       if (idx < cfg.pools.length - 1) {
         targetCount = Math.floor(totalSent * pool.ratio / 100);
@@ -743,13 +1172,11 @@
       }
       const targetBudget = targetCount * SMS_PRICE;
 
-      // 基础过滤：目标匹配
       const baseRows = allPoolRows.filter(r =>
         targetMatches(pool)(r) &&
         (r.shop_name === cfg.target || cfg.competitors.includes(r.shop_name))
       );
 
-      // 按三级策略分组
       const byTag3 = {};
       for (const r of baseRows) {
         const k = r.tag3;
@@ -758,27 +1185,16 @@
         else byTag3[k].compRows.push(r);
       }
 
-      // 每个三级策略：分类 + 优秀/较差策略
       const modules = Object.values(byTag3).map(group => buildModule(group, cfg)).filter(m => m !== null);
-
-      // 排序：模块分降序 → 三级策略名升序
       modules.sort((a, b) => b.moduleScore - a.moduleScore || a.tag3.localeCompare(b.tag3, 'zh'));
-      // 截前 5
       const topModules = modules.slice(0, MAX_MODULES_PER_POOL);
 
-      // 展平执行侧 + 默认人数
       const candidates = [];
       topModules.forEach((m, mi) => {
         m.execSide.forEach((s, si) => {
-          candidates.push({
-            moduleIdx: mi,
-            sideIdx: si,
-            module: m,
-            strategy: s
-          });
+          candidates.push({ moduleIdx: mi, sideIdx: si, module: m, strategy: s });
         });
       });
-      // 默认模拟人数
       const defaultRatios = [0.45, 0.35, 0.30, 0.25, 0.20];
       candidates.forEach((c, i) => {
         c.defaultPeople = Math.round(targetCount * (defaultRatios[Math.min(i, 4)] || 0.20));
@@ -786,7 +1202,6 @@
         c.selected = true;
       });
 
-      // 人数承接
       let remaining = targetCount;
       candidates.forEach(c => {
         if (!c.selected) { c.finalPeople = 0; return; }
@@ -797,17 +1212,11 @@
       const usedBudget = coveredPeople * SMS_PRICE;
       const gap = remaining;
 
-      return {
-        pool, targetCount, targetBudget,
-        modules: topModules,
-        candidates,
-        coveredPeople, usedBudget, gap
-      };
+      return { pool, targetCount, targetBudget, modules: topModules, candidates, coveredPeople, usedBudget, gap };
     });
 
     return {
-      cfg,
-      totalSent,
+      cfg, totalSent,
       fileMeta: { ...State.fileMeta },
       time: new Date().toLocaleString('zh-CN'),
       dataStats: {
@@ -820,11 +1229,9 @@
     };
   }
 
-  // 单个三级策略模块分析
   function buildModule(group, cfg) {
     const { tag3, targetRows, compRows } = group;
 
-    // 整体转化率 = 实验组付费人数合计 / 实验发送人数合计
     function overall(rows) {
       let sent = 0, paid = 0;
       for (const r of rows) {
@@ -838,7 +1245,6 @@
     const tConv = overall(targetRows);
     const cConv = overall(compRows);
 
-    // 多竞店单店范围
     const compByShop = {};
     for (const r of compRows) {
       if (!compByShop[r.shop_name]) compByShop[r.shop_name] = { sent: 0, paid: 0 };
@@ -850,7 +1256,6 @@
     const compConvList = Object.values(compByShop).map(s => s.sent > 0 ? s.paid / s.sent : null).filter(x => x !== null);
     const compRange = compConvList.length ? [Math.min(...compConvList), Math.max(...compConvList)] : null;
 
-    // 5 类判断
     const hasT = targetRows.length > 0;
     const hasC = compRows.length > 0;
     let category, action;
@@ -859,9 +1264,7 @@
     } else if (!hasT && hasC) {
       category = '人有我无'; action = '补齐-人有我无';
     } else {
-      // 双方都有，比较整体转化率
       if (tConv === null || cConv === null) {
-        // 数据不足：保守归为基本持平
         category = '基本持平'; action = '巩固-基本持平';
       } else {
         const d = tConv - cConv;
@@ -871,35 +1274,27 @@
       }
     }
 
-    // 有效 AB
     const isValidAB = (r) => isFiniteNum(r.exp_sent) && r.exp_sent >= EXP_MIN
       && isFiniteNum(r.ctrl_size) && r.ctrl_size >= CTRL_MIN
       && isFiniteNum(r.inc_conv);
 
-    // 优秀策略基准
     let tBench, cBench;
     if (hasT && hasC) {
-      tBench = tConv;
-      cBench = Math.max(tConv || 0, cConv || 0);
+      tBench = tConv; cBench = Math.max(tConv || 0, cConv || 0);
     } else if (hasT) {
-      tBench = tConv;
-      cBench = null;
+      tBench = tConv; cBench = null;
     } else {
-      tBench = null;
-      cBench = cConv;
+      tBench = null; cBench = cConv;
     }
 
-    // 选优秀
     function pickExcellent(rows, bench) {
       if (bench === null || bench === undefined) return [];
-      // 过滤：发送人数、转化率高于基准、有效AB不取负增量
       const eligible = rows.filter(r =>
         isFiniteNum(r.exp_sent) && r.exp_sent >= EXP_MIN &&
         isFiniteNum(r.exp_conv) &&
         r.exp_conv > bench &&
         (!isValidAB(r) || (isFiniteNum(r.inc_conv) && r.inc_conv >= 0))
       );
-      // 分层排序
       function tier(r) {
         if (isValidAB(r)) {
           if (r.inc_conv > 0) return 0;
@@ -911,16 +1306,13 @@
         const ta = tier(a), tb = tier(b);
         if (ta !== tb) return ta - tb;
         if (ta === 0 || ta === 1) {
-          // 增量降序
           const da = isFiniteNum(a.inc_conv) ? a.inc_conv : 0;
           const db = isFiniteNum(b.inc_conv) ? b.inc_conv : 0;
           if (db !== da) return db - da;
         }
-        // 转化率降序、发送人数降序
         if (b.exp_conv !== a.exp_conv) return b.exp_conv - a.exp_conv;
         return b.exp_sent - a.exp_sent;
       });
-      // 指纹去重取 5
       const seen = new Set();
       const out = [];
       for (const r of eligible) {
@@ -933,22 +1325,18 @@
       return out;
     }
 
-    // 选较差（只给「人有我优/弱」的解释侧用）
     function pickPoor(rows, excellentRows) {
       if (!excellentRows.length) return [];
-      // 计算优秀最低线
       const exValid = excellentRows.filter(r => isValidAB(r) && isFiniteNum(r.inc_conv));
       const exAny = excellentRows.filter(r => isFiniteNum(r.exp_conv));
       let exMinInc = exValid.length ? Math.min(...exValid.map(r => r.inc_conv)) : null;
       let exMinConv = exAny.length ? Math.min(...exAny.map(r => r.exp_conv)) : null;
-      // 候选：发送人数 + 有效AB优先
       const cands = rows.filter(r => isFiniteNum(r.exp_sent) && r.exp_sent >= EXP_MIN && isFiniteNum(r.exp_conv));
       function tier(r) { return isValidAB(r) ? 0 : 1; }
       cands.sort((a, b) => {
         const ta = tier(a), tb = tier(b);
         if (ta !== tb) return ta - tb;
         if (ta === 0) {
-          // 增量升序
           const da = isFiniteNum(a.inc_conv) ? a.inc_conv : 0;
           const db = isFiniteNum(b.inc_conv) ? b.inc_conv : 0;
           if (da !== db) return da - db;
@@ -959,7 +1347,6 @@
       const seen = new Set();
       const out = [];
       for (const r of cands) {
-        // 「确实较弱」判断
         let weak = false;
         if (exValid.length) {
           if (isValidAB(r) && isFiniteNum(r.inc_conv) && exMinInc !== null && r.inc_conv < exMinInc) weak = true;
@@ -981,17 +1368,15 @@
     const tPoor = pickPoor(targetRows, cExcellent);
     const cPoor = pickPoor(compRows, tExcellent);
 
-    // 决定执行侧
     let execSide, explSide;
     if (category === '人有我优') { execSide = tExcellent; explSide = cPoor; }
     else if (category === '人有我弱') { execSide = cExcellent; explSide = tPoor; }
     else if (category === '人无我有') { execSide = tExcellent; explSide = []; }
     else if (category === '人有我无') { execSide = cExcellent; explSide = []; }
-    else { execSide = tExcellent; explSide = cExcellent; } // 基本持平
+    else { execSide = tExcellent; explSide = cExcellent; }
 
-    if (!execSide.length) return null; // 没有可执行候选，整个模块丢弃
+    if (!execSide.length) return null;
 
-    // 候选分
     const actionScore = { '人有我优': 10, '人有我弱': 8, '人无我有': 7, '人有我无': 6, '基本持平': 5 }[category];
     const allValidInc = State.rawRows
       .filter(r => isValidAB(r) && isFiniteNum(r.inc_conv))
@@ -1024,20 +1409,16 @@
     const moduleScore = Math.min(110, firstScore + Math.min(10, diff * 10000));
 
     return {
-      tag3,
-      category, action,
+      tag3, category, action,
       tConv, cConv, compRange,
       tRowsCount: targetRows.length, cRowsCount: compRows.length,
-      execSide, explSide,
-      moduleScore
+      execSide, explSide, moduleScore
     };
   }
 
-  // 策略指纹：基于人群描述做结构化识别
   function fingerprint(r) {
     if (!r.crowd_desc) return 'STRUCTURE_UNKNOWN';
     const desc = String(r.crowd_desc);
-    // 简化为：组合集角色 + 主要时间窗 + 主要阈值
     const parts = [];
     if (/A\s*组合集/.test(desc)) {
       if (/(排除|^)\s*A/.test(desc) || /A\s*组合集\s*\(排除\)/.test(desc)) parts.push('EX_A');
@@ -1050,11 +1431,9 @@
     }
     if (/C\s*组合集/.test(desc)) parts.push('INT_C');
     if (!parts.length) return 'STRUCTURE_UNPARSED';
-    // 时间窗
     const tparams = [];
     const windows = desc.match(/(\d+)\s*日|实时/g) || [];
     windows.forEach(w => tparams.push(w));
-    // 阈值
     const thresh = desc.match(/(大于等于|小于|大于|<=|>=|<|>)\s*\d+/g) || [];
     thresh.forEach(t => tparams.push(t));
     if (tparams.length) parts.push('PARAM:' + tparams.sort().join('+'));
@@ -1062,37 +1441,111 @@
   }
 
   // -----------------------------------------------------------------
-  // 10. 报告渲染
+  // 14. 分屏/全屏报告视图
   // -----------------------------------------------------------------
-  function renderReport(res) {
-    // 左侧元信息
-    const meta = $('#metaInfo');
-    meta.innerHTML = `
-      <li>目标店铺：<b>${escapeHtml(res.cfg.target)}</b></li>
-      <li>竞店：${res.cfg.competitors.map(escapeHtml).join('、')}</li>
-      <li>时机：${escapeHtml(res.cfg.timing)}</li>
-      <li>渠道：短信（0.23元/条）</li>
-      <li>总预算：${fmtMoney(res.cfg.budget)}</li>
-      <li>目标发送人数：${fmtInt(res.totalSent)}</li>`;
-    $('#metaProcess').innerHTML = res.cfg.pools.map((p, i) =>
-      `<li>${i + 1}. ${escapeHtml(p.type)} · ${p.ratio}%</li>`).join('');
-    $('#metaSource').textContent = (res.fileMeta.name || '未命名数据源') +
-      '（' + res.fileMeta.source + '，' + res.dataStats.raw + ' 行）';
-    $('#metaTime').textContent = res.time;
-    $('#reportTopTitle').textContent = res.cfg.target + ' · ' + res.cfg.timing + ' 策略方案';
-
+  function renderSplitView(res, fullscreen) {
+    // 准备报告内容
+    const target = res.cfg ? res.cfg.target : (State.presetDataset ? PRESET_REPORTS[State.presetDataset].config.target : '');
+    const timing = res.cfg ? res.cfg.timing : (State.presetDataset ? PRESET_REPORTS[State.presetDataset].config.timing : '');
+    const title = (target || '营销策略') + ' · ' + (timing || '大促节点') + ' 策略方案';
+    $('#splitTitle').textContent = title;
+    $('#fullscreenTitle').textContent = title;
+    // 左侧 meta
+    if (res.cfg) {
+      const meta = res.cfg;
+      const pools = meta.pools || [];
+      $('#splitLeft').innerHTML = `
+        <div class="meta-block">
+          <div class="label">任务信息</div>
+          <ul>
+            <li>目标店铺：<b>${escapeHtml(meta.target)}</b></li>
+            <li>竞店：${(meta.competitors || []).map(escapeHtml).join('、')}</li>
+            <li>时机：${escapeHtml(meta.timing)}</li>
+            <li>渠道：短信（0.23元/条）</li>
+            <li>总预算：${fmtMoney(meta.budget)}</li>
+          </ul>
+        </div>
+        <div class="meta-block">
+          <div class="label">执行过程</div>
+          <ul>
+            ${pools.map((p, i) => `<li>${i + 1}. ${escapeHtml(p.type)} · ${p.ratio}%</li>`).join('')}
+          </ul>
+        </div>
+        <div class="meta-block">
+          <div class="label">数据来源</div>
+          <div class="val">${escapeHtml((res.fileMeta && res.fileMeta.name) || '示例数据')}</div>
+        </div>
+        <div class="meta-block">
+          <div class="label">生成时间</div>
+          <div class="val">${escapeHtml(res.time || new Date().toLocaleString('zh-CN'))}</div>
+        </div>
+        <div class="meta-block" style="background:var(--warning-soft); border:1px solid #fde68a; border-radius:8px; padding:10px; font-size:11.5px; color:#92400e">
+          ⚠️ 模拟人数仅用于一期流程验证，不代表真实圈选能力。
+        </div>
+      `;
+    } else if (res.presetDataset) {
+      const cfg = PRESET_REPORTS[res.presetDataset].config;
+      $('#splitLeft').innerHTML = `
+        <div class="meta-block">
+          <div class="label">任务信息</div>
+          <ul>
+            <li>目标店铺：<b>${escapeHtml(cfg.target)}</b></li>
+            <li>竞店：${cfg.competitors.map(escapeHtml).join('、')}</li>
+            <li>时机：${escapeHtml(cfg.timing)}</li>
+            <li>渠道：短信（0.23元/条）</li>
+            <li>总预算：${fmtMoney(cfg.budget)}</li>
+            <li>数据来源：预设数据集</li>
+          </ul>
+        </div>
+        <div class="meta-block">
+          <div class="label">执行过程</div>
+          <ul>
+            ${cfg.pools.map((p, i) => `<li>${i + 1}. ${escapeHtml(p.type)} · ${p.ratio}%</li>`).join('')}
+          </ul>
+        </div>
+        <div class="meta-block">
+          <div class="label">数据来源</div>
+          <div class="val">预设数据集：${escapeHtml(PRESET_REPORTS[res.presetDataset].label)}</div>
+        </div>
+      `;
+    }
     // 右侧报告
-    const rc = $('#reportContent');
+    if (res.presetDataset) {
+      const file = PRESET_REPORTS[res.presetDataset].file;
+      const iframe = `<iframe src="${file}" style="width:100%; min-height:800px; border:none; background:#fff;"></iframe>`;
+      $('#splitRight').innerHTML = iframe;
+      $('#fullscreenBody').innerHTML = iframe;
+    } else {
+      const html = buildReportHtml(res);
+      $('#splitRight').innerHTML = html;
+      $('#fullscreenBody').innerHTML = html;
+      // 渲染图表
+      setTimeout(() => {
+        renderBudgetChart(res, '#splitRight');
+        renderBudgetChart(res, '#fullscreenBody');
+        res.pools.forEach((p, i) => {
+          renderCompareChart(p, i, '#splitRight');
+          renderCompareChart(p, i, '#fullscreenBody');
+        });
+      }, 60);
+    }
+
+    if (fullscreen) {
+      $('#fullscreenOverlay').classList.add('show');
+    } else {
+      $('#splitOverlay').classList.add('show');
+    }
+  }
+
+  function buildReportHtml(res) {
     const usedPeople = res.pools.reduce((s, p) => s + p.coveredPeople, 0);
     const usedBudget = res.pools.reduce((s, p) => s + p.usedBudget, 0);
     const totalGap = res.pools.reduce((s, p) => s + p.gap, 0);
 
     let html = '';
-    // 标题
     html += `<h1 class="report-h1">${escapeHtml(res.cfg.target)} · ${escapeHtml(res.cfg.timing)} 营销策略规划</h1>
-      <div class="report-subtitle">基于「${escapeHtml(res.fileMeta.name || '示例数据')}」共 ${res.dataStats.raw} 行历史策略，标签完整 ${res.dataStats.complete} 行，手机品类 ${res.dataStats.phone} 行，命中基础过滤 ${res.dataStats.base} 行</div>`;
+      <div class="report-subtitle">基于「${escapeHtml((res.fileMeta && res.fileMeta.name) || '示例数据')}」共 ${res.dataStats.raw} 行历史策略，标签完整 ${res.dataStats.complete} 行，手机品类 ${res.dataStats.phone} 行，命中基础过滤 ${res.dataStats.base} 行</div>`;
 
-    // 概览 KPI
     html += `
       <h2 class="report-h2"><span class="num">01</span> 整体执行策略</h2>
       <div class="kpi-row">
@@ -1114,13 +1567,11 @@
         </div>
       </div>`;
 
-    // 预算分配饼图
     html += `<div class="chart-card">
         <div class="chart-title">各策略池预算分配</div>
-        <div class="chart" id="chartBudget"></div>
+        <div class="chart" data-chart="budget"></div>
       </div>`;
 
-    // 每个池的概览
     res.pools.forEach((p, i) => {
       html += `<h2 class="report-h2"><span class="num">${String(i + 2).padStart(2, '0')}</span> ${escapeHtml(p.pool.type)} 策略池（${p.pool.ratio}%）</h2>`;
       html += `<div class="pool-summary">
@@ -1144,13 +1595,11 @@
         </div>
       </div>`;
 
-      // 该池的三级策略模块（按分类聚合）
       if (!p.modules.length) {
         html += `<div class="empty">本策略池下未找到任何可执行的三级策略模块</div>`;
         return;
       }
 
-      // 分类汇总
       const cats = {};
       p.modules.forEach(m => {
         if (!cats[m.category]) cats[m.category] = [];
@@ -1170,22 +1619,17 @@
           ${actionExplain(cat)}（${list.length} 个三级策略 / 共 ${list.reduce((s, m) => s + m.execSide.length, 0)} 条执行候选）
         </h3>`;
         list.forEach((m) => {
-          // 找到该模块在 p.modules 中的真实索引
           const realIdx = p.modules.indexOf(m);
           html += renderModule(m, p, realIdx);
         });
       });
 
-      // 转化率对比图
-      if (p.modules.length) {
-        html += `<div class="chart-card">
+      html += `<div class="chart-card">
           <div class="chart-title">本池三级策略 · 本店 vs 竞店 整体转化率</div>
-          <div class="chart" id="chartComp_${i}"></div>
+          <div class="chart" data-chart="comp_${i}"></div>
         </div>`;
-      }
     });
 
-    // 解释为什么
     html += `<h2 class="report-h2"><span class="num">${String(res.pools.length + 2).padStart(2, '0')}</span> 为什么是这些策略</h2>
       <div class="explain-grid">
         <div class="explain-card green">
@@ -1220,39 +1664,7 @@
         <span><span class="dot" style="background:#f59e0b"></span> 补齐-人有我无</span>
         <span><span class="dot" style="background:#6b7280"></span> 巩固-基本持平</span>
       </div>`;
-
-    rc.innerHTML = html;
-
-    // 渲染图表
-    renderBudgetChart(res);
-    res.pools.forEach((p, i) => renderCompareChart(p, i));
-  }
-
-  // -----------------------------------------------------------------
-  // 10.5 预设报告渲染（iframe 嵌入离线报告）
-  // -----------------------------------------------------------------
-  function renderPresetReport(dataset) {
-    const preset = PRESET_REPORTS[dataset];
-    const cfg = preset.config;
-
-    // 左侧元信息
-    const meta = $('#metaInfo');
-    meta.innerHTML = `
-      <li>目标店铺：<b>${escapeHtml(cfg.target)}</b></li>
-      <li>竞店：${cfg.competitors.map(escapeHtml).join('、')}</li>
-      <li>时机：${escapeHtml(cfg.timing)}</li>
-      <li>渠道：短信（0.23元/条）</li>
-      <li>总预算：${fmtMoney(cfg.budget)}</li>
-      <li>数据来源：预设数据集</li>`;
-    $('#metaProcess').innerHTML = cfg.pools.map((p, i) =>
-      `<li>${i + 1}. ${escapeHtml(p.type)} · ${p.ratio}%</li>`).join('');
-    $('#metaSource').textContent = '预设数据集：' + preset.label + '（后端 v8 分析引擎生成）';
-    $('#metaTime').textContent = new Date().toLocaleString('zh-CN');
-    $('#reportTopTitle').textContent = preset.tagline + ' 策略方案';
-
-    // 右侧报告：用 iframe 加载预生成的离线报告
-    const rc = $('#reportContent');
-    rc.innerHTML = `<iframe src="${preset.file}" style="width:100%; min-height:800px; border:none; border-radius:10px; background:#fff;"></iframe>`;
+    return html;
   }
 
   function actionExplain(cat) {
@@ -1284,9 +1696,8 @@
         </div>
       </div>`;
 
-    // 执行侧
     if (m.execSide.length) {
-      html += `<div style="margin-top:10px; font-size:12px; color:var(--text-mute); font-weight:500">✅ 执行侧（${m.execSide.length} 条，将按全局顺序承接人数）</div>`;
+      html += `<div style="margin-top:10px; font-size:12px; color:var(--text-mute); font-weight:500">✅ 执行侧（${m.execSide.length} 条）</div>`;
       m.execSide.forEach((s, si) => {
         const candidate = pool.candidates.find(c => c.strategy === s && c.moduleIdx === mi);
         const people = candidate ? candidate.finalPeople : 0;
@@ -1323,9 +1734,8 @@
       });
     }
 
-    // 解释侧
     if (m.explSide.length) {
-      html += `<div style="margin-top:10px; font-size:12px; color:var(--text-mute); font-weight:500">ℹ️ 解释侧（${m.explSide.length} 条 · 仅用于说明差异，不参与组合）</div>`;
+      html += `<div style="margin-top:10px; font-size:12px; color:var(--text-mute); font-weight:500">ℹ️ 解释侧（${m.explSide.length} 条）</div>`;
       m.explSide.forEach(s => {
         const abValid = isFiniteNum(s.exp_sent) && s.exp_sent >= EXP_MIN && isFiniteNum(s.ctrl_size) && s.ctrl_size >= CTRL_MIN && isFiniteNum(s.inc_conv);
         html += `<div style="margin-top:6px; padding:8px 12px; background:var(--gray-soft); border-radius:8px; font-size:12px; color:var(--text-soft)">
@@ -1341,11 +1751,9 @@
       });
     }
 
-    // 解释为什么
     html += `<div class="strat-explain">
       <b>为什么是这条：</b>${whyExplain(m)}
     </div>`;
-
     html += `</div>`;
     return html;
   }
@@ -1361,14 +1769,17 @@
   }
 
   // -----------------------------------------------------------------
-  // 11. 图表
+  // 15. 图表
   // -----------------------------------------------------------------
   const charts = {};
-  function renderBudgetChart(res) {
-    const dom = document.getElementById('chartBudget');
+  function renderBudgetChart(res, scopeSel) {
+    const root = $(scopeSel);
+    if (!root) return;
+    const dom = root.querySelector('[data-chart="budget"]');
     if (!dom) return;
-    const c = echarts.init(dom, null, { renderer: 'canvas' });
-    charts.budget = c;
+    const c = echarts.init(dom);
+    const key = 'budget_' + scopeSel.replace(/[^a-z0-9]/gi, '_') + '_' + Date.now() + Math.random();
+    charts[key] = c;
     c.setOption({
       tooltip: { trigger: 'item', formatter: '{b}<br/>{c} 元 ({d}%)' },
       legend: { bottom: 0, type: 'plain' },
@@ -1379,32 +1790,21 @@
         avoidLabelOverlap: true,
         label: { formatter: '{b}\n{d}%', fontSize: 13, fontWeight: 600 },
         labelLine: { length: 10, length2: 10 },
-        data: res.pools.map(p => ({
-          name: p.pool.type,
-          value: Math.round(p.targetBudget)
-        }))
+        data: res.pools.map(p => ({ name: p.pool.type, value: Math.round(p.targetBudget) }))
       }],
       color: ['#4f46e5', '#0ea5e9', '#f97316', '#10b981', '#ec4899', '#a855f7']
     });
-    // Force resize to ensure proper dimensions
-    setTimeout(() => c.resize(), 50);
   }
-  function renderCompareChart(pool, idx) {
-    const dom = document.getElementById('chartComp_' + idx);
+  function renderCompareChart(pool, idx, scopeSel) {
+    const root = $(scopeSel);
+    if (!root) return;
+    const dom = root.querySelector('[data-chart="comp_' + idx + '"]');
     if (!dom) return;
     const c = echarts.init(dom);
-    charts['comp_' + idx] = c;
     const data = pool.modules.map(m => {
-      // 简化标签：去掉常见前缀
       let n = m.tag3.replace('促转-', '').replace('拉新-', '').replace('老客-', '').replace('定向场景-', '');
       if (n.length > 5) n = n.slice(0, 5) + '…';
-      return {
-        name: n,
-        full: m.tag3,
-        t: m.tConv !== null ? +(m.tConv * 100).toFixed(2) : null,
-        c: m.cConv !== null ? +(m.cConv * 100).toFixed(2) : null,
-        cat: m.category
-      };
+      return { name: n, full: m.tag3, t: m.tConv !== null ? +(m.tConv * 100).toFixed(2) : null, c: m.cConv !== null ? +(m.cConv * 100).toFixed(2) : null, cat: m.category };
     });
     c.setOption({
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
@@ -1430,41 +1830,67 @@
   }
 
   // -----------------------------------------------------------------
-  // 12. 报告页关闭
+  // 16. 分屏/全屏关闭
   // -----------------------------------------------------------------
-  window.closeReport = function () {
-    $('#reportOverlay').classList.remove('show');
-    // 销毁图表
-    Object.values(charts).forEach(c => c && c.dispose && c.dispose());
-  };
-
-  // -----------------------------------------------------------------
-  // 13. 工具：HTML 转义
-  // -----------------------------------------------------------------
-  function escapeHtml(s) {
-    if (s === null || s === undefined) return '';
-    return String(s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function bindSplitOverlay() {
+    $('#splitCloseBtn').onclick = () => {
+      $('#splitOverlay').classList.remove('show');
+      Object.values(charts).forEach(c => c && c.dispose && c.dispose());
+    };
+    $('#splitFullscreenBtn').onclick = () => {
+      $('#splitOverlay').classList.remove('show');
+      $('#fullscreenOverlay').classList.add('show');
+    };
+    $('#fullscreenCloseBtn').onclick = () => {
+      $('#fullscreenOverlay').classList.remove('show');
+    };
   }
 
   // -----------------------------------------------------------------
-  // 14. 初始化
+  // 17. 侧边栏导航（基础）
+  // -----------------------------------------------------------------
+  function bindSidebarNav() {
+    $$('.nav-item[data-page]').forEach(n => {
+      n.onclick = () => {
+        const page = n.dataset.page;
+        if (page === 'home') {
+          switchToHome();
+        } else {
+          toast('「' + n.textContent.trim() + '」页面建设中');
+        }
+      };
+    });
+    $('#newChatBtn').onclick = switchToHome;
+  }
+
+  // -----------------------------------------------------------------
+  // 18. 初始化
   // -----------------------------------------------------------------
   document.addEventListener('DOMContentLoaded', () => {
-    bindTags();
-    bindUpload();
-    bindLearnModal();
-    bindLoadedFileChip();
-    bindPresetChip();
-    bindConfigChip();
-    bindTemplates();
+    bindExperts();
     bindGuideQuestions();
-    // 发送按钮：检查数据 + 配置 → 跑分析
+    bindTemplates();
+    bindUpload();
+    bindPresetChip();
+    bindLoadedFileChip();
+    bindConfigChip();
+    bindLearnModal();
+    bindAssets();
+    bindSkills();
+    bindAutoComplete();
+    bindSidebarNav();
+    bindSplitOverlay();
+
     $('#sendBtn').onclick = runStrategyFlow;
+    // 允许 Ctrl/Cmd + Enter 发送
+    $('#nlInput').addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        runStrategyFlow();
+      }
+    });
   });
 
-  // 暴露到 window 方便调试 + 开发者手动加载示例
+  // 暴露到 window
   window.__STATE__ = State;
   window.__ANALYZE__ = analyze;
   window.__loadSample__ = loadSampleData;

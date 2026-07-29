@@ -79,6 +79,19 @@
   .nav-item.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 600; }
   .nav-item .badge { margin-left: auto; background: var(--primary-soft); color: var(--primary); padding: 1px 7px; border-radius: 10px; font-size: 11px; }
   .nav-icon { width: 16px; height: 16px; flex-shrink: 0; color: currentColor; opacity: .8; }
+  .nav-item .caret { margin-left: auto; opacity: .6; transition: transform .2s; }
+  .nav-item.expanded .caret { transform: rotate(90deg); }
+  .nav-sublist { padding-left: 28px; display: none; }
+  .nav-item.expanded + .nav-sublist { display: block; }
+  .nav-subitem {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px; border-radius: 6px;
+    color: var(--text-mute); cursor: pointer; user-select: none;
+    font-size: 12.5px;
+  }
+  .nav-subitem:hover { background: var(--gray-soft); color: var(--text-soft); }
+  .nav-subitem.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 500; }
+  .nav-subitem .nav-icon { width: 14px; height: 14px; }
 
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .topbar {
@@ -93,18 +106,24 @@
   .user-avatar { width: 28px; height: 28px; border-radius: 50%; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
 
   .content { flex: 1; padding: 28px 32px; overflow-y: auto; }
-  .content-inner { max-width: 1100px; margin: 0 auto; }
+  .content-inner { max-width: 1180px; margin: 0 auto; }
 
   /* hero */
-  .hero { text-align: center; padding: 8px 0 14px; }
+  .hero { text-align: center; padding: 4px 0 18px; }
   .hero h1 {
-    font-size: 20px; font-weight: 600; margin: 0 0 2px;
+    font-size: 22px; font-weight: 600; margin: 0 0 4px;
     background: linear-gradient(135deg, #4f46e5, #7c3aed);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     letter-spacing: .01em;
   }
-  .hero p { margin: 0; color: var(--text-mute); font-size: 12px; }
-  .hero .slogan-tag { display: inline-block; margin-top: 4px; padding: 2px 8px; background: var(--primary-soft); color: var(--primary-dark); border-radius: 10px; font-size: 11px; }
+  .hero .slogan {
+    font-size: 28px; font-weight: 700; margin: 8px 0 2px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed, #ec4899);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: .005em;
+    line-height: 1.3;
+  }
+  .hero p { margin: 0; color: var(--text-mute); font-size: 13px; }
 
   /* tags */
   .tags { display: flex; gap: 6px; justify-content: center; margin: 14px 0 18px; flex-wrap: wrap; }
@@ -119,7 +138,7 @@
 
   /* guide-float */
   .guide-float {
-    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
     flex-wrap: nowrap; overflow-x: auto; padding: 2px 0;
     scrollbar-width: thin;
   }
@@ -127,8 +146,8 @@
   .guide-float::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
   .guide-hint { font-size: 12px; color: var(--text-mute); flex-shrink: 0; }
   .guide-chip {
-    font-size: 12px; color: var(--text-soft); background: var(--panel-soft);
-    border: 1px solid var(--border); padding: 3px 10px; border-radius: 14px;
+    font-size: 12.5px; color: var(--text-soft); background: var(--panel);
+    border: 1px solid var(--border); padding: 5px 12px; border-radius: 16px;
     cursor: pointer; white-space: nowrap; flex-shrink: 0;
     transition: all .15s;
   }
@@ -138,12 +157,12 @@
   .super-input {
     background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
     box-shadow: 0 2px 8px rgba(15,23,42,.04);
-    padding: 14px 16px; margin-bottom: 4px;
+    padding: 14px 16px; margin-bottom: 4px; position: relative;
     transition: border-color .15s, box-shadow .15s;
   }
   .super-input:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.08); }
   .super-textarea {
-    width: 100%; min-height: 88px; padding: 4px 0; border: none; background: transparent;
+    width: 100%; min-height: 80px; padding: 4px 0; border: none; background: transparent;
     font: inherit; outline: none; color: var(--text); resize: vertical; line-height: 1.6;
   }
   .super-textarea::placeholder { color: var(--text-mute); }
@@ -153,6 +172,7 @@
     margin-top: 8px; gap: 10px;
   }
   .left-tools { display: flex; align-items: center; gap: 6px; flex: 1; flex-wrap: wrap; min-width: 0; }
+  .right-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .tool-btn {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 5px 10px; border: none; background: transparent;
@@ -171,6 +191,66 @@
   .send-btn:hover:not(:disabled) { background: var(--primary-dark); }
   .send-btn:disabled { opacity: .55; cursor: not-allowed; }
 
+  /* icon-only button */
+  .icon-btn {
+    width: 34px; height: 34px; border: 1px solid var(--border); background: var(--panel);
+    border-radius: 8px; color: var(--text-soft); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all .15s; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+  .icon-btn svg { width: 16px; height: 16px; }
+
+  /* data source dropdown wrapper */
+  .dropdown-wrap { position: relative; display: inline-block; }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 6px); left: 0;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(15,23,42,.12);
+    min-width: 220px; padding: 6px; z-index: 50;
+    display: none;
+  }
+  .dropdown-menu.show { display: block; }
+  .dropdown-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; color: var(--text-soft); user-select: none;
+  }
+  .dropdown-item:hover { background: var(--primary-soft); color: var(--primary-dark); }
+  .dropdown-item .ico { font-size: 16px; }
+
+  /* auto-complete popup */
+  .autocomplete-popup {
+    position: absolute; top: calc(100% + 6px); right: 0;
+    background: var(--panel); border: 1px solid var(--primary);
+    border-radius: 12px; box-shadow: 0 12px 32px rgba(79,70,229,.18);
+    padding: 12px 14px; max-width: 480px; z-index: 60;
+    display: none; animation: popIn .15s ease-out;
+  }
+  .autocomplete-popup.show { display: block; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .autocomplete-popup .ac-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px; gap: 10px;
+  }
+  .autocomplete-popup .ac-label { font-size: 11px; color: var(--text-mute); display: flex; align-items: center; gap: 4px; }
+  .autocomplete-popup .ac-close {
+    width: 20px; height: 20px; border: none; background: transparent;
+    color: var(--text-mute); cursor: pointer; font-size: 14px; line-height: 1;
+  }
+  .autocomplete-popup .ac-close:hover { color: var(--text); }
+  .autocomplete-popup .ac-list { display: flex; flex-direction: column; gap: 6px; }
+  .autocomplete-popup .ac-item {
+    padding: 8px 10px; border-radius: 8px; background: var(--primary-soft);
+    border: 1px solid #c7d2fe; cursor: pointer; font-size: 12.5px; line-height: 1.5;
+    color: var(--primary-dark);
+  }
+  .autocomplete-popup .ac-item:hover { background: #dde3fb; border-color: var(--primary); }
+  .autocomplete-popup .ac-item .ac-tag {
+    display: inline-block; margin-left: 6px; padding: 1px 6px;
+    background: #fff; color: var(--primary); border-radius: 8px; font-size: 10px;
+  }
+
   /* loaded file chip */
   .loaded-file {
     display: inline-flex; align-items: center; gap: 5px;
@@ -188,7 +268,7 @@
 
   /* 数据源下拉 */
   .data-source-select {
-    padding: 5px 24px 5px 10px;
+    padding: 5px 10px;
     border: 1px solid var(--border);
     border-radius: 7px;
     background: var(--panel);
@@ -268,14 +348,13 @@
   }
 
   /* template cards */
-  .template-section { margin-top: 18px; }
-  .section-title { font-size: 13px; font-weight: 600; margin: 4px 0 10px; display: flex; align-items: center; gap: 8px; color: var(--text-soft); }
+  .template-section { margin-top: 24px; }
+  .section-title { font-size: 14px; font-weight: 600; margin: 4px 0 12px; display: flex; align-items: center; gap: 8px; }
   .section-title small { color: var(--text-mute); font-weight: 400; font-size: 12px; }
-  .template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 6px; }
+  .template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
   .tpl-card {
     background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; cursor: pointer; transition: all .15s;
-    display: flex; align-items: center; gap: 10px;
+    padding: 14px; cursor: pointer; transition: all .15s;
   }
   .tpl-card:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow); }
   .tpl-icon {
@@ -287,22 +366,90 @@
   .tpl-icon.t3 { background: linear-gradient(135deg,#f97316,#fb923c); }
   .tpl-icon.t4 { background: linear-gradient(135deg,#ec4899,#f472b6); }
   .tpl-icon.t5 { background: linear-gradient(135deg,#10b981,#34d399); }
-  .tpl-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
-  .tpl-desc { font-size: 11.5px; color: var(--text-mute); margin-top: 2px; line-height: 1.4; }
+  .tpl-icon.t6 { background: linear-gradient(135deg,#a855f7,#c084fc); }
+  .tpl-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .tpl-desc { font-size: 12px; color: var(--text-mute); line-height: 1.45; }
+
+  /* ===================== 营销专家团 ===================== */
+  .experts-section { margin-top: 24px; }
+  .experts-title { font-size: 14px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .experts-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+  }
+  .expert-card {
+    position: relative;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 14px 14px; text-align: center; cursor: pointer;
+    transition: all .2s; overflow: hidden;
+  }
+  .expert-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #4f46e5, #818cf8);
+    opacity: 0; transition: opacity .2s;
+  }
+  .expert-card:hover {
+    border-color: #c7d2fe;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(79, 70, 229, 0.14);
+  }
+  .expert-card:hover::before { opacity: 1; }
+  .expert-card.active {
+    border-color: var(--primary);
+    background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 60%);
+  }
+  .expert-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: #fff;
+    background: linear-gradient(135deg, #c7d2fe, #e0e7ff);
+  }
+  .expert-avatar.a1 { background: linear-gradient(135deg, #4f46e5, #818cf8); }
+  .expert-avatar.a2 { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+  .expert-avatar.a3 { background: linear-gradient(135deg, #f97316, #fb923c); }
+  .expert-avatar.a4 { background: linear-gradient(135deg, #10b981, #34d399); }
+  .expert-avatar.a5 { background: linear-gradient(135deg, #ec4899, #f472b6); }
+  .expert-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .expert-role {
+    display: inline-block; margin-top: 4px; padding: 2px 10px;
+    background: var(--primary-soft); color: var(--primary-dark);
+    border-radius: 10px; font-size: 11px; font-weight: 500;
+  }
+  .expert-desc {
+    margin-top: 8px; font-size: 12px; color: var(--text-soft); line-height: 1.5;
+    min-height: 48px;
+  }
+  .expert-summon {
+    margin-top: 10px; padding: 7px 14px; border: none; border-radius: 8px;
+    background: var(--primary); color: #fff; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; width: 100%;
+    opacity: 0; transform: translateY(8px);
+    transition: all .2s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .expert-card:hover .expert-summon { opacity: 1; transform: translateY(0); }
+  .expert-summon:hover { background: var(--primary-dark); }
+  .expert-summon svg { width: 12px; height: 12px; }
 
   /* structured form */
   .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; margin-bottom: 12px; }
   .form-field { display: flex; flex-direction: column; gap: 5px; }
   .form-field label { font-size: 12px; color: var(--text-soft); font-weight: 500; }
   .form-field label .req { color: var(--danger); }
+  .form-field label .placeholder { color: var(--text-mute); font-weight: 400; font-size: 11.5px; }
   .form-field input, .form-field select, .form-field textarea {
     padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px;
     font: inherit; background: var(--panel); outline: none; color: var(--text);
+  }
+  .form-field input:disabled, .form-field select:disabled {
+    background: var(--gray-soft); color: var(--text-mute); cursor: not-allowed;
   }
   .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
   .form-field .multi {
     border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
     background: var(--panel); display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px;
+  }
+  .form-field .multi:empty::before {
+    content: "请先选择目标店铺"; color: var(--text-mute); font-size: 12.5px; padding: 4px;
   }
   .form-field .multi .chip {
     display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; background: var(--primary-soft); color: var(--primary-dark);
@@ -312,6 +459,7 @@
     border: none; background: none; color: var(--primary); cursor: pointer; padding: 0; line-height: 1; font-size: 14px;
   }
   .form-field .multi select { border: none; background: transparent; padding: 4px; font-size: 13px; }
+  .form-field .multi .placeholder { color: var(--text-mute); font-size: 12.5px; padding: 4px; }
 
   .pool-list { display: flex; flex-direction: column; gap: 8px; }
   .pool-row {
@@ -327,141 +475,250 @@
   .ratio-hint.warn { color: var(--warning); }
   .ratio-hint.ok { color: var(--success); }
 
-  .natural-input {
-    width: 100%; min-height: 60px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
-    font: inherit; outline: none; resize: vertical; background: var(--panel-soft);
+  /* ===================== 资产库 modal ===================== */
+  .assets-modal { width: 880px; max-width: calc(100vw - 32px); }
+  .assets-tabs {
+    display: flex; gap: 4px; padding: 0 20px;
+    border-bottom: 1px solid var(--border);
   }
-  .natural-input:focus { border-color: var(--primary); }
-
-  /* data upload */
-  .data-zone {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 18px; margin-bottom: 22px; box-shadow: var(--shadow-sm);
+  .assets-tab {
+    padding: 12px 18px; background: transparent; border: none; cursor: pointer;
+    font-size: 13px; color: var(--text-mute); font-weight: 500;
+    border-bottom: 2px solid transparent; transition: all .15s;
+    display: inline-flex; align-items: center; gap: 6px;
   }
-  .zone-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-  .zone-title .hint { font-weight: 400; color: var(--text-mute); font-size: 12px; }
-  .drop-area {
-    border: 1.5px dashed var(--border-strong); border-radius: 10px;
-    padding: 24px; text-align: center; color: var(--text-mute);
-    background: var(--panel-soft); cursor: pointer; transition: all .15s;
+  .assets-tab:hover { color: var(--text-soft); }
+  .assets-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .assets-tab .count {
+    padding: 0 6px; background: var(--gray-soft); color: var(--text-mute);
+    border-radius: 8px; font-size: 11px;
   }
-  .drop-area:hover, .drop-area.dragover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
-  .drop-area .icon { font-size: 28px; margin-bottom: 6px; }
-  .drop-area .tip { font-size: 12px; margin-top: 4px; }
-  .drop-area .browse { color: var(--primary); text-decoration: underline; }
-  .file-row {
-    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
-    background: var(--panel-soft); border: 1px solid var(--border); border-radius: 8px; margin-top: 10px;
-  }
-  .file-row .name { flex: 1; font-size: 13px; color: var(--text); }
-  .file-row .meta { font-size: 12px; color: var(--text-mute); }
-  .file-row .del { border: none; background: none; color: var(--danger); cursor: pointer; }
-  .quick-btns { display: flex; gap: 8px; margin-top: 10px; }
-  .quick-btn { padding: 6px 12px; background: var(--primary-soft); color: var(--primary-dark); border: 1px solid #c7d2fe; border-radius: 7px; cursor: pointer; font-size: 12px; }
-  .quick-btn:hover { background: #dde3fb; }
-  .quick-btn.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-
-  .data-summary {
-    margin-top: 14px; padding: 12px 14px; background: var(--success-soft);
-    border: 1px solid #a7f3d0; border-radius: 8px; font-size: 12.5px; color: #065f46;
-  }
-  .data-summary b { color: #047857; }
-  .data-summary .bad { color: #b91c1c; }
-
-  /* template cards */
-  .template-section { margin-top: 6px; }
-  .section-title { font-size: 14px; font-weight: 600; margin: 4px 0 12px; display: flex; align-items: center; gap: 8px; }
-  .section-title small { color: var(--text-mute); font-weight: 400; font-size: 12px; }
-  .template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
-  .tpl-card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-    padding: 14px; cursor: pointer; transition: all .15s;
-  }
-  .tpl-card:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow); }
-  .tpl-thumb { width: 100%; height: 72px; border-radius: 7px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; }
-  .tpl-thumb.t1 { background: linear-gradient(135deg,#4f46e5,#818cf8); }
-  .tpl-thumb.t2 { background: linear-gradient(135deg,#0ea5e9,#38bdf8); }
-  .tpl-thumb.t3 { background: linear-gradient(135deg,#f97316,#fb923c); }
-  .tpl-thumb.t4 { background: linear-gradient(135deg,#ec4899,#f472b6); }
-  .tpl-thumb.t5 { background: linear-gradient(135deg,#10b981,#34d399); }
-  .tpl-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
-  .tpl-desc { font-size: 12px; color: var(--text-mute); line-height: 1.45; }
-
-  /* guide questions */
-  .guide-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-  .guide-item {
-    padding: 10px 14px; background: var(--panel); border: 1px solid var(--border);
-    border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text-soft);
-    display: flex; align-items: center; gap: 8px;
-  }
-  .guide-item:hover { border-color: var(--primary); color: var(--primary); }
-  .guide-item::before { content: '💡'; }
-
-  /* execution page */
-  .exec-overlay {
-    position: fixed; inset: 0; background: var(--panel);
-    z-index: 100; display: none; flex-direction: column;
-  }
-  .exec-overlay.show { display: flex; }
-  .exec-header {
-    padding: 18px 32px; border-bottom: 1px solid var(--border);
+  .assets-tab.active .count { background: var(--primary-soft); color: var(--primary); }
+  .assets-toolbar {
     display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; gap: 10px;
   }
-  .exec-title { font-size: 15px; font-weight: 600; }
-  .exec-body { flex: 1; overflow-y: auto; padding: 30px 32px; }
-  .exec-inner { max-width: 760px; margin: 0 auto; }
-  .exec-task { font-size: 20px; font-weight: 600; margin-bottom: 18px; }
-  .exec-step {
-    display: flex; gap: 12px; padding: 10px 0; align-items: flex-start;
-    font-size: 13.5px; color: var(--text-soft);
+  .assets-toolbar .search {
+    flex: 1; max-width: 320px; padding: 7px 12px; border: 1px solid var(--border);
+    border-radius: 7px; font: inherit; outline: none;
   }
-  .exec-step .dot {
-    width: 18px; height: 18px; border-radius: 50%;
-    border: 2px solid var(--border-strong); background: var(--panel);
-    margin-top: 2px; flex-shrink: 0; transition: all .25s;
+  .assets-toolbar .search:focus { border-color: var(--primary); }
+  .assets-add-btn {
+    padding: 7px 14px; background: var(--primary); color: #fff; border: none;
+    border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 4px;
   }
-  .exec-step.active .dot { border-color: var(--primary); background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
-  .exec-step.done .dot { border-color: var(--success); background: var(--success); }
-  .exec-step.active { color: var(--primary-dark); font-weight: 500; }
-  .exec-step.done { color: var(--text-mute); text-decoration: line-through; }
-  .exec-progress { height: 4px; background: var(--gray-soft); border-radius: 2px; margin: 24px 0 8px; overflow: hidden; }
-  .exec-progress > div { height: 100%; background: linear-gradient(90deg, #4f46e5, #818cf8); width: 0%; transition: width .3s; }
-  .exec-actions { padding: 18px 32px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
-  .btn { padding: 9px 18px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; font-size: 13px; }
-  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn.primary:hover { background: var(--primary-dark); }
-  .btn.ghost { background: transparent; }
-  .btn:hover { background: var(--gray-soft); }
-  .btn.primary:hover { background: var(--primary-dark); }
+  .assets-add-btn:hover { background: var(--primary-dark); }
+  .assets-add-btn svg { width: 14px; height: 14px; }
+  .assets-list { padding: 0 20px 20px; }
+  .asset-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border: 1px solid var(--border); border-radius: 9px;
+    background: var(--panel); margin-bottom: 8px; transition: all .15s;
+  }
+  .asset-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .asset-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff;
+    flex-shrink: 0;
+  }
+  .asset-icon.kb { background: linear-gradient(135deg, #4f46e5, #818cf8); }
+  .asset-icon.mem { background: linear-gradient(135deg, #ec4899, #f472b6); }
+  .asset-icon.metric { background: linear-gradient(135deg, #10b981, #34d399); }
+  .asset-info { flex: 1; min-width: 0; }
+  .asset-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .asset-meta { font-size: 11.5px; color: var(--text-mute); margin-top: 2px; }
+  .asset-actions { display: flex; gap: 6px; }
+  .asset-action-btn {
+    padding: 4px 10px; border: 1px solid var(--border); background: var(--panel);
+    border-radius: 6px; cursor: pointer; font-size: 12px; color: var(--text-soft);
+  }
+  .asset-action-btn:hover { color: var(--primary); border-color: var(--primary); }
+  .asset-action-btn.danger:hover { color: var(--danger); border-color: var(--danger); }
+  .assets-empty {
+    text-align: center; padding: 60px 20px; color: var(--text-mute);
+  }
+  .assets-empty .emoji { font-size: 36px; opacity: .4; margin-bottom: 8px; }
 
-  /* report page */
-  .report-overlay {
+  /* ===================== 任务执行对话 ===================== */
+  .chat-view {
+    display: none;
+    max-width: 980px; margin: 0 auto;
+  }
+  .chat-view.show { display: block; }
+  .home-view.hide { display: none; }
+  .chat-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .chat-header .title {
+    font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+  }
+  .chat-header .actions { display: flex; gap: 8px; }
+  .chat-stream {
+    display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px;
+  }
+  .msg {
+    display: flex; gap: 10px; max-width: 92%;
+    animation: msgIn .25s ease-out;
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg .avatar {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff;
+  }
+  .msg.user .avatar { background: linear-gradient(135deg, #6b7280, #9ca3af); }
+  .msg.bot .avatar { background: linear-gradient(135deg, #4f46e5, #818cf8); }
+  .msg .bubble {
+    padding: 10px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.6;
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    word-break: break-word;
+  }
+  .msg.user .bubble { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .msg .bubble .meta { font-size: 11px; color: var(--text-mute); margin-top: 6px; }
+  .msg.user .bubble .meta { color: rgba(255,255,255,.8); }
+  .status-block {
+    align-self: flex-start; max-width: 92%;
+    display: flex; gap: 10px;
+  }
+  .status-block .avatar {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, #4f46e5, #818cf8);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+  .status-block .panel {
+    flex: 1; padding: 12px 16px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 12px;
+  }
+  .status-row {
+    display: flex; align-items: center; gap: 8px; padding: 4px 0;
+    font-size: 13px; color: var(--text-soft);
+  }
+  .status-row .icon {
+    width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--border-strong); background: var(--panel);
+    transition: all .25s; display: flex; align-items: center; justify-content: center;
+  }
+  .status-row.done .icon { background: var(--success); border-color: var(--success); color: #fff; font-size: 10px; }
+  .status-row.done .icon::after { content: "✓"; }
+  .status-row.active .icon { border-color: var(--primary); background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+  .status-row.active .icon::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+  .status-row.active { color: var(--primary-dark); font-weight: 500; }
+  .status-row.done { color: var(--text-mute); }
+  .status-row.searching .icon { border-color: var(--primary); background: var(--primary-soft); }
+  .status-row.searching .icon::after { content: ""; width: 8px; height: 8px; border: 2px solid var(--primary); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .status-row.searching { color: var(--primary-dark); font-weight: 500; }
+
+  /* clarification popup inline */
+  .clarify-card {
+    align-self: flex-start; max-width: 92%;
+    display: flex; gap: 10px; margin-top: 4px;
+  }
+  .clarify-card .avatar {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, #4f46e5, #818cf8);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+  .clarify-card .panel {
+    flex: 1; padding: 12px 16px; background: var(--panel);
+    border: 1px solid #fbbf24; border-radius: 12px;
+  }
+  .clarify-q { font-size: 13.5px; color: var(--text); margin-bottom: 10px; line-height: 1.5; }
+  .clarify-q b { color: var(--primary-dark); }
+  .clarify-options { display: flex; flex-direction: column; gap: 6px; }
+  .clarify-opt {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: var(--panel-soft); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text-soft);
+    transition: all .15s;
+  }
+  .clarify-opt:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-soft); }
+  .clarify-opt .opt-tag {
+    display: inline-block; padding: 1px 7px; background: #fff; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 11px; color: var(--text-mute); flex-shrink: 0;
+  }
+  .clarify-opt .opt-name { flex: 1; }
+
+  /* 产物卡片 */
+  .product-card {
+    align-self: flex-start; max-width: 92%;
+    display: flex; gap: 10px;
+  }
+  .product-card .avatar {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, #4f46e5, #818cf8);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+  .product-card .panel {
+    flex: 1; padding: 14px 16px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 12px;
+  }
+  .product-header { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+  .product-list { display: flex; flex-direction: column; gap: 8px; }
+  .product-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; background: var(--primary-soft); border: 1px dashed #c7d2fe;
+    border-radius: 8px; cursor: pointer; transition: all .15s;
+  }
+  .product-row:hover { background: #dde3fb; border-color: var(--primary); }
+  .product-row .ico {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: linear-gradient(135deg, #4f46e5, #818cf8); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .product-row .name { flex: 1; font-size: 13px; font-weight: 500; color: var(--primary-dark); }
+  .product-row .actions { display: flex; gap: 4px; }
+  .product-row .act-btn {
+    width: 28px; height: 28px; border: none; background: rgba(255,255,255,.7);
+    color: var(--primary); cursor: pointer; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .product-row .act-btn:hover { background: #fff; color: var(--primary-dark); }
+  .product-row .act-btn svg { width: 14px; height: 14px; }
+  .product-link { margin-top: 8px; font-size: 12px; color: var(--primary); cursor: pointer; }
+  .product-link:hover { text-decoration: underline; }
+
+  /* 分屏查看 overlay */
+  .split-overlay {
     position: fixed; inset: 0; background: var(--bg);
     z-index: 90; display: none; flex-direction: column;
   }
-  .report-overlay.show { display: flex; }
-  .report-topbar {
+  .split-overlay.show { display: flex; }
+  .split-topbar {
     height: 54px; background: var(--panel); border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 22px;
   }
-  .report-topbar .title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-  .report-topbar .actions { display: flex; gap: 8px; }
-  .report-body { flex: 1; display: flex; overflow: hidden; }
-  .report-left {
-    width: 280px; background: var(--panel); border-right: 1px solid var(--border);
-    overflow-y: auto; padding: 18px 16px;
+  .split-topbar .title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .split-topbar .actions { display: flex; gap: 8px; }
+  .split-body { flex: 1; display: flex; overflow: hidden; }
+  .split-left {
+    width: 300px; background: var(--panel); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 16px;
   }
-  .report-right { flex: 1; overflow-y: auto; padding: 28px 36px; }
-  .report-inner { max-width: 920px; margin: 0 auto; }
+  .split-right { flex: 1; overflow-y: auto; background: #fff; }
+  .split-inner { padding: 24px 28px; }
+  .split-empty { padding: 60px 20px; text-align: center; color: var(--text-mute); }
 
-  .meta-block { margin-bottom: 18px; }
-  .meta-block .label { font-size: 11px; color: var(--text-mute); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
-  .meta-block .val { font-size: 13px; color: var(--text); }
-  .meta-block ul { list-style: none; padding: 0; margin: 0; font-size: 12.5px; color: var(--text-soft); }
-  .meta-block ul li { padding: 3px 0; }
+  /* 全屏查看 */
+  .fullscreen-overlay {
+    position: fixed; inset: 0; background: #fff; z-index: 300;
+    display: none; flex-direction: column;
+  }
+  .fullscreen-overlay.show { display: flex; }
+  .fullscreen-topbar {
+    height: 48px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px;
+  }
+  .fullscreen-body { flex: 1; overflow-y: auto; }
+  .fullscreen-inner { padding: 24px 36px; max-width: 1000px; margin: 0 auto; }
 
-  /* report content */
+  /* 报告内容样式 (内嵌) */
   .report-h1 {
     font-size: 22px; font-weight: 700; margin: 0 0 4px;
     background: linear-gradient(135deg, #4f46e5, #7c3aed);
@@ -484,11 +741,9 @@
   .kpi .label { font-size: 12px; color: var(--text-mute); margin-bottom: 4px; }
   .kpi .val { font-size: 22px; font-weight: 700; color: var(--text); }
   .kpi .val .unit { font-size: 13px; color: var(--text-mute); margin-left: 2px; font-weight: 500; }
-  .kpi .delta { font-size: 12px; margin-top: 2px; }
   .kpi.accent { border-color: #c7d2fe; background: var(--primary-soft); }
   .kpi.accent .val { color: var(--primary-dark); }
 
-  /* pool summary card */
   .pool-summary {
     background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
     padding: 18px; margin-bottom: 14px;
@@ -503,7 +758,6 @@
   .pool-grid .item .num { font-size: 18px; font-weight: 600; color: var(--text); margin-top: 2px; }
   .pool-grid .item .num .unit { font-size: 11px; color: var(--text-mute); font-weight: 400; margin-left: 2px; }
 
-  /* strategy cards */
   .strat-card {
     background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
     padding: 14px 16px; margin-bottom: 10px;
@@ -546,7 +800,6 @@
   }
   .strat-explain b { color: var(--primary-dark); }
 
-  /* chart container */
   .chart-card {
     background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
     padding: 16px; margin-bottom: 14px;
@@ -554,7 +807,6 @@
   .chart-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
   .chart { width: 100%; height: 320px; }
 
-  /* explanation block */
   .explain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
   .explain-card {
     padding: 12px 14px; border-radius: 9px; font-size: 12.5px; line-height: 1.55;
@@ -571,6 +823,12 @@
   .legend-bar span { display: inline-flex; align-items: center; gap: 4px; }
   .legend-bar .dot { width: 10px; height: 10px; border-radius: 2px; }
 
+  .meta-block { margin-bottom: 18px; }
+  .meta-block .label { font-size: 11px; color: var(--text-mute); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .meta-block .val { font-size: 13px; color: var(--text); }
+  .meta-block ul { list-style: none; padding: 0; margin: 0; font-size: 12.5px; color: var(--text-soft); }
+  .meta-block ul li { padding: 3px 0; }
+
   .empty {
     text-align: center; color: var(--text-mute); padding: 40px 20px; font-size: 13px;
   }
@@ -585,10 +843,34 @@
   .toast.success { background: var(--success); }
   .toast.error { background: var(--danger); }
 
+  /* 我的技能弹窗 */
+  .skill-list { display: flex; flex-direction: column; gap: 8px; }
+  .skill-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--panel-soft);
+  }
+  .skill-item .ico { font-size: 20px; }
+  .skill-item .info { flex: 1; }
+  .skill-item .name { font-size: 13px; font-weight: 600; }
+  .skill-item .desc { font-size: 11.5px; color: var(--text-mute); margin-top: 2px; }
+  .skill-item .toggle {
+    width: 36px; height: 20px; border-radius: 12px; background: var(--primary);
+    position: relative; cursor: pointer; transition: background .15s;
+  }
+  .skill-item .toggle.off { background: var(--border-strong); }
+  .skill-item .toggle::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    transition: left .15s;
+  }
+  .skill-item .toggle.off::after { left: 18px; }
+
   /* responsive */
   @media (max-width: 1024px) {
     .sidebar { display: none; }
     .template-grid { grid-template-columns: repeat(2, 1fr); }
+    .experts-grid { grid-template-columns: repeat(2, 1fr); }
     .form-grid { grid-template-columns: 1fr; }
     .kpi-row { grid-template-columns: repeat(2, 1fr); }
     .pool-grid { grid-template-columns: 1fr; }
@@ -622,6 +904,25 @@
       我的报告
     </div>
     <div class="nav-title" style="margin-top:14px">资产</div>
+    <div class="nav-item" id="assetsNavItem">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+      店铺资产库
+      <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div class="nav-sublist" id="assetsSublist">
+      <div class="nav-subitem" data-assets="kb">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 4v12a4 4 0 0 0 4 4"/></svg>
+        知识库
+      </div>
+      <div class="nav-subitem" data-assets="memory">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/></svg>
+        记忆库
+      </div>
+      <div class="nav-subitem" data-assets="metric">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="13" width="4" height="8"/><rect x="10" y="8" width="4" height="13"/><rect x="17" y="4" width="4" height="17"/></svg>
+        数据指标库
+      </div>
+    </div>
     <div class="nav-item" data-page="files">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v12"/></svg>
       我的文件
@@ -648,117 +949,209 @@
     </div>
 
     <div class="content">
-      <div class="content-inner" style="max-width: 880px">
-        <!-- Hero -->
-        <div class="hero">
-          <h1>超级营销数字员工</h1>
-          <div class="slogan-tag">以数据驱动 · 信赖 · 可靠</div>
-        </div>
-
-        <!-- 引导提问 · 弱化、悬浮在输入框上方 -->
-        <div class="guide-float" id="guideFloat">
-          <span class="guide-hint">💡 试试问问</span>
-          <span class="guide-chip" data-q="如何在预算有限的情况下提升大促转化率？">如何在预算有限的情况下提升大促转化率？</span>
-          <span class="guide-chip" data-q="我和竞店相比应该优先抢哪些人群？">我和竞店相比应该优先抢哪些人群？</span>
-          <span class="guide-chip" data-q="今年双 11 应该如何分配拉新、促转和老客预算？">今年双 11 怎么分配预算？</span>
-          <span class="guide-chip" data-q="新品上市怎么做冷启动？">新品上市怎么做冷启动？</span>
-          <span class="guide-chip" data-q="如何提升老客复购率？">如何提升老客复购率？</span>
-        </div>
-
-        <!-- 超级输入框 -->
-        <div class="super-input" id="superInput">
-          <textarea class="super-textarea" id="nlInput" placeholder="在这里问任何营销相关的问题…"></textarea>
-          <div class="input-toolbar">
-            <div class="left-tools">
-              <select class="data-source-select" id="dataSourceSelect" title="选择数据源">
-                <option value="local">📂 上传本地文件</option>
-                <option value="fotile">🏠 方太 VS 老板</option>
-                <option value="iqoo">📱 一加 VS IQOO</option>
-              </select>
-              <button class="tool-btn" id="uploadBtn" title="上传数据">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                上传
-              </button>
-              <button class="tool-btn primary-text" id="learnBtn" title="竞品学习模式 · 配置目标店铺 / 竞店 / 时机 / 预算 / 策略池">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                竞品学习模式
-              </button>
-              <span class="loaded-file" id="loadedFile" style="display:none">
-                <span>📄</span>
-                <span class="file-name"></span>
-                <span class="file-meta"></span>
-                <button class="file-clear" title="清除">×</button>
-              </span>
-              <span class="preset-chip" id="presetChip" style="display:none">
-                <span>📊</span>
-                <span class="name"></span>
-                <button class="clear" title="清除">×</button>
-              </span>
-              <span class="config-chip" id="configChip" style="display:none">
-                <span>📋</span>
-                <span class="label">已配置：</span>
-                <span class="summary"></span>
-                <button class="edit" title="修改">编辑</button>
-              </span>
-            </div>
-            <button class="send-btn" id="sendBtn">
-              <span>发送</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2"/></svg>
-            </button>
+      <!-- 主页视图 -->
+      <div class="home-view" id="homeView">
+        <div class="content-inner">
+          <!-- Hero -->
+          <div class="hero">
+            <h1>超级营销数字员工</h1>
+            <div class="slogan">懂数据、懂业务、懂策略的营销增长专家</div>
+            <p>从投前分析、营销策略、营销执行到投后复盘的全流程智能辅助</p>
           </div>
-          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" />
-        </div>
 
-        <!-- 5 个任务标签 · 放在输入框下方 -->
-        <div class="tags" id="tagBar">
-          <span class="tag" data-tag="forecast">投前分析</span>
-          <span class="tag active" data-tag="strategy">营销策略</span>
-          <span class="tag" data-tag="execute">营销执行</span>
-          <span class="tag" data-tag="review">投后复盘</span>
-          <span class="tag" data-tag="content">内容生成</span>
-        </div>
+          <!-- 引导提问 -->
+          <div class="guide-float" id="guideFloat">
+            <span class="guide-hint">💡 试试问问</span>
+            <span class="guide-chip" data-q="大促期间参考竞店表现，我应该如何设计投放策略？">大促期间参考竞店表现，我应该如何设计投放策略？</span>
+            <span class="guide-chip" data-q="我的店铺对比行业的GMV增长趋势如何？">我的店铺对比行业的GMV增长趋势如何？</span>
+            <span class="guide-chip" data-q="店铺对比竞对的用户转化漏斗分析表现如何？">店铺对比竞对的用户转化漏斗分析表现如何？</span>
+          </div>
 
-        <!-- 报告模板 · 动人名字 -->
-        <div class="template-section">
-          <div class="section-title">报告灵感 <small>· 点选带入到输入框</small></div>
-          <div class="template-grid">
-            <div class="tpl-card" data-tpl="增长">
-              <div class="tpl-icon t1">📈</div>
-              <div>
-                <div class="tpl-name">增长密码：一眼看清自己</div>
-                <div class="tpl-desc">GMV、流量、转化、客单价的健康度速写</div>
+          <!-- 超级输入框 -->
+          <div class="super-input" id="superInput">
+            <textarea class="super-textarea" id="nlInput" placeholder="在这里问任何营销相关的问题…"></textarea>
+            <div class="input-toolbar">
+              <div class="left-tools">
+                <div class="dropdown-wrap">
+                  <select class="data-source-select" id="dataSourceSelect" title="选择数据源">
+                    <option value="local">📂 上传本地文件</option>
+                    <option value="fotile">🏠 方太 VS 老板</option>
+                    <option value="iqoo">📱 一加 VS IQOO</option>
+                  </select>
+                </div>
+                <button class="tool-btn primary-text" id="learnBtn" title="竞品学习模式 · 配置目标店铺 / 竞店 / 时机 / 预算 / 策略池">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                  竞品学习模式
+                </button>
+                <span class="loaded-file" id="loadedFile" style="display:none">
+                  <span>📄</span>
+                  <span class="file-name"></span>
+                  <span class="file-meta"></span>
+                  <button class="file-clear" title="清除">×</button>
+                </span>
+                <span class="preset-chip" id="presetChip" style="display:none">
+                  <span>📊</span>
+                  <span class="name"></span>
+                  <button class="clear" title="清除">×</button>
+                </span>
+                <span class="config-chip" id="configChip" style="display:none">
+                  <span>📋</span>
+                  <span class="label">已配置：</span>
+                  <span class="summary"></span>
+                  <button class="edit" title="修改">编辑</button>
+                </span>
+              </div>
+              <div class="right-tools">
+                <button class="icon-btn" id="skillsBtn" title="我的技能">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 3 2.5 5 5.5.8-4 3.9.9 5.5L12 15.8 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+                </button>
+                <button class="send-btn" id="sendBtn">
+                  <span>发送</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
               </div>
             </div>
-            <div class="tpl-card" data-tpl="竞品">
-              <div class="tpl-icon t2">🔍</div>
-              <div>
-                <div class="tpl-name">知己知彼：拆解竞品套路</div>
-                <div class="tpl-desc">活动节奏 / 价格策略 / 内容打法全景</div>
+            <!-- 自动补全浮窗 -->
+            <div class="autocomplete-popup" id="autoCompletePopup">
+              <div class="ac-header">
+                <div class="ac-label">✨ 智能补全</div>
+                <button class="ac-close" id="acClose">×</button>
+              </div>
+              <div class="ac-list">
+                <div class="ac-item" data-ac="我的店铺是一加京东自营旗舰店，我需要在「大促」节点，预算总共「50000元」以「促转70%+拉新30%」为目标，请你帮我制定营销策略">
+                  我的店铺是一加京东自营旗舰店，我需要在「大促」节点，预算总共「50000元」以「促转70%+拉新30%」为目标，请你帮我制定营销策略
+                </div>
+                <div class="ac-item" data-ac="我的店铺是方太京东自营旗舰店，我需要在「非大促」节点，预算总共「20000元」以「促转」为目标，请你帮我制定营销策略">
+                  我的店铺是方太京东自营旗舰店，我需要在「非大促」节点，预算总共「20000元」以「促转」为目标，请你帮我制定营销策略
+                </div>
+                <div class="ac-item" data-ac="我的店铺是OPPO京东自营旗舰店，我需要在「大促」节点，预算总共「500000元」以「促转70%+拉新30%」为目标，请你帮我制定营销策略">
+                  我的店铺是OPPO京东自营旗舰店，我需要在「大促」节点，预算总共「500000元」以「促转70%+拉新30%」为目标，请你帮我制定营销策略
+                </div>
               </div>
             </div>
-            <div class="tpl-card" data-tpl="大促">
-              <div class="tpl-icon t3">🎯</div>
-              <div>
-                <div class="tpl-name">决胜大促：预算最优解</div>
-                <div class="tpl-desc">不同阶段、不同目标的人群与预算分配</div>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" />
+          </div>
+
+          <!-- 营销专家团 -->
+          <div class="experts-section">
+            <div class="experts-title">营销专家团 <small style="color:var(--text-mute); font-weight:400">· 召唤专家，一句话即可生成</small></div>
+            <div class="experts-grid">
+              <div class="expert-card" data-expert="forecast">
+                <div class="expert-avatar a1">🧭</div>
+                <div class="expert-name">林初</div>
+                <div class="expert-role">投前分析专家</div>
+                <div class="expert-desc">擅长转化瓶颈诊断｜竞对爆款监控｜客源流失排查</div>
+                <button class="expert-summon" data-summon="forecast">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  立即召唤
+                </button>
+              </div>
+              <div class="expert-card active" data-expert="strategy">
+                <div class="expert-avatar a2">🎯</div>
+                <div class="expert-name">苏屿</div>
+                <div class="expert-role">营销策略专家</div>
+                <div class="expert-desc">结合本店、竞店和行业数据发现机会，帮你制定营销策略</div>
+                <button class="expert-summon" data-summon="strategy">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  立即召唤
+                </button>
+              </div>
+              <div class="expert-card" data-expert="execute">
+                <div class="expert-avatar a3">⚡</div>
+                <div class="expert-name">林野</div>
+                <div class="expert-role">营销执行专家</div>
+                <div class="expert-desc">自动执行交给系统，精力留给策略</div>
+                <button class="expert-summon" data-summon="execute">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  立即召唤
+                </button>
+              </div>
+              <div class="expert-card" data-expert="review">
+                <div class="expert-avatar a4">📊</div>
+                <div class="expert-name">沐辰</div>
+                <div class="expert-role">投后复盘专家</div>
+                <div class="expert-desc">搞定数据提取、处理、分析，为您提供专业、准确的复盘报告</div>
+                <button class="expert-summon" data-summon="review">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  立即召唤
+                </button>
+              </div>
+              <div class="expert-card" data-expert="content">
+                <div class="expert-avatar a5">✍️</div>
+                <div class="expert-name">云栖</div>
+                <div class="expert-role">内容生成专家</div>
+                <div class="expert-desc">帮你生成符合品牌调性、合规的文案，一键即用</div>
+                <button class="expert-summon" data-summon="content">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  立即召唤
+                </button>
               </div>
             </div>
-            <div class="tpl-card" data-tpl="新品">
-              <div class="tpl-icon t4">🚀</div>
-              <div>
-                <div class="tpl-name">新品启航：从 0 到 1 的种子</div>
-                <div class="tpl-desc">上市前后的拉新、种草、转化策略</div>
+          </div>
+
+          <!-- 报告灵感 -->
+          <div class="template-section">
+            <div class="section-title">报告灵感 <small>· 点选带入到输入框</small></div>
+            <div class="template-grid">
+              <div class="tpl-card" data-tpl="budget">
+                <div class="tpl-icon t1">💰</div>
+                <div>
+                  <div class="tpl-name">预算不知如何分配</div>
+                  <div class="tpl-desc">店铺增长趋势分析、店铺转化漏斗分析、流入流出分析帮你挖掘增长点</div>
+                </div>
               </div>
-            </div>
-            <div class="tpl-card" data-tpl="老客">
-              <div class="tpl-icon t5">🔁</div>
-              <div>
-                <div class="tpl-name">唤醒沉睡：复购的二次曲线</div>
-                <div class="tpl-desc">老客召回、权益设计、复购提升方案</div>
+              <div class="tpl-card" data-tpl="new">
+                <div class="tpl-icon t4">🚀</div>
+                <div>
+                  <div class="tpl-name">新品启航</div>
+                  <div class="tpl-desc">帮你分析品类品牌相关度，挖掘新品类</div>
+                </div>
+              </div>
+              <div class="tpl-card" data-tpl="comp">
+                <div class="tpl-icon t2">🔍</div>
+                <div>
+                  <div class="tpl-name">知己知彼</div>
+                  <div class="tpl-desc">竞对新品态势、流入流出分析</div>
+                </div>
+              </div>
+              <div class="tpl-card" data-tpl="content">
+                <div class="tpl-icon t5">✍️</div>
+                <div>
+                  <div class="tpl-name">内容生成</div>
+                  <div class="tpl-desc">批量生成复核品牌调性、品类特征的文案</div>
+                </div>
+              </div>
+              <div class="tpl-card" data-tpl="daily">
+                <div class="tpl-icon t3">📈</div>
+                <div>
+                  <div class="tpl-name">日常复盘</div>
+                  <div class="tpl-desc">寻求营销策略优化</div>
+                </div>
+              </div>
+              <div class="tpl-card" data-tpl="bigpromo">
+                <div class="tpl-icon t6">🎯</div>
+                <div>
+                  <div class="tpl-name">大促多波次复盘</div>
+                  <div class="tpl-desc">识别异常波动、智能归因</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- 任务对话视图 -->
+      <div class="chat-view" id="chatView">
+        <div class="chat-header">
+          <div class="title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span id="chatTitle">营销策略规划</span>
+          </div>
+          <div class="actions">
+            <button class="btn" id="newChatBtn">新建任务</button>
+          </div>
+        </div>
+        <div class="chat-stream" id="chatStream"></div>
       </div>
     </div>
   </main>
@@ -784,6 +1177,7 @@
         <div class="form-field">
           <label>投放时机 <span class="req">*</span></label>
           <select id="fTiming">
+            <option value="">-- 请选择 --</option>
             <option value="大促节点">大促节点</option>
             <option value="非大促节点">非大促节点</option>
           </select>
@@ -794,7 +1188,7 @@
         </div>
         <div class="form-field">
           <label>总预算（元）<span class="req">*</span></label>
-          <input type="number" id="fBudget" value="500000" min="1" step="1000" />
+          <input type="number" id="fBudget" value="" min="1" step="1000" placeholder="请输入预算" />
         </div>
       </div>
 
@@ -802,11 +1196,6 @@
         <label>目标策略池 <span class="req">*</span> <span class="ratio-hint" id="ratioHint">占比合计 0%</span></label>
         <div class="pool-list" id="poolList"></div>
         <button class="add-pool" id="addPoolBtn" style="margin-top:6px">+ 添加策略池</button>
-      </div>
-
-      <div class="form-field" style="margin-top:14px">
-        <label>自然语言补充（可选）</label>
-        <textarea class="natural-input" id="fNatural" placeholder="你还可以补充更多要求，例如：希望优先提升新品转化、避免高折扣、重点关注会员人群等"></textarea>
       </div>
     </div>
     <div class="modal-footer">
@@ -816,65 +1205,146 @@
   </div>
 </div>
 
-<!-- 执行进度页 -->
-<div class="exec-overlay" id="execOverlay">
-  <div class="exec-header">
-    <div class="exec-title">任务执行中…</div>
-    <div style="color:var(--text-mute); font-size:12px">预计耗时 8~15 秒</div>
-  </div>
-  <div class="exec-body">
-    <div class="exec-inner">
-      <div class="exec-task" id="execTaskTitle">正在理解你的营销目标…</div>
-      <div class="exec-progress"><div id="execBar"></div></div>
-      <div id="execSteps"></div>
+<!-- 店铺资产库 弹窗 -->
+<div class="modal-overlay" id="assetsModal">
+  <div class="modal assets-modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="ico">🗂️</span>
+        <span>店铺资产库</span>
+      </div>
+      <button class="modal-close" id="assetsModalClose">×</button>
     </div>
-  </div>
-  <div class="exec-actions">
-    <button class="btn ghost" onclick="cancelExec()">取消</button>
+    <div class="assets-tabs" id="assetsTabs">
+      <button class="assets-tab active" data-assets-tab="kb">
+        知识库 <span class="count" id="countKb">0</span>
+      </button>
+      <button class="assets-tab" data-assets-tab="memory">
+        记忆库 <span class="count" id="countMemory">0</span>
+      </button>
+      <button class="assets-tab" data-assets-tab="metric">
+        数据指标库 <span class="count" id="countMetric">0</span>
+      </button>
+    </div>
+    <div class="assets-toolbar">
+      <input class="search" placeholder="搜索资产…" />
+      <button class="assets-add-btn" id="assetsAddBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        新增
+      </button>
+    </div>
+    <div class="assets-list" id="assetsList"></div>
   </div>
 </div>
 
-<!-- 报告页 -->
-<div class="report-overlay" id="reportOverlay">
-  <div class="report-topbar">
+<!-- 我的技能 弹窗 -->
+<div class="modal-overlay" id="skillsModal">
+  <div class="modal" style="width:520px">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="ico">⭐</span>
+        <span>我的技能</span>
+      </div>
+      <button class="modal-close" id="skillsModalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="skill-list" id="skillList">
+        <div class="skill-item">
+          <div class="ico">📊</div>
+          <div class="info">
+            <div class="name">店铺增长趋势分析</div>
+            <div class="desc">对比本店、竞店、行业三方的 GMV / 流量 / 转化趋势</div>
+          </div>
+          <div class="toggle" data-on="true"></div>
+        </div>
+        <div class="skill-item">
+          <div class="ico">🔍</div>
+          <div class="info">
+            <div class="name">竞品爆款监控</div>
+            <div class="desc">实时监控竞店 TOP SKU / 内容 / 营销动作</div>
+          </div>
+          <div class="toggle" data-on="true"></div>
+        </div>
+        <div class="skill-item">
+          <div class="ico">🧠</div>
+          <div class="info">
+            <div class="name">策略指纹去重</div>
+            <div class="desc">同一人群结构只保留 1 条，避免重复投放</div>
+          </div>
+          <div class="toggle" data-on="true"></div>
+        </div>
+        <div class="skill-item">
+          <div class="ico">📈</div>
+          <div class="info">
+            <div class="name">大促多波次复盘</div>
+            <div class="desc">识别异常波动、智能归因</div>
+          </div>
+          <div class="toggle" data-on="true"></div>
+        </div>
+        <div class="skill-item">
+          <div class="ico">✍️</div>
+          <div class="info">
+            <div class="name">品牌调性文案生成</div>
+            <div class="desc">符合品牌调性 + 品类特征 + 合规审核</div>
+          </div>
+          <div class="toggle" data-on="true"></div>
+        </div>
+        <div class="skill-item">
+          <div class="ico">🛒</div>
+          <div class="info">
+            <div class="name">流失客源排查</div>
+            <div class="desc">定位流失人群、识别原因、推荐触达策略</div>
+          </div>
+          <div class="toggle" data-on="true"></div>
+        </div>
+        <div class="skill-item">
+          <div class="ico">📦</div>
+          <div class="info">
+            <div class="name">新品冷启动</div>
+            <div class="desc">品类品牌相关度分析、种子人群挖掘</div>
+          </div>
+          <div class="toggle" data-on="true"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 分屏查看 overlay -->
+<div class="split-overlay" id="splitOverlay">
+  <div class="split-topbar">
     <div class="title">
-      <button class="btn ghost" onclick="closeReport()">← 返回</button>
-      <span id="reportTopTitle">营销策略规划报告</span>
+      <button class="btn ghost" id="splitCloseBtn">← 返回对话</button>
+      <span id="splitTitle">营销策略规划报告</span>
     </div>
     <div class="actions">
-      <button class="btn">编辑</button>
-      <button class="btn">导出 PDF</button>
-      <button class="btn">分享</button>
-      <button class="btn">复制链接</button>
-      <button class="btn primary" onclick="closeReport()">重新生成</button>
+      <button class="btn" id="splitEditBtn">编辑</button>
+      <button class="btn" id="splitExportBtn">导出 PDF</button>
+      <button class="btn" id="splitShareBtn">分享</button>
+      <button class="btn primary" id="splitFullscreenBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="vertical-align:-2px;margin-right:4px"><path d="M9 3H5a2 2 0 0 0-2 2v4M21 9V5a2 2 0 0 0-2-2h-4M3 15v4a2 2 0 0 0 2 2h4M15 21h4a2 2 0 0 0 2-2v-4"/></svg>
+        全屏
+      </button>
     </div>
   </div>
-  <div class="report-body">
-    <aside class="report-left">
-      <div class="meta-block">
-        <div class="label">任务信息</div>
-        <ul id="metaInfo"></ul>
-      </div>
-      <div class="meta-block">
-        <div class="label">执行过程</div>
-        <ul id="metaProcess"></ul>
-      </div>
-      <div class="meta-block">
-        <div class="label">数据来源</div>
-        <div class="val" id="metaSource">—</div>
-      </div>
-      <div class="meta-block">
-        <div class="label">生成时间</div>
-        <div class="val" id="metaTime">—</div>
-      </div>
-      <div class="meta-block" style="background:var(--warning-soft); border:1px solid #fde68a; border-radius:8px; padding:10px; font-size:11.5px; color:#92400e">
-        ⚠️ 模拟人数仅用于一期流程验证，不代表真实圈选能力。正式数据接入后此处会替换为真实人群预估。
-      </div>
-    </aside>
-    <div class="report-right">
-      <div class="report-inner" id="reportContent"></div>
+  <div class="split-body">
+    <aside class="split-left" id="splitLeft"></aside>
+    <div class="split-right" id="splitRight"></div>
+  </div>
+</div>
+
+<!-- 全屏查看 overlay -->
+<div class="fullscreen-overlay" id="fullscreenOverlay">
+  <div class="fullscreen-topbar">
+    <div class="title" id="fullscreenTitle">营销策略规划报告</div>
+    <div class="actions">
+      <button class="btn" id="fullscreenCloseBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="vertical-align:-2px;margin-right:4px"><path d="M9 3v4H5M21 9h-4V5M3 15h4v4M15 21v-4h4"/></svg>
+        退出全屏
+      </button>
     </div>
   </div>
+  <div class="fullscreen-body" id="fullscreenBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
