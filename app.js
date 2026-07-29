@@ -65,11 +65,11 @@
 
   // 5 个专家
   const EXPERTS = {
-    forecast: { name: '林初', role: '投前分析专家', avatar: '🧭', desc: '擅长转化瓶颈诊断｜竞对爆款监控｜客源流失排查' },
-    strategy: { name: '苏屿', role: '营销策略专家', avatar: '🎯', desc: '结合本店、竞店和行业数据发现机会，帮你制定营销策略' },
-    execute:  { name: '林野', role: '营销执行专家', avatar: '⚡', desc: '自动执行交给系统，精力留给策略' },
-    review:   { name: '沐辰', role: '投后复盘专家', avatar: '📊', desc: '搞定数据提取、处理、分析，为您提供专业、准确的复盘报告' },
-    content:  { name: '云栖', role: '内容生成专家', avatar: '✍️', desc: '帮你生成符合品牌调性、合规的文案，一键即用' }
+    forecast: { name: '投前分析专家', role: '投前分析专家', avatar: '🧭', desc: '擅长转化瓶颈诊断｜竞对爆款监控｜客源流失排查' },
+    strategy: { name: '营销策略专家', role: '营销策略专家', avatar: '🎯', desc: '结合本店、竞店和行业数据发现机会，帮你制定营销策略' },
+    execute:  { name: '营销执行专家', role: '营销执行专家', avatar: '⚡', desc: '自动执行交给系统，精力留给策略' },
+    review:   { name: '投后复盘专家', role: '投后复盘专家', avatar: '📊', desc: '搞定数据提取、处理、分析，为您提供专业、准确的复盘报告' },
+    content:  { name: '内容生成专家', role: '内容生成专家', avatar: '✍️', desc: '帮你生成符合品牌调性、合规的文案，一键即用' }
   };
 
   // 报告模板
@@ -390,6 +390,50 @@
   // -----------------------------------------------------------------
   // 7. 上传 & 数据源下拉
   // -----------------------------------------------------------------
+  // 上传本地文件 - 下拉按钮
+  function bindUploadDropdown() {
+    const btn = $('#uploadDropdownBtn');
+    const menu = $('#uploadDropdownMenu');
+    const input = $('#fileInput');
+    if (!btn || !menu) return;
+
+    function closeMenu() {
+      menu.classList.remove('show');
+      btn.classList.remove('open');
+    }
+    function toggleMenu(e) {
+      e.stopPropagation();
+      menu.classList.toggle('show');
+      btn.classList.toggle('open', menu.classList.contains('show'));
+    }
+
+    btn.addEventListener('click', toggleMenu);
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target) && e.target !== btn) closeMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+
+    $$('.dropdown-item[data-upload-action]', menu).forEach(it => {
+      it.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const action = it.dataset.uploadAction;
+        closeMenu();
+        if (action === 'local') {
+          // 唤起本地文件管理器
+          input.click();
+        } else if (action === 'recent') {
+          toast('最近上传：暂无可用记录');
+        } else if (action === 'assets') {
+          // 直接打开素材库弹窗
+          if (typeof openAssetsModal === 'function') openAssetsModal();
+          else $('#assetsNavItem').click();
+        }
+      });
+    });
+  }
+
   function bindUpload() {
     const input = $('#fileInput');
     const select = $('#dataSourceSelect');
@@ -795,6 +839,41 @@
     let acDismissed = false;
     let acShown = false;
 
+    function positionAc() {
+      // 把浮层放到输入框的「旁边」：优先右侧垂直对齐 textarea 顶端；
+      // 右侧空间不够则与输入框右边重叠对齐；左侧同理
+      const rect = input.getBoundingClientRect();
+      const pw = popup.offsetWidth || 380;
+      const ph = popup.offsetHeight || 220;
+      const margin = 8;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // 垂直：与 textarea 顶端对齐（也就是输入框的「上方区域」而不是 toolbar 下方）
+      let top = rect.top - 4;
+
+      // 水平：优先放输入框右侧
+      let left = rect.right + margin;
+
+      // 右侧空间不够：浮层右边缘与输入框右边缘对齐（浮层会覆盖输入框右半部分）
+      if (left + pw > vw - 8) {
+        left = rect.right - pw;
+      }
+      // 浮层比输入框还宽，叠加在输入框正上方
+      if (left < rect.left) {
+        left = rect.right - pw;
+      }
+      // 还在屏幕外就贴着输入框左边
+      if (left < 8) left = 8;
+
+      // 垂直越界保护
+      if (top + ph > vh - 8) top = Math.max(8, vh - ph - 8);
+      if (top < 8) top = 8;
+
+      popup.style.top = top + 'px';
+      popup.style.left = left + 'px';
+    }
+
     function showAc() {
       if (acDismissed) return;
       const val = (input.value || '').trim();
@@ -804,6 +883,7 @@
         hideAc();
         return;
       }
+      positionAc();
       popup.classList.add('show');
       acShown = true;
     }
@@ -818,6 +898,9 @@
       showAc();
     });
     input.addEventListener('focus', showAc);
+    // 输入框尺寸变化时重新定位
+    window.addEventListener('resize', () => { if (acShown) positionAc(); });
+    window.addEventListener('scroll', () => { if (acShown) positionAc(); }, true);
     input.addEventListener('blur', () => {
       setTimeout(() => {
         if (!popup.matches(':hover')) hideAc();
@@ -1450,69 +1533,11 @@
     const title = (target || '营销策略') + ' · ' + (timing || '大促节点') + ' 策略方案';
     $('#splitTitle').textContent = title;
     $('#fullscreenTitle').textContent = title;
-    // 左侧 meta
-    if (res.cfg) {
-      const meta = res.cfg;
-      const pools = meta.pools || [];
-      $('#splitLeft').innerHTML = `
-        <div class="meta-block">
-          <div class="label">任务信息</div>
-          <ul>
-            <li>目标店铺：<b>${escapeHtml(meta.target)}</b></li>
-            <li>竞店：${(meta.competitors || []).map(escapeHtml).join('、')}</li>
-            <li>时机：${escapeHtml(meta.timing)}</li>
-            <li>渠道：短信（0.23元/条）</li>
-            <li>总预算：${fmtMoney(meta.budget)}</li>
-          </ul>
-        </div>
-        <div class="meta-block">
-          <div class="label">执行过程</div>
-          <ul>
-            ${pools.map((p, i) => `<li>${i + 1}. ${escapeHtml(p.type)} · ${p.ratio}%</li>`).join('')}
-          </ul>
-        </div>
-        <div class="meta-block">
-          <div class="label">数据来源</div>
-          <div class="val">${escapeHtml((res.fileMeta && res.fileMeta.name) || '示例数据')}</div>
-        </div>
-        <div class="meta-block">
-          <div class="label">生成时间</div>
-          <div class="val">${escapeHtml(res.time || new Date().toLocaleString('zh-CN'))}</div>
-        </div>
-        <div class="meta-block" style="background:var(--warning-soft); border:1px solid #fde68a; border-radius:8px; padding:10px; font-size:11.5px; color:#92400e">
-          ⚠️ 模拟人数仅用于一期流程验证，不代表真实圈选能力。
-        </div>
-      `;
-    } else if (res.presetDataset) {
-      const cfg = PRESET_REPORTS[res.presetDataset].config;
-      $('#splitLeft').innerHTML = `
-        <div class="meta-block">
-          <div class="label">任务信息</div>
-          <ul>
-            <li>目标店铺：<b>${escapeHtml(cfg.target)}</b></li>
-            <li>竞店：${cfg.competitors.map(escapeHtml).join('、')}</li>
-            <li>时机：${escapeHtml(cfg.timing)}</li>
-            <li>渠道：短信（0.23元/条）</li>
-            <li>总预算：${fmtMoney(cfg.budget)}</li>
-            <li>数据来源：预设数据集</li>
-          </ul>
-        </div>
-        <div class="meta-block">
-          <div class="label">执行过程</div>
-          <ul>
-            ${cfg.pools.map((p, i) => `<li>${i + 1}. ${escapeHtml(p.type)} · ${p.ratio}%</li>`).join('')}
-          </ul>
-        </div>
-        <div class="meta-block">
-          <div class="label">数据来源</div>
-          <div class="val">预设数据集：${escapeHtml(PRESET_REPORTS[res.presetDataset].label)}</div>
-        </div>
-      `;
-    }
+    // 左侧 meta 已移除（只展示报告内容）
     // 右侧报告
     if (res.presetDataset) {
       const file = PRESET_REPORTS[res.presetDataset].file;
-      const iframe = `<iframe src="${file}" style="width:100%; min-height:800px; border:none; background:#fff;"></iframe>`;
+      const iframe = `<iframe data-resizable src="${file}" style="width:100%; min-height:600px; height:600px; border:none; background:#fff; display:block;"></iframe>`;
       $('#splitRight').innerHTML = iframe;
       $('#fullscreenBody').innerHTML = iframe;
     } else {
@@ -1871,6 +1896,7 @@
     bindGuideQuestions();
     bindTemplates();
     bindUpload();
+    bindUploadDropdown();
     bindPresetChip();
     bindLoadedFileChip();
     bindConfigChip();
@@ -1880,6 +1906,7 @@
     bindAutoComplete();
     bindSidebarNav();
     bindSplitOverlay();
+    bindReportIframeAutoHeight();
 
     $('#sendBtn').onclick = runStrategyFlow;
     // 允许 Ctrl/Cmd + Enter 发送
@@ -1889,6 +1916,24 @@
       }
     });
   });
+
+  // -----------------------------------------------------------------
+  // 18.5 报告 iframe 动态高度
+  //      静态报告通过 postMessage 上报 body.scrollHeight，这里把
+  //      data-resizable iframe 的高度同步到内容高度，避免全屏后
+  //      下半部分空白。
+  // -----------------------------------------------------------------
+  function bindReportIframeAutoHeight() {
+    window.addEventListener('message', (e) => {
+      if (!e || !e.data || e.data.type !== 'wb-report-height') return;
+      const h = parseInt(e.data.height, 10);
+      if (!h || !isFinite(h)) return;
+      document.querySelectorAll('iframe[data-resizable]').forEach((f) => {
+        // 增加 12px 缓冲，避免最后一行紧贴 iframe 底边
+        f.style.height = (h + 12) + 'px';
+      });
+    });
+  }
 
   // 暴露到 window
   window.__STATE__ = State;
