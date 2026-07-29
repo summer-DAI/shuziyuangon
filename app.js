@@ -30,6 +30,34 @@
     'iQOO京东自营旗舰店': ['一加手机京东自营旗舰店']
   };
 
+  // 预设数据集（离线报告）
+  const PRESET_REPORTS = {
+    fotile: {
+      label: '方太 VS 老板',
+      file: 'reports/fangtai.html',
+      tagline: '方太 VS 老板 · 大促节点',
+      config: {
+        target: '方太京东自营旗舰店',
+        competitors: ['老板电器京东自营旗舰店'],
+        timing: '大促节点',
+        budget: 50000,
+        pools: [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }]
+      }
+    },
+    iqoo: {
+      label: '一加 VS IQOO',
+      file: 'reports/iqoo.html',
+      tagline: '一加 VS IQOO · 大促节点',
+      config: {
+        target: 'iQOO京东自营旗舰店',
+        competitors: ['一加手机京东自营旗舰店'],
+        timing: '大促节点',
+        budget: 50000,
+        pools: [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }]
+      }
+    }
+  };
+
   // 5 个一级任务标签
   const TAGS = ['forecast', 'execute', 'strategy', 'review', 'content'];
   const TAG_NAMES = {
@@ -76,6 +104,7 @@
     currentTag: 'strategy',
     rawRows: [],                // 已加载的原始数据
     fileMeta: { name: '', size: 0, source: '' },
+    presetDataset: null,        // 'fotile' | 'iqoo' | null
     config: {
       target: 'OPPO京东自营旗舰店',
       competitors: ['vivo京东自营旗舰店'],
@@ -478,17 +507,66 @@
   }
 
   // -----------------------------------------------------------------
-  // 7. 文件上传交互
+  // 7. 文件上传交互 + 数据源选择
   // -----------------------------------------------------------------
   function bindUpload() {
     const input = $('#fileInput');
     const uploadBtn = $('#uploadBtn');
+    const select = $('#dataSourceSelect');
+
+    // 数据源下拉
+    select.onchange = (e) => {
+      const val = e.target.value;
+      if (val === 'local') {
+        clearPresetDataset();
+        uploadBtn.style.display = 'inline-flex';
+      } else {
+        selectPresetDataset(val);
+        uploadBtn.style.display = 'none';
+      }
+    };
+
     uploadBtn.onclick = () => input.click();
     input.onchange = (e) => {
       const f = e.target.files[0];
       if (f) loadUploadedFile(f);
       e.target.value = ''; // 允许重复上传同名文件
     };
+  }
+
+  function selectPresetDataset(key) {
+    State.presetDataset = key;
+    const preset = PRESET_REPORTS[key];
+    // 自动应用配置
+    State.config = JSON.parse(JSON.stringify(preset.config));
+    State.configApplied = true;
+    renderPresetChip();
+    renderConfigChip();
+    toast('已选择：' + preset.label, 'success');
+  }
+
+  function clearPresetDataset() {
+    State.presetDataset = null;
+    $('#dataSourceSelect').value = 'local';
+    renderPresetChip();
+    uploadBtn.style.display = 'inline-flex';
+  }
+
+  function renderPresetChip() {
+    const chip = $('#presetChip');
+    if (!chip) return;
+    if (!State.presetDataset) {
+      chip.style.display = 'none';
+      return;
+    }
+    const preset = PRESET_REPORTS[State.presetDataset];
+    chip.style.display = 'inline-flex';
+    chip.querySelector('.name').textContent = preset.label;
+  }
+
+  function bindPresetChip() {
+    const clear = $('#presetChip .clear');
+    if (clear) clear.onclick = clearPresetDataset;
   }
   function bindLoadedFileChip() {
     const clear = $('#loadedFile .file-clear');
@@ -512,6 +590,14 @@
     '正在生成可视化报告'
   ];
   function runStrategyFlow() {
+    // 预设数据集模式：跳过数据校验，直接执行
+    if (State.presetDataset) {
+      const p = PRESET_REPORTS[State.presetDataset];
+      showExec(p.label);
+      setTimeout(() => stepExec(0), 300);
+      return;
+    }
+
     // 校验
     if (!State.rawRows.length) {
       toast('请先上传数据', 'error');
@@ -533,9 +619,14 @@
     setTimeout(() => stepExec(0), 300);
   }
 
-  function showExec() {
+  function showExec(presetLabel) {
     $('#execOverlay').classList.add('show');
-    $('#execTaskTitle').textContent = '为「' + State.config.target + '」生成' + State.config.timing + '营销策略方案…';
+    if (presetLabel) {
+      $('#execTaskTitle').textContent = '正在生成「' + presetLabel + '」策略报告…';
+    } else {
+      $('#execTaskTitle').textContent = '为「' + State.config.target + '」生成' + State.config.timing + '营销策略方案…';
+    }
+    $('#execBar').style.width = '0%';
     $('#execBar').style.width = '0%';
     const steps = $('#execSteps');
     steps.innerHTML = EXEC_STEPS.map((s, i) => `
@@ -559,11 +650,14 @@
     setTimeout(() => stepExec(i + 1), 350 + Math.random() * 250);
   }
   function finishExec() {
-    // 真正执行分析
     try {
-      State.analysisResult = analyze();
+      if (State.presetDataset) {
+        renderPresetReport(State.presetDataset);
+      } else {
+        State.analysisResult = analyze();
+        renderReport(State.analysisResult);
+      }
       $('#execOverlay').classList.remove('show');
-      renderReport(State.analysisResult);
       $('#reportOverlay').classList.add('show');
     } catch (e) {
       console.error(e);
@@ -1134,6 +1228,33 @@
     res.pools.forEach((p, i) => renderCompareChart(p, i));
   }
 
+  // -----------------------------------------------------------------
+  // 10.5 预设报告渲染（iframe 嵌入离线报告）
+  // -----------------------------------------------------------------
+  function renderPresetReport(dataset) {
+    const preset = PRESET_REPORTS[dataset];
+    const cfg = preset.config;
+
+    // 左侧元信息
+    const meta = $('#metaInfo');
+    meta.innerHTML = `
+      <li>目标店铺：<b>${escapeHtml(cfg.target)}</b></li>
+      <li>竞店：${cfg.competitors.map(escapeHtml).join('、')}</li>
+      <li>时机：${escapeHtml(cfg.timing)}</li>
+      <li>渠道：短信（0.23元/条）</li>
+      <li>总预算：${fmtMoney(cfg.budget)}</li>
+      <li>数据来源：预设数据集</li>`;
+    $('#metaProcess').innerHTML = cfg.pools.map((p, i) =>
+      `<li>${i + 1}. ${escapeHtml(p.type)} · ${p.ratio}%</li>`).join('');
+    $('#metaSource').textContent = '预设数据集：' + preset.label + '（后端 v8 分析引擎生成）';
+    $('#metaTime').textContent = new Date().toLocaleString('zh-CN');
+    $('#reportTopTitle').textContent = preset.tagline + ' 策略方案';
+
+    // 右侧报告：用 iframe 加载预生成的离线报告
+    const rc = $('#reportContent');
+    rc.innerHTML = `<iframe src="${preset.file}" style="width:100%; min-height:800px; border:none; border-radius:10px; background:#fff;"></iframe>`;
+  }
+
   function actionExplain(cat) {
     return {
       '人有我优': '巩固-人有我优',
@@ -1335,6 +1456,7 @@
     bindUpload();
     bindLearnModal();
     bindLoadedFileChip();
+    bindPresetChip();
     bindConfigChip();
     bindTemplates();
     bindGuideQuestions();

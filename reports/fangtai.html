@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>方太营销策略推荐 · 大促节点</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; background: #f5f7fb; color: #111827; padding: 32px; max-width: 1280px; margin: 0 auto; line-height: 1.65; }
+  .header { background: linear-gradient(135deg, #c2410c 0%, #ea580c 50%, #fb923c 100%); color: #fff; padding: 36px 32px; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 8px 24px rgba(194,65,12,.18); }
+  .header h1 { margin: 0 0 8px; font-size: 28px; }
+  .header .config { margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .header .config span { background: rgba(255,255,255,.18); padding: 4px 12px; border-radius: 14px; font-size: 12.5px; }
+
+  section { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+  section h2 { margin: 0 0 16px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  section h2 .num { background: #c2410c; color: #fff; border-radius: 5px; padding: 2px 9px; font-size: 13px; }
+  section h2 .sub { color: #6b7280; font-size: 13px; font-weight: 400; }
+
+  .scenario-form { background: #fafbfc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  .scenario-form-title { font-size: 14px; font-weight: 700; color: #111827; margin-bottom: 12px; }
+  .scenario-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .sf-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; }
+  .sf-item-num { display: inline-block; background: #c2410c; color: #fff; border-radius: 5px; padding: 2px 9px; font-size: 11.5px; font-weight: 600; margin-bottom: 8px; }
+  .sf-item-name { font-size: 14px; font-weight: 700; color: #111827; margin-bottom: 10px; }
+  .sf-item-name .qmark { display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center; background: #f3f4f6; color: #6b7280; border-radius: 50%; font-size: 11px; font-weight: 600; cursor: help; margin-left: 4px; }
+  .sf-item-name .qmark:hover { background: #c2410c; color: #fff; }
+  .sf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sf-stat { text-align: center; padding: 6px 4px; background: #f9fafc; border-radius: 5px; }
+  .sf-stat-lbl { font-size: 10px; color: #6b7280; margin-bottom: 2px; }
+  .sf-stat-val { font-size: 14px; font-weight: 700; color: #c2410c; }
+
+  /* 场景块：场景一·促转不换行 */
+  .scenario-block { background: #fafbfc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .scenario-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .scenario-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: #111827; }
+  .scenario-num { background: #c2410c; color: #fff; border-radius: 5px; padding: 3px 9px; font-size: 12px; font-weight: 600; }
+  .scenario-name { font-size: 17px; font-weight: 700; color: #111827; }
+  .qmark { display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center; background: #f3f4f6; color: #6b7280; border-radius: 50%; font-size: 11px; font-weight: 600; cursor: help; margin-left: 4px; }
+  .qmark:hover { background: #c2410c; color: #fff; }
+  .scenario-amount { font-size: 13px; color: #4b5563; margin-left: auto; }
+  .scenario-amount b { color: #c2410c; font-size: 15px; }
+  .scenario-amount .gap-hint { color: #b91c1c; font-weight: 600; }
+
+  .type-block { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .type-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f3f4f6; white-space: nowrap; flex-wrap: wrap; }
+  .type-tag { font-size: 14px; font-weight: 700; color: #111827; }
+  .type-amount { font-size: 13px; color: #4b5563; margin-left: auto; }
+  .type-amount b { color: #c2410c; font-weight: 700; }
+
+  .bench-box { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .bench-val { font-size: 14px; color: #0c4a6e; }
+  .bench-val b { font-size: 18px; color: #0c4a6e; }
+  .bench-meta { font-size: 11.5px; color: #075985; margin-top: 6px; line-height: 1.65; }
+
+  /* 表格列：本条投入人数 / 本条金额 / 转化率预估 / 规则摘要 */
+  .strat-table-title { font-size: 12.5px; color: #4b5563; margin: 8px 0 6px; font-weight: 500; }
+  .strat-table { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .st-head, .st-row { display: grid; grid-template-columns: 36px 110px 110px 110px 1fr; gap: 8px; padding: 10px 12px; align-items: start; font-size: 12px; }
+  .st-head { background: #f9fafc; color: #6b7280; font-weight: 600; font-size: 11.5px; align-items: center; }
+  .st-row { border-top: 1px solid #f3f4f6; }
+  .st-row:hover { background: #fffbeb; }
+  .st-col-num { font-weight: 600; color: #c2410c; padding-top: 2px; }
+  .st-col-take, .st-col-cost { font-weight: 600; color: #c2410c; padding-top: 2px; }
+  .st-col-conv b { color: #111827; font-size: 13.5px; }
+  .st-col-desc { color: #374151; font-size: 11.5px; line-height: 1.65; }
+
+  .gap-warn { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; margin-top: 12px; }
+
+  /* 第三趴 */
+  .why-overview { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #92400e; margin-bottom: 12px; line-height: 1.7; }
+  .why-overview b { color: #78350f; }
+  .why-pool-h3 { margin: 24px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #c2410c; font-size: 16px; color: #111827; }
+  .why-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .why-card-h { font-size: 14px; font-weight: 700; color: #c2410c; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #fef3c7; }
+  .why-table { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 12px; font-size: 12.5px; }
+  .why-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; padding: 9px 12px; border-top: 1px solid #f3f4f6; }
+  .why-row:first-child { border-top: none; background: #fef3c7; }
+  .why-row:nth-child(even) { background: #fafbfc; }
+  .why-key { font-weight: 600; color: #92400e; }
+  .why-val { color: #374151; line-height: 1.65; }
+
+  /* 入选策略明细卡片 */
+  .why-card-detail-title { font-size: 13px; font-weight: 600; color: #4b5563; margin: 10px 0 8px; }
+  .why-strat-card { background: #fff; border: 1px solid #e5e7eb; border-left: 3px solid #c2410c; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .why-strat-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .why-strat-rank { background: #c2410c; color: #fff; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+  .why-strat-name { font-size: 13.5px; font-weight: 700; color: #111827; }
+  .why-strat-who { font-size: 11.5px; background: #dbeafe; color: #1e40af; padding: 1px 8px; border-radius: 8px; }
+  .why-strat-action { font-size: 11.5px; background: #fff7ed; color: #c2410c; padding: 1px 8px; border-radius: 8px; }
+  .why-strat-meta { font-size: 11.5px; color: #6b7280; margin-bottom: 8px; }
+  .why-strat-meta b { color: #111827; }
+  .ab-tag { display: inline-block; padding: 1px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; margin-left: 4px; }
+  .ab-tag.ab-ok, .ab-yes { background: #d1fae5; color: #065f46; }
+  .ab-tag.ab-no, .ab-no { background: #f3f4f6; color: #6b7280; }
+  .marginal-tag { margin-top: 4px; font-size: 10.5px; color: #b91c1c; background: #fef2f2; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+  .why-strat-data { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 8px 10px; background: #f9fafc; border-radius: 6px; margin-bottom: 8px; }
+  .why-strat-data .data-item .lbl { font-size: 10px; color: #6b7280; }
+  .why-strat-data .data-item .val { font-size: 13px; font-weight: 600; margin-top: 2px; }
+  .why-strat-rules { font-size: 11.5px; color: #4b5563; background: #f9fafc; padding: 8px 12px; border-radius: 6px; line-height: 1.7; }
+
+  /* 竞店对比 */
+  .why-comp { background: linear-gradient(135deg, #fef3c7, #fffbeb); border: 1px solid #fde68a; border-radius: 8px; padding: 12px 14px; margin-top: 10px; }
+  .why-comp-title { font-size: 12.5px; font-weight: 600; color: #92400e; margin-bottom: 8px; }
+  .why-comp-table { background: #fff; border: 1px solid #fde68a; border-radius: 6px; overflow: hidden; }
+  .wc-head, .wc-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 6px; padding: 7px 10px; font-size: 12px; }
+  .wc-head { background: #fde68a; color: #92400e; font-weight: 600; font-size: 11.5px; }
+  .wc-row { border-top: 1px solid #fde68a; }
+
+  .data-note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #92400e; margin-top: 16px; }
+</style>
+<body><div class="header">
+  <h1>方太营销策略推荐 · 大促节点</h1>
+  <div class="config">
+    <span>📊 总预算 5 万元（已花 <b>2.3 万元</b>）</span>
+    <span>📨 短信渠道 0.23 元/条</span>
+    <span>🎯 推 101,494 人</span>
+    <span>📐 促转 70% + 拉新 30%</span>
+    <span>⏰ 大促节点</span>
+    <span>📁 老板方太.xlsx · 196 条</span>
+  </div>
+</div><section>
+  <h2><span class="num">00</span> 预算分配一览 <span class="sub">两个场景怎么花</span></h2>
+  <div class="scenario-form">
+    <div class="scenario-form-grid">
+      
+    <div class="sf-item">
+      <div class="sf-item-num">场景 一</div>
+      <div class="sf-item-name">促转<span class="qmark" title="该场景的具体定义和触达范围……">?</span></div>
+      <div class="sf-stats">
+        <div class="sf-stat"><div class="sf-stat-lbl">预算 / 已花</div><div class="sf-stat-val">3.5 万元 / <b>8343 元</b></div></div>
+        <div class="sf-stat"><div class="sf-stat-lbl">推人数</div><div class="sf-stat-val">36,276</div></div>
+        <div class="sf-stat"><div class="sf-stat-lbl">具体策略</div><div class="sf-stat-val">3 条</div></div>
+      </div>
+    </div>
+    <div class="sf-item">
+      <div class="sf-item-num">场景 二</div>
+      <div class="sf-item-name">拉新<span class="qmark" title="该场景的具体定义和触达范围……">?</span></div>
+      <div class="sf-stats">
+        <div class="sf-stat"><div class="sf-stat-lbl">预算 / 已花</div><div class="sf-stat-val">1.5 万元 / <b>1.5 万元</b></div></div>
+        <div class="sf-stat"><div class="sf-stat-lbl">推人数</div><div class="sf-stat-val">65,218</div></div>
+        <div class="sf-stat"><div class="sf-stat-lbl">具体策略</div><div class="sf-stat-val">2 条</div></div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px;">
+    <div style="background:#f9fafc; border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px;"><div style="font-size:11px; color:#6b7280; margin-bottom:4px;">总预算</div><div style="font-size:22px; font-weight:700;">5.0 <span style="font-size:12px; color:#6b7280; font-weight:500;">万元</span></div></div>
+    <div style="background:#f9fafc; border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px;"><div style="font-size:11px; color:#6b7280; margin-bottom:4px;">投放人数</div><div style="font-size:22px; font-weight:700;">101,494<span style="font-size:12px; color:#6b7280; font-weight:500;">人</span></div></div>
+    <div style="background:#f9fafc; border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px;"><div style="font-size:11px; color:#6b7280; margin-bottom:4px;">实际支出</div><div style="font-size:22px; font-weight:700;">1.5 万元</div></div>
+    <div style="background:#f9fafc; border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px;"><div style="font-size:11px; color:#6b7280; margin-bottom:4px;">策略数</div><div style="font-size:22px; font-weight:700;">5<span style="font-size:12px; color:#6b7280; font-weight:500;">条</span></div></div>
+  </div>
+</section><section><h2><span class="num">01</span> 投放策略方案 <span class="sub">按场景和推荐策略类型给出投放方案</span></h2><div class="scenario-block">
+      <div class="scenario-head">
+        <span class="scenario-tag"><span class="scenario-num">场景 一</span><span class="scenario-name">促转</span><span class="qmark" title="该场景的投放目标与触达人群范围……">?</span></span>
+        <span class="scenario-amount">3.5 万元预算 · 已花 <b>8343 元</b> · <span class="gap-hint">还剩 2.7 万元</span>（占 70%）· 推 <b>36,276</b> 人</span>
+      </div>
+    <div class="type-block">
+          <div class="type-head">
+            <span class="type-tag">推荐策略类型 1 · 促转-店铺高潜-浏览用户<span class="qmark" title="该三级标签的人群定义范围与触达方式……">?</span></span>
+            <span class="type-amount">本类型推 <b>21,934</b> 人 / <b>5045 元</b></span>
+          </div>
+          <div class="type-body">
+            <div class="bench-box">
+              <div class="bench-val">行业转化率参考 <b>3.62%</b></div>
+              <div class="bench-meta">由历史策略数据推算，受行业大盘、商品热度、人群圈选精度等多重因素影响，最终实际转化以投放后数据为准。</div>
+            </div>
+            <div class="strat-table-title">📋 共 2 条具体投放策略：</div>
+            <div class="strat-table">
+              <div class="st-head">
+                <div class="st-col-num">#</div>
+                <div class="st-col-take">本条投入人数</div>
+                <div class="st-col-cost">本条金额</div>
+                <div class="st-col-conv">转化率预估</div>
+                <div class="st-col-desc">规则摘要</div>
+              </div>
+              <div class="st-row">
+                <div class="st-col-num">1</div>
+                <div class="st-col-take">5,031 人</div>
+                <div class="st-col-cost">1157 元</div>
+                <div class="st-col-conv"><b>4.11%</b><div class="ab-tag"><span class="ab-no">无有效AB</span></div></div>
+                <div class="st-col-desc">· A 组合集，排除 。<br>· B 组合集，交集 。<br>· C 组合集。<br>· A 组合集：商品3日浏览量 商品[100283226508、100259776196、100283226544、100252869783] 大于等于1 且 小于等于3。<br>· B 组合集（排除）：画像营销外呼已触达 30天内外呼触达 或 品类30日付款量 品类[油烟机] 大于等于1。<br>· C 组合集（交集）：店铺30日浏览 店铺[1000001402] 大于等于1。</div>
+              </div>
+              <div class="st-row">
+                <div class="st-col-num">2</div>
+                <div class="st-col-take">16,903 人</div>
+                <div class="st-col-cost">3888 元</div>
+                <div class="st-col-conv"><b>3.12%</b><div class="ab-tag"><span class="ab-no">无有效AB</span></div></div>
+                <div class="st-col-desc">· A 组合集，排除 。<br>· B 组合集，交集 。<br>· C 组合集。<br>· A 组合集：商品3日浏览量 商品[100256836892、100259776196、100245773179] 大于等于1 且 小于等于3 或 商品自定义日期浏览量 商品[100256836892、100259776196、100245773179] 时间[2026-05-20~2026-05-22] 大于等于1 且 小于等于3。<br>· B 组合集（排除）：品类30日付款量 品类[油烟机] 大于等于1。<br>· C 组合集（交集）：店铺30日浏览 店铺[1000001402] 大于等于1。</div>
+              </div></div></div></div><div class="type-block">
+          <div class="type-head">
+            <span class="type-tag">推荐策略类型 2 · 促转-店铺高潜-加购用户<span class="qmark" title="该三级标签的人群定义范围与触达方式……">?</span></span>
+            <span class="type-amount">本类型推 <b>14,342</b> 人 / <b>3299 元</b></span>
+          </div>
+          <div class="type-body">
+            <div class="bench-box">
+              <div class="bench-val">行业转化率参考 <b>0.54%</b></div>
+              <div class="bench-meta">由历史策略数据推算，受行业大盘、商品热度、人群圈选精度等多重因素影响，最终实际转化以投放后数据为准。</div>
+            </div>
+            <div class="strat-table-title">📋 共 1 条具体投放策略：</div>
+            <div class="strat-table">
+              <div class="st-head">
+                <div class="st-col-num">#</div>
+                <div class="st-col-take">本条投入人数</div>
+                <div class="st-col-cost">本条金额</div>
+                <div class="st-col-conv">转化率预估</div>
+                <div class="st-col-desc">规则摘要</div>
+              </div>
+              <div class="st-row">
+                <div class="st-col-num">1</div>
+                <div class="st-col-take">14,342 人</div>
+                <div class="st-col-cost">3299 元</div>
+                <div class="st-col-conv"><b>0.54%</b><div class="marginal-tag">⚠ 刚过线（高基准 0.00%）</div><div class="ab-tag"><span class="ab-no">无有效AB</span></div></div>
+                <div class="st-col-desc">· A 组合集，排除 。<br>· B 组合集。<br>· A 组合集：商品7日浏览量 商品[100148526829、100210684550、100273434984、100280750242、100269232188等32个商品] 大于等于1 且 商品7日加购量 商品[100148526829、100210684550、100273434984、100280750242、100269232188等32个商品] 大于等于1。<br>· B 组合集（排除）：品类30日付款量 品类[油烟机、灶具] 大于等于1。</div>
+              </div></div></div></div><div class="gap-warn">⚠️ 本场景还有 <b>115,897</b> 人 / <b>2.7 万元</b> 未分配，建议补充数据或扩大投放范围</div></div><div class="scenario-block">
+      <div class="scenario-head">
+        <span class="scenario-tag"><span class="scenario-num">场景 二</span><span class="scenario-name">拉新</span><span class="qmark" title="该场景的投放目标与触达人群范围……">?</span></span>
+        <span class="scenario-amount">1.5 万元预算 · 已花 <b>1.5 万元</b>（占 30%）· 推 <b>65,218</b> 人</span>
+      </div>
+    <div class="type-block">
+          <div class="type-head">
+            <span class="type-tag">推荐策略类型 1 · 拉新-竞品摇摆-咨询用户<span class="qmark" title="该三级标签的人群定义范围与触达方式……">?</span></span>
+            <span class="type-amount">本类型推 <b>9,738</b> 人 / <b>2240 元</b></span>
+          </div>
+          <div class="type-body">
+            <div class="bench-box">
+              <div class="bench-val">行业转化率参考 <b>4.74%</b></div>
+              <div class="bench-meta">由历史策略数据推算，受行业大盘、商品热度、人群圈选精度等多重因素影响，最终实际转化以投放后数据为准。</div>
+            </div>
+            <div class="strat-table-title">📋 共 1 条具体投放策略：</div>
+            <div class="strat-table">
+              <div class="st-head">
+                <div class="st-col-num">#</div>
+                <div class="st-col-take">本条投入人数</div>
+                <div class="st-col-cost">本条金额</div>
+                <div class="st-col-conv">转化率预估</div>
+                <div class="st-col-desc">规则摘要</div>
+              </div>
+              <div class="st-row">
+                <div class="st-col-num">1</div>
+                <div class="st-col-take">9,738 人</div>
+                <div class="st-col-cost">2240 元</div>
+                <div class="st-col-conv"><b>4.74%</b><div class="ab-tag"><span class="ab-no">无有效AB</span></div></div>
+                <div class="st-col-desc">· A 组合集，排除 。<br>· B 组合集。<br>· A 组合集：品牌15日咨询会话意向 品牌[方太] 或 品牌15日咨询会话意向 品牌[方太]。<br>· B 组合集（排除）：品类180日付款量 品类[油烟机] 大于等于1 或 画像营销已触达 15天内外呼、咚咚、短信触达。</div>
+              </div></div></div></div><div class="type-block">
+          <div class="type-head">
+            <span class="type-tag">推荐策略类型 2 · 拉新-竞品摇摆-收藏用户<span class="qmark" title="该三级标签的人群定义范围与触达方式……">?</span></span>
+            <span class="type-amount">本类型推 <b>55,480</b> 人 / <b>1.3 万元</b></span>
+          </div>
+          <div class="type-body">
+            <div class="bench-box">
+              <div class="bench-val">行业转化率参考 <b>1.96%</b></div>
+              <div class="bench-meta">由历史策略数据推算，受行业大盘、商品热度、人群圈选精度等多重因素影响，最终实际转化以投放后数据为准。</div>
+            </div>
+            <div class="strat-table-title">📋 共 1 条具体投放策略：</div>
+            <div class="strat-table">
+              <div class="st-head">
+                <div class="st-col-num">#</div>
+                <div class="st-col-take">本条投入人数</div>
+                <div class="st-col-cost">本条金额</div>
+                <div class="st-col-conv">转化率预估</div>
+                <div class="st-col-desc">规则摘要</div>
+              </div>
+              <div class="st-row">
+                <div class="st-col-num">1</div>
+                <div class="st-col-take">55,480 人</div>
+                <div class="st-col-cost">1.3 万元</div>
+                <div class="st-col-conv"><b>1.96%</b><div class="ab-tag"><span class="ab-no">无有效AB</span></div></div>
+                <div class="st-col-desc">· A 组合集，交集 。<br>· B 组合集，排除 。<br>· C 组合集。<br>· A 组合集：品牌7日关注量 品牌[方太] 大于等于1 或 品牌7日加购量 品牌[方太] 大于等于1 或 品牌7日浏览量 品牌[方太] 大于等于3。<br>· B 组合集（交集）：品牌7日关注量 品牌[老板、华帝、美的] 大于等于1 或 品牌7日浏览量 品牌[老板、华帝、美的] 大于等于3 或 品牌7日加购量 品牌[老板、华帝、美的] 大于等于1。<br>· C 组合集（排除）：品类180日付款量 品类[油烟机] 大于等于1 或 画像营销已触达 14天内外呼、咚咚、短信触达。</div>
+              </div></div></div></div></div></section><section><h2><span class="num">02</span> 为什么用这些策略 <span class="sub">逐个推荐策略类型拆解 + 竞店对比 + AB 标识</span></h2><h3 class="why-pool-h3">📍 促转 场景</h3><div class="why-overview">
+          <b>促转 场景</b>本次入选 <b>3</b> 条策略：<b>0</b> 条来自本店、<b>3</b> 条来自竞店（参照）。
+          入选依据是按"实验转化率 + 有效 AB 的增量转化率 + 候选分"三维度降序排，取该场景下表现最强的几条进行组合投放。
+        </div><div class="why-card"><div class="why-card-h">▌推荐策略类型 1：促转-店铺高潜-浏览用户</div><div class="why-table"><div class="why-row"><div class="why-key">分类判断</div><div class="why-val"><b>竞店做得比方太好</b>，建议动作：<b>借鉴竞店规则 · 补齐短板</b></div></div><div class="why-row"><div class="why-key">谁做得好</div><div class="why-val"><b>竞店做得更好</b>，行业转化率参考 3.62%（基于竞店历史策略推算），方太 1.45% < 竞店 1.99%</div></div><div class="why-row"><div class="why-key">本店 vs 竞店转化率</div><div class="why-val">本店 <b>1.45%</b>　|　竞店 <b>1.99%</b>　|　差距 <b>-0.54</b> 个百分点</div></div><div class="why-row"><div class="why-key">入选依据</div><div class="why-val">该三级标签下按"实验转化率 + 有效 AB 增量转化率"降序排，取 top 2 条；等分预算 10967 人/条组合投放</div></div></div><div class="why-card-detail-title">📋 入选策略明细（含 AB 标签）</div><div class="why-strat-card">
+                  <div class="why-strat-head">
+                    <div class="why-strat-rank">#1</div>
+                    <div class="why-strat-name">促转-店铺高潜-浏览用户</div>
+                    <div class="why-strat-who">竞店</div>
+                    <div class="why-strat-action">借鉴竞店规则 · 补齐短板</div>
+                  </div>
+                  <div class="why-strat-meta">
+                    所属场景：<b>促转</b>　|　投放：<b>5,031</b> 人 / <b>1157 元</b>　|　<span class="ab-tag ab-no">无有效AB</span>
+                  </div>
+                  <div class="why-strat-data">
+                    <div class="data-item"><div class="lbl">转化率预估</div><div class="val">4.11%</div></div>
+                    <div class="data-item"><div class="lbl">增量转化率</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">实验发送</div><div class="val">1,191</div></div>
+                    <div class="data-item"><div class="lbl">对照组</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">候选分</div><div class="val">98</div></div>
+                    <div class="data-item"><div class="lbl">模块分</div><div class="val">98</div></div>
+                  </div>
+                  <div class="why-strat-rules">· A 组合集，排除 。<br>· B 组合集，交集 。<br>· C 组合集。<br>· A 组合集：商品3日浏览量 商品[100283226508、100259776196、100283226544、100252869783] 大于等于1 且 小于等于3。<br>· B 组合集（排除）：画像营销外呼已触达 30天内外呼触达 或 品类30日付款量 品类[油烟机] 大于等于1。<br>· C 组合集（交集）：店铺30日浏览 店铺[1000001402] 大于等于1。</div>
+                </div><div class="why-strat-card">
+                  <div class="why-strat-head">
+                    <div class="why-strat-rank">#2</div>
+                    <div class="why-strat-name">促转-店铺高潜-浏览用户</div>
+                    <div class="why-strat-who">竞店</div>
+                    <div class="why-strat-action">借鉴竞店规则 · 补齐短板</div>
+                  </div>
+                  <div class="why-strat-meta">
+                    所属场景：<b>促转</b>　|　投放：<b>16,903</b> 人 / <b>3888 元</b>　|　<span class="ab-tag ab-no">无有效AB</span>
+                  </div>
+                  <div class="why-strat-data">
+                    <div class="data-item"><div class="lbl">转化率预估</div><div class="val">3.12%</div></div>
+                    <div class="data-item"><div class="lbl">增量转化率</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">实验发送</div><div class="val">6,322</div></div>
+                    <div class="data-item"><div class="lbl">对照组</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">候选分</div><div class="val">88</div></div>
+                    <div class="data-item"><div class="lbl">模块分</div><div class="val">98</div></div>
+                  </div>
+                  <div class="why-strat-rules">· A 组合集，排除 。<br>· B 组合集，交集 。<br>· C 组合集。<br>· A 组合集：商品3日浏览量 商品[100256836892、100259776196、100245773179] 大于等于1 且 小于等于3 或 商品自定义日期浏览量 商品[100256836892、100259776196、100245773179] 时间[2026-05-20~2026-05-22] 大于等于1 且 小于等于3。<br>· B 组合集（排除）：品类30日付款量 品类[油烟机] 大于等于1。<br>· C 组合集（交集）：店铺30日浏览 店铺[1000001402] 大于等于1。</div>
+                </div><div class="why-comp">
+                  <div class="why-comp-title">🏪 竞店（老板）该标签下表现参考</div>
+                  <div class="why-comp-table">
+                    <div class="wc-head">
+                      <div>竞店店铺</div><div>转化率</div><div>实验发送</div><div>有AB</div>
+                    </div><div class="wc-row">
+                      <div>老板电器京东自营旗舰店</div>
+                      <div><b>4.11%</b></div>
+                      <div>1,191</div>
+                      <div>—</div>
+                    </div></div></div></div><div class="why-card"><div class="why-card-h">▌推荐策略类型 2：促转-店铺高潜-加购用户</div><div class="why-table"><div class="why-row"><div class="why-key">分类判断</div><div class="why-val"><b>竞店在用，方太还没上</b>，建议动作：<b>照搬竞店规则 · 补齐上线</b></div></div><div class="why-row"><div class="why-key">谁做得好</div><div class="why-val"><b>竞店做得更好</b>，行业转化率参考 0.54%（基于竞店历史策略推算），方太 — < 竞店 0.54%</div></div><div class="why-row"><div class="why-key">本店 vs 竞店转化率</div><div class="why-val">本店 <b>—</b>　|　竞店 <b>0.54%</b></div></div><div class="why-row"><div class="why-key">入选依据</div><div class="why-val">该三级标签下按"实验转化率 + 有效 AB 增量转化率"降序排，取 top 1 条；等分预算 14342 人/条组合投放</div></div></div><div class="why-card-detail-title">📋 入选策略明细（含 AB 标签）</div><div class="why-strat-card">
+                  <div class="why-strat-head">
+                    <div class="why-strat-rank">#1</div>
+                    <div class="why-strat-name">促转-店铺高潜-加购用户</div>
+                    <div class="why-strat-who">竞店</div>
+                    <div class="why-strat-action">照搬竞店规则 · 补齐上线</div>
+                  </div>
+                  <div class="why-strat-meta">
+                    所属场景：<b>促转</b>　|　投放：<b>14,342</b> 人 / <b>3299 元</b>　|　<span class="ab-tag ab-no">无有效AB</span>
+                  </div>
+                  <div class="why-strat-data">
+                    <div class="data-item"><div class="lbl">转化率预估</div><div class="val">0.54%</div></div>
+                    <div class="data-item"><div class="lbl">增量转化率</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">实验发送</div><div class="val">6,513</div></div>
+                    <div class="data-item"><div class="lbl">对照组</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">候选分</div><div class="val">61</div></div>
+                    <div class="data-item"><div class="lbl">模块分</div><div class="val">61</div></div>
+                  </div>
+                  <div class="why-strat-rules">· A 组合集，排除 。<br>· B 组合集。<br>· A 组合集：商品7日浏览量 商品[100148526829、100210684550、100273434984、100280750242、100269232188等32个商品] 大于等于1 且 商品7日加购量 商品[100148526829、100210684550、100273434984、100280750242、100269232188等32个商品] 大于等于1。<br>· B 组合集（排除）：品类30日付款量 品类[油烟机、灶具] 大于等于1。</div>
+                </div><div class="why-comp">
+                  <div class="why-comp-title">🏪 竞店（老板）该标签下表现参考</div>
+                  <div class="why-comp-table">
+                    <div class="wc-head">
+                      <div>竞店店铺</div><div>转化率</div><div>实验发送</div><div>有AB</div>
+                    </div><div class="wc-row">
+                      <div>老板电器京东自营旗舰店</div>
+                      <div><b>0.54%</b></div>
+                      <div>6,513</div>
+                      <div>—</div>
+                    </div></div></div></div><h3 class="why-pool-h3">📍 竞品拉新 场景</h3><div class="why-overview">
+          <b>竞品拉新 场景</b>本次入选 <b>2</b> 条策略：<b>2</b> 条来自本店、<b>0</b> 条来自竞店（参照）。
+          入选依据是按"实验转化率 + 有效 AB 的增量转化率 + 候选分"三维度降序排，取该场景下表现最强的几条进行组合投放。
+        </div><div class="why-card"><div class="why-card-h">▌推荐策略类型 1：拉新-竞品摇摆-咨询用户</div><div class="why-table"><div class="why-row"><div class="why-key">分类判断</div><div class="why-val"><b>方太在用，竞店没用过</b>，建议动作：<b>继续跑 · 加大投入</b></div></div><div class="why-row"><div class="why-key">谁做得好</div><div class="why-val"><b>本店做得更好</b>，行业转化率参考 4.74%（基于本店历史策略推算）</div></div><div class="why-row"><div class="why-key">本店 vs 竞店转化率</div><div class="why-val">本店 <b>2.87%</b>　|　竞店 <b>—</b></div></div><div class="why-row"><div class="why-key">入选依据</div><div class="why-val">该三级标签下按"实验转化率 + 有效 AB 增量转化率"降序排，取 top 1 条；等分预算 9738 人/条组合投放</div></div></div><div class="why-card-detail-title">📋 入选策略明细（含 AB 标签）</div><div class="why-strat-card">
+                  <div class="why-strat-head">
+                    <div class="why-strat-rank">#1</div>
+                    <div class="why-strat-name">拉新-竞品摇摆-咨询用户</div>
+                    <div class="why-strat-who">本店</div>
+                    <div class="why-strat-action">继续跑 · 加大投入</div>
+                  </div>
+                  <div class="why-strat-meta">
+                    所属场景：<b>竞品拉新</b>　|　投放：<b>9,738</b> 人 / <b>2240 元</b>　|　<span class="ab-tag ab-no">无有效AB</span>
+                  </div>
+                  <div class="why-strat-data">
+                    <div class="data-item"><div class="lbl">转化率预估</div><div class="val">4.74%</div></div>
+                    <div class="data-item"><div class="lbl">增量转化率</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">实验发送</div><div class="val">2,551</div></div>
+                    <div class="data-item"><div class="lbl">对照组</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">候选分</div><div class="val">97</div></div>
+                    <div class="data-item"><div class="lbl">模块分</div><div class="val">97</div></div>
+                  </div>
+                  <div class="why-strat-rules">· A 组合集，排除 。<br>· B 组合集。<br>· A 组合集：品牌15日咨询会话意向 品牌[方太] 或 品牌15日咨询会话意向 品牌[方太]。<br>· B 组合集（排除）：品类180日付款量 品类[油烟机] 大于等于1 或 画像营销已触达 15天内外呼、咚咚、短信触达。</div>
+                </div></div><div class="why-card"><div class="why-card-h">▌推荐策略类型 2：拉新-竞品摇摆-收藏用户</div><div class="why-table"><div class="why-row"><div class="why-key">分类判断</div><div class="why-val"><b>方太在用，竞店没用过</b>，建议动作：<b>继续跑 · 加大投入</b></div></div><div class="why-row"><div class="why-key">谁做得好</div><div class="why-val"><b>本店做得更好</b>，行业转化率参考 1.96%（基于本店历史策略推算）</div></div><div class="why-row"><div class="why-key">本店 vs 竞店转化率</div><div class="why-val">本店 <b>1.21%</b>　|　竞店 <b>—</b></div></div><div class="why-row"><div class="why-key">入选依据</div><div class="why-val">该三级标签下按"实验转化率 + 有效 AB 增量转化率"降序排，取 top 1 条；等分预算 55480 人/条组合投放</div></div></div><div class="why-card-detail-title">📋 入选策略明细（含 AB 标签）</div><div class="why-strat-card">
+                  <div class="why-strat-head">
+                    <div class="why-strat-rank">#1</div>
+                    <div class="why-strat-name">拉新-竞品摇摆-收藏用户</div>
+                    <div class="why-strat-who">本店</div>
+                    <div class="why-strat-action">继续跑 · 加大投入</div>
+                  </div>
+                  <div class="why-strat-meta">
+                    所属场景：<b>竞品拉新</b>　|　投放：<b>55,480</b> 人 / <b>1.3 万元</b>　|　<span class="ab-tag ab-no">无有效AB</span>
+                  </div>
+                  <div class="why-strat-data">
+                    <div class="data-item"><div class="lbl">转化率预估</div><div class="val">1.96%</div></div>
+                    <div class="data-item"><div class="lbl">增量转化率</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">实验发送</div><div class="val">8,235</div></div>
+                    <div class="data-item"><div class="lbl">对照组</div><div class="val">—</div></div>
+                    <div class="data-item"><div class="lbl">候选分</div><div class="val">77</div></div>
+                    <div class="data-item"><div class="lbl">模块分</div><div class="val">77</div></div>
+                  </div>
+                  <div class="why-strat-rules">· A 组合集，交集 。<br>· B 组合集，排除 。<br>· C 组合集。<br>· A 组合集：品牌7日关注量 品牌[方太] 大于等于1 或 品牌7日加购量 品牌[方太] 大于等于1 或 品牌7日浏览量 品牌[方太] 大于等于3。<br>· B 组合集（交集）：品牌7日关注量 品牌[老板、华帝、美的] 大于等于1 或 品牌7日浏览量 品牌[老板、华帝、美的] 大于等于3 或 品牌7日加购量 品牌[老板、华帝、美的] 大于等于1。<br>· C 组合集（排除）：品类180日付款量 品类[油烟机] 大于等于1 或 画像营销已触达 14天内外呼、咚咚、短信触达。</div>
+                </div></div></section><div class="data-note">
+  ⚠️ <b>数据说明</b>：方太+竞店大促期历史数据样本量较小（方太 81 条 + 竞店 115 条 共 196 条），结果仅供参考。行业转化率参考值基于历史策略推算，受商品热度、人群圈选精度、投放时机等影响，最终实际转化以投放后数据为准。
+</div></body></html>

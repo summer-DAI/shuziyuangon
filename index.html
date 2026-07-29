@@ -186,6 +186,34 @@
   }
   .loaded-file .file-clear:hover { opacity: 1; }
 
+  /* 数据源下拉 */
+  .data-source-select {
+    padding: 5px 24px 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel);
+    font-size: 12.5px;
+    color: var(--text-soft);
+    cursor: pointer;
+    outline: none;
+    font-family: inherit;
+  }
+  .data-source-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+
+  /* 预设数据集 chip */
+  .preset-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #f5f3ff; border: 1px solid #ddd6fe;
+    padding: 3px 8px 3px 10px; border-radius: 14px; font-size: 11.5px;
+    color: #6d28d9; max-width: 280px; min-width: 0;
+  }
+  .preset-chip .name { font-weight: 500; }
+  .preset-chip .clear {
+    border: none; background: transparent; color: #6d28d9; cursor: pointer;
+    padding: 0 0 0 2px; font-size: 14px; line-height: 1; opacity: .7;
+  }
+  .preset-chip .clear:hover { opacity: 1; }
+
   /* config summary chip */
   .config-chip {
     display: inline-flex; align-items: center; gap: 5px;
@@ -642,9 +670,14 @@
           <textarea class="super-textarea" id="nlInput" placeholder="在这里问任何营销相关的问题…"></textarea>
           <div class="input-toolbar">
             <div class="left-tools">
+              <select class="data-source-select" id="dataSourceSelect" title="选择数据源">
+                <option value="local">📂 上传本地文件</option>
+                <option value="fotile">🏠 方太 VS 老板</option>
+                <option value="iqoo">📱 一加 VS IQOO</option>
+              </select>
               <button class="tool-btn" id="uploadBtn" title="上传数据">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                上传数据
+                上传
               </button>
               <button class="tool-btn primary-text" id="learnBtn" title="竞品学习模式 · 配置目标店铺 / 竞店 / 时机 / 预算 / 策略池">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
@@ -655,6 +688,11 @@
                 <span class="file-name"></span>
                 <span class="file-meta"></span>
                 <button class="file-clear" title="清除">×</button>
+              </span>
+              <span class="preset-chip" id="presetChip" style="display:none">
+                <span>📊</span>
+                <span class="name"></span>
+                <button class="clear" title="清除">×</button>
               </span>
               <span class="config-chip" id="configChip" style="display:none">
                 <span>📋</span>
