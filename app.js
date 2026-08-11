@@ -1,5 +1,5 @@
 /* ==========================================================================
-   超级营销数字员工 · 营销策略规划 - 应用逻辑
+   营销数字员工 · 营销策略规划 - 应用逻辑
    实现自「一期四品牌策略规划HTML工具逻辑.md」全部核心规则
    ========================================================================== */
 
@@ -65,11 +65,11 @@
 
   // 5 个专家
   const EXPERTS = {
-    forecast: { name: '投前分析专家', role: '投前分析专家', avatar: '🧭', desc: '擅长转化瓶颈诊断｜竞对爆款监控｜客源流失排查' },
-    strategy: { name: '营销策略专家', role: '营销策略专家', avatar: '🎯', desc: '结合本店、竞店和行业数据发现机会，帮你制定营销策略' },
-    execute:  { name: '营销执行专家', role: '营销执行专家', avatar: '⚡', desc: '自动执行交给系统，精力留给策略' },
-    review:   { name: '投后复盘专家', role: '投后复盘专家', avatar: '📊', desc: '搞定数据提取、处理、分析，为您提供专业、准确的复盘报告' },
-    content:  { name: '内容生成专家', role: '内容生成专家', avatar: '✍️', desc: '帮你生成符合品牌调性、合规的文案，一键即用' }
+    forecast: { name: '投前分析专家', role: '投前分析专家', avatar: '投', desc: '擅长转化瓶颈诊断｜竞对爆款监控｜客源流失排查' },
+    strategy: { name: '营销策略专家', role: '营销策略专家', avatar: '策', desc: '结合本店、竞店和行业数据发现机会，帮你制定营销策略' },
+    execute:  { name: '营销执行专家', role: '营销执行专家', avatar: '执', desc: '自动执行交给系统，精力留给策略' },
+    review:   { name: '投后复盘专家', role: '投后复盘专家', avatar: '复', desc: '搞定数据提取、处理、分析，为您提供专业、准确的复盘报告' },
+    content:  { name: '内容生成专家', role: '内容生成专家', avatar: '文', desc: '帮你生成符合品牌调性、合规的文案，一键即用' }
   };
 
   // 报告模板
@@ -95,17 +95,17 @@
   // 资产库 mock 数据
   const ASSETS_INIT = {
     kb: [
-      { id: 'kb1', name: '一加手机品牌调性手册', meta: '知识库 · 12 篇 · 2 天前', icon: '📘' },
-      { id: 'kb2', name: '京东 3C 类目大促节奏', meta: '知识库 · 8 篇 · 1 周前', icon: '📗' }
+      { id: 'kb1', name: '一加手机品牌调性手册', meta: '知识库 · 12 篇 · 2 天前' },
+      { id: 'kb2', name: '京东 3C 类目大促节奏', meta: '知识库 · 8 篇 · 1 周前' }
     ],
     memory: [
-      { id: 'mem1', name: '上次大促复盘要点', meta: '记忆库 · 一加 vs IQOO · 3 天前', icon: '🧠' },
-      { id: 'mem2', name: '高潜人群包偏好', meta: '记忆库 · 5 条 · 1 周前', icon: '🧠' }
+      { id: 'mem1', name: '上次大促复盘要点', meta: '记忆库 · 一加 vs IQOO · 3 天前' },
+      { id: 'mem2', name: '高潜人群包偏好', meta: '记忆库 · 5 条 · 1 周前' }
     ],
     metric: [
-      { id: 'm1', name: 'GMV 增长趋势', meta: '数据指标库 · 12 个月 · 每日更新', icon: '📈' },
-      { id: 'm2', name: '用户转化漏斗', meta: '数据指标库 · 5 阶段 · 实时', icon: '📉' },
-      { id: 'm3', name: '流入流出分析', meta: '数据指标库 · TOP100 · 每日', icon: '🔁' }
+      { id: 'm1', name: 'GMV 增长趋势', meta: '数据指标库 · 12 个月 · 每日更新' },
+      { id: 'm2', name: '用户转化漏斗', meta: '数据指标库 · 5 阶段 · 实时' },
+      { id: 'm3', name: '流入流出分析', meta: '数据指标库 · TOP100 · 每日' }
     ]
   };
 
@@ -120,15 +120,26 @@
       target: '',
       competitors: [],
       timing: '',
+      timingRange: { start: '', end: '' },
       budget: 0,
-      pools: []
+      pools: [],
+      extra: ''
     },
     configApplied: false,
     analysisResult: null,
     currentExpert: 'strategy',
     assets: JSON.parse(JSON.stringify(ASSETS_INIT)),
     currentAssetsTab: 'kb',
-    chatMode: false
+    chatMode: false,
+    reportDone: false,
+    pipelineRunning: false,
+    reportSplitOpen: false,
+    lastReportResult: null,
+    fullscreenReturnToSplit: false,
+    clarifyActive: false,
+    clarifyProfile: 'strategy',
+    clarifyDraft: null,
+    clarifyManualStep: null
   };
 
   // -----------------------------------------------------------------
@@ -167,6 +178,14 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  function getAssetTypeLabel(tab) {
+    return { kb: '知', memory: '记', metric: '指' }[tab] || '资';
+  }
+
+  function iconFileSvg() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
+  }
+
   function toast(msg, type) {
     const t = $('#toast');
     t.textContent = msg;
@@ -311,52 +330,52 @@
   }
 
   // -----------------------------------------------------------------
-  // 5. 专家卡片
+  // 5. 专家卡片（仅营销策略专家可用，其余为待补充占位）
   // -----------------------------------------------------------------
   function bindExperts() {
     $$('.expert-card').forEach(card => {
       const expertKey = card.dataset.expert;
-      // 点击卡片（除按钮外）切换 active
+      const isComingSoon = card.classList.contains('coming-soon') || card.dataset.comingSoon === '1';
+
       card.addEventListener('click', (e) => {
-        if (e.target.closest('.expert-summon')) return; // 按钮单独处理
-        $$('.expert-card').forEach(c => c.classList.remove('active'));
-        card.classList.add('active');
-        State.currentExpert = expertKey;
-        fillInputFromExpert(expertKey);
+        if (e.target.closest('.expert-summon')) return;
+        if (isComingSoon) {
+          toast('功能待补充，敬请期待');
+          return;
+        }
+        activateExpert(card, expertKey);
       });
-      // 召唤按钮
+
       const summonBtn = card.querySelector('.expert-summon');
       if (summonBtn) {
         summonBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          $$('.expert-card').forEach(c => c.classList.remove('active'));
-          card.classList.add('active');
-          State.currentExpert = expertKey;
-          fillInputFromExpert(expertKey);
+          if (isComingSoon) {
+            toast('功能待补充，敬请期待');
+            return;
+          }
+          activateExpert(card, expertKey);
           $('#nlInput').focus();
         });
       }
     });
   }
 
-  function fillInputFromExpert(key) {
-    const cfg = State.configApplied ? State.config : null;
-    const target = cfg && cfg.target ? cfg.target.replace('京东自营旗舰店', '') : '一加';
-    const timing = cfg && cfg.timing ? cfg.timing.replace('节点', '') : '大促';
-    const budget = cfg && cfg.budget ? (cfg.budget / 10000).toFixed(0) + '万' : '5万';
-    const ratio = cfg && cfg.pools && cfg.pools.length
-      ? cfg.pools.map(p => p.type + p.ratio + '%').join('+')
-      : '促转70%+拉新30%';
-    const templateMap = {
-      forecast: `请帮我做一份「投前分析」：从转化瓶颈诊断、竞对爆款监控、客源流失排查三个角度，看${target}目前最该先补的板块。`,
-      strategy: `请帮我制定营销策略：我的店铺是${target}，需要在「${timing}」节点投放，预算总共「${budget}元」以「${ratio}」为目标，请结合本店、竞店和行业数据给出建议。`,
-      execute:  `请帮我执行营销策略：自动执行交给系统，精力留给策略（目标店铺：${target}）。`,
-      review:   `请帮我做一份「投后复盘」：搞定数据提取、处理、分析，为${target}提供专业、准确的复盘报告。`,
-      content:  `请帮我生成内容：符合${target}品牌调性、合规的文案，一键即用。`
-    };
+  function activateExpert(card, expertKey) {
+    $$('.expert-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    const prevExpert = State.currentExpert;
+    State.currentExpert = expertKey;
     const input = $('#nlInput');
-    input.value = templateMap[key] || '';
-    input.focus();
+    if (input) {
+      if (prevExpert !== expertKey) input.value = '';
+      if (EXPERTS[expertKey]) {
+        input.placeholder = '向「' + EXPERTS[expertKey].name + '」提问：描述店铺、节点、预算与目标…';
+      }
+      input.focus();
+    }
+    const name = (EXPERTS[expertKey] && EXPERTS[expertKey].name) || '营销策略专家';
+    toast('已切换为' + name);
   }
 
   // -----------------------------------------------------------------
@@ -369,7 +388,6 @@
         input.value = g.dataset.q;
         input.focus();
         toast('已带入问题，可继续编辑');
-        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
     });
   }
@@ -382,53 +400,50 @@
         input.value = TEMPLATES[tplKey] || ('请使用「' + tplName + '」模板生成');
         input.focus();
         toast('已带入模板：' + tplName);
-        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
     });
   }
 
   // -----------------------------------------------------------------
-  // 7. 上传 & 数据源下拉
+  // 7. 上传 & 数据源（+ 附件菜单）
   // -----------------------------------------------------------------
-  // 上传本地文件 - 下拉按钮
-  function bindUploadDropdown() {
-    const btn = $('#uploadDropdownBtn');
-    const menu = $('#uploadDropdownMenu');
+  function bindAttachMenu() {
+    const wrap = $('#attachWrap');
+    const btn = $('#attachBtn');
+    const menu = $('#attachMenu');
     const input = $('#fileInput');
     if (!btn || !menu) return;
 
     function closeMenu() {
       menu.classList.remove('show');
       btn.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
     }
     function toggleMenu(e) {
       e.stopPropagation();
-      menu.classList.toggle('show');
-      btn.classList.toggle('open', menu.classList.contains('show'));
+      const open = menu.classList.toggle('show');
+      btn.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
     btn.addEventListener('click', toggleMenu);
     document.addEventListener('click', (e) => {
-      if (!menu.contains(e.target) && e.target !== btn) closeMenu();
+      if (wrap && !wrap.contains(e.target)) closeMenu();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeMenu();
     });
 
-    $$('.dropdown-item[data-upload-action]', menu).forEach(it => {
+    menu.querySelectorAll('[data-attach-action]').forEach(it => {
       it.addEventListener('click', (e) => {
         e.stopPropagation();
-        const action = it.dataset.uploadAction;
+        const action = it.dataset.attachAction;
         closeMenu();
         if (action === 'local') {
-          // 唤起本地文件管理器
           input.click();
-        } else if (action === 'recent') {
-          toast('最近上传：暂无可用记录');
         } else if (action === 'assets') {
-          // 直接打开素材库弹窗
           if (typeof openAssetsModal === 'function') openAssetsModal();
-          else $('#assetsNavItem').click();
+          else if ($('#assetsNavItem')) $('#assetsNavItem').click();
         }
       });
     });
@@ -436,20 +451,7 @@
 
   function bindUpload() {
     const input = $('#fileInput');
-    const select = $('#dataSourceSelect');
-
-    select.onchange = (e) => {
-      const val = e.target.value;
-      if (val === 'local') {
-        // 弹出文件选择器（上传 icon 移动到此）
-        input.click();
-        // 不切换 select
-        select.value = State.presetDataset || 'local';
-      } else {
-        selectPresetDataset(val);
-      }
-    };
-
+    if (!input) return;
     input.onchange = (e) => {
       const f = e.target.files[0];
       if (f) loadUploadedFile(f);
@@ -460,22 +462,75 @@
   function selectPresetDataset(key) {
     State.presetDataset = key;
     const preset = PRESET_REPORTS[key];
-    // 自动应用配置
     State.config = JSON.parse(JSON.stringify(preset.config));
     State.configApplied = true;
     renderPresetChip();
     renderConfigChip();
-    $('#dataSourceSelect').value = key;
+    openLearnInline();
     toast('已选择：' + preset.label + '，已自动配置竞品学习参数', 'success');
   }
 
   function clearPresetDataset() {
     State.presetDataset = null;
     State.configApplied = false;
-    State.config = { target: '', competitors: [], timing: '', budget: 0, pools: [] };
+    State.config = { target: '', competitors: [], timing: '', timingRange: { start: '', end: '' }, budget: 0, pools: [], extra: '' };
     renderPresetChip();
     renderConfigChip();
-    $('#dataSourceSelect').value = 'local';
+  }
+
+  function normShopName(s) {
+    return (s || '').toLowerCase().replace(/\s/g, '');
+  }
+
+  function normalizePoolType(type) {
+    if (type === '拉新') return '竞品拉新';
+    return type;
+  }
+
+  function normalizePools(pools) {
+    return (pools || []).map(p => ({
+      type: normalizePoolType(p.type),
+      ratio: Number(p.ratio) || 0
+    })).sort((a, b) => a.type.localeCompare(b.type));
+  }
+
+  function poolsConfigMatch(a, b) {
+    const pa = normalizePools(a);
+    const pb = normalizePools(b);
+    if (pa.length !== pb.length) return false;
+    return pa.every((p, i) => p.type === pb[i].type && p.ratio === pb[i].ratio);
+  }
+
+  function competitorsConfigMatch(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    const sa = a.map(normShopName).sort();
+    const sb = b.map(normShopName).sort();
+    return sa.every((c, i) => c === sb[i]);
+  }
+
+  /** 根据用户填写的店铺/节点/竞店/预算/配比匹配离线报告预设 */
+  function matchPresetFromConfig(cfg) {
+    if (!cfg || !cfg.target) return null;
+    for (const key of Object.keys(PRESET_REPORTS)) {
+      const preset = PRESET_REPORTS[key].config;
+      if (cfg.target !== preset.target) continue;
+      if (cfg.timing !== preset.timing) continue;
+      if (Number(cfg.budget) !== Number(preset.budget)) continue;
+      if (!competitorsConfigMatch(cfg.competitors, preset.competitors)) continue;
+      if (!poolsConfigMatch(cfg.pools, preset.pools)) continue;
+      return key;
+    }
+    return null;
+  }
+
+  function applyMatchedPreset(key) {
+    if (!key || !PRESET_REPORTS[key]) return false;
+    State.presetDataset = key;
+    State.config = JSON.parse(JSON.stringify(PRESET_REPORTS[key].config));
+    State.configApplied = true;
+    renderPresetChip();
+    renderConfigChip();
+    return true;
   }
 
   function renderPresetChip() {
@@ -500,44 +555,476 @@
   }
   function bindConfigChip() {
     const edit = $('#configChip .edit');
-    if (edit) edit.onclick = () => openLearnModal();
+    if (edit) edit.onclick = () => openLearnInline();
   }
 
   // -----------------------------------------------------------------
-  // 8. 竞品学习模式 弹窗
+  // 8. 竞品学习模式（一句话填空）
   // -----------------------------------------------------------------
   function bindLearnModal() {
-    $('#learnBtn').onclick = () => openLearnModal();
-    $('#modalClose').onclick = () => closeLearnModal();
-    $('#learnModal').addEventListener('click', (e) => {
-      if (e.target.id === 'learnModal') closeLearnModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && $('#learnModal').classList.contains('show')) closeLearnModal();
-    });
-    $('#resetBtn').onclick = resetStrategyForm;
-    $('#applyConfigBtn').onclick = applyConfig;
+    $('#learnBtn').onclick = () => openLearnInline();
+    const tagClose = $('#learnTagClose');
+    if (tagClose) tagClose.onclick = () => closeLearnInline();
   }
 
-  function openLearnModal() {
-    renderStrategyForm();
-    $('#learnModal').classList.add('show');
-  }
-  function closeLearnModal() {
-    $('#learnModal').classList.remove('show');
+  function stabilizeLandingScroll() {
+    const body = $('#sessionBody');
+    const content = $('#mainContent');
+    if (body && content && !content.classList.contains('dialog-docked')) {
+      body.scrollTop = 0;
+    }
   }
 
-  function applyConfig() {
-    const total = State.config.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
-    if (total !== 100) { toast('策略池占比合计必须等于 100%', 'error'); return; }
-    if (!State.config.target) { toast('请选择目标店铺', 'error'); return; }
-    if (!State.config.competitors.length) { toast('请至少选择 1 家竞店', 'error'); return; }
-    if (!(State.config.budget > 0)) { toast('预算必须大于 0', 'error'); return; }
-    if (!State.config.timing) { toast('请选择投放时机', 'error'); return; }
-    State.configApplied = true;
-    closeLearnModal();
+  function updateLearnModeUI(open) {
+    const guide = $('#guideFloat');
+    const history = $('#learnHistoryPanel');
+    const btn = $('#learnBtn');
+    if (guide) guide.classList.toggle('learn-hidden', open);
+    if (history) history.classList.toggle('show', open);
+    if (btn) btn.classList.toggle('learn-active', open);
+  }
+
+  const LEARN_POOL_TYPES = ['拉新', '促转', '老客'];
+
+  function displayPoolType(type) {
+    if (type === '竞品拉新') return '拉新';
+    return type;
+  }
+
+  function formatPoolsLabel(pools) {
+    return (pools || []).map(p => `${displayPoolType(p.type)}${p.ratio}%`).join('+');
+  }
+
+  function ensureLearnPoolSlot() {
+    // 空态也保留一个可填写的方向比例槽位，避免只剩「+」看不出要填什么
+    if (!State.config.pools.length && !State.presetDataset) {
+      State.config.pools = [{ type: '', ratio: '' }];
+    }
+  }
+
+  function isPoolSlotFilled(p) {
+    return !!(p && p.type && p.ratio !== '' && p.ratio != null);
+  }
+
+  function renderLearnPoolsInline() {
+    ensureLearnPoolSlot();
+    const wrap = $('#fPools');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const locked = !!State.presetDataset;
+
+    State.config.pools.forEach((p, idx) => {
+      if (idx > 0) {
+        const join = document.createElement('span');
+        join.className = 'learn-pool-join';
+        join.textContent = '+';
+        wrap.appendChild(join);
+      }
+
+      const uiType = p.type ? displayPoolType(p.type) : '';
+      const item = document.createElement('span');
+      item.className = 'learn-pool-item';
+      const canRemove = !locked;
+      item.innerHTML = `
+        <span class="learn-combobox learn-blank-pool-type learn-pool-type-wrap">
+          <input type="text" class="learn-combobox-input" placeholder="选择方向" title="投放方向" readonly autocomplete="off" size="4">
+          <button type="button" class="learn-combobox-trigger" tabindex="-1" aria-label="展开方向列表">▾</button>
+          <div class="learn-combobox-menu" hidden></div>
+        </span>
+        <input type="number" class="learn-blank learn-blank-pool-ratio" min="0" max="100" step="5" placeholder="比例" title="方向比例">
+        <span class="pool-pct-suffix">%</span>
+        ${canRemove ? '<button type="button" class="learn-pool-remove" title="移除该方向">−</button>' : ''}`;
+
+      const typeWrap = item.querySelector('.learn-pool-type-wrap');
+      const typeIn = item.querySelector('.learn-combobox-input');
+      const typeMenu = item.querySelector('.learn-combobox-menu');
+      const typeTrigger = item.querySelector('.learn-combobox-trigger');
+      typeWrap.dataset.value = p.type || '';
+      typeIn.value = uiType;
+      typeIn.disabled = locked;
+      typeTrigger.disabled = locked;
+      syncAutosizeInput(typeIn, { min: 56, max: 120 });
+
+      const usedTypes = State.config.pools
+        .map((pool, i) => (i === idx || !pool.type ? null : displayPoolType(pool.type)))
+        .filter(Boolean);
+
+      if (!locked) {
+        bindLearnCombobox({
+          wrap: typeWrap,
+          input: typeIn,
+          menu: typeMenu,
+          trigger: typeTrigger,
+          allowCustom: false,
+          getItems: () => LEARN_POOL_TYPES
+            .filter(t => t === uiType || !usedTypes.includes(t))
+            .map(t => ({ value: t, label: t })),
+          onPick: (value, label) => {
+            State.config.pools[idx].type = value;
+            typeWrap.dataset.value = value;
+            typeIn.value = label;
+            syncAutosizeInput(typeIn, { min: 56, max: 120 });
+            renderLearnPoolsInline();
+          },
+          onCommit: () => {}
+        });
+      }
+
+      const ratioIn = item.querySelector('.learn-blank-pool-ratio');
+      ratioIn.value = p.ratio === '' || p.ratio == null ? '' : p.ratio;
+      ratioIn.disabled = locked;
+      syncAutosizeInput(ratioIn, { min: 36, max: 64, pad: 12 });
+      ratioIn.oninput = (e) => {
+        State.config.pools[idx].ratio = e.target.value === '' ? '' : Number(e.target.value) || 0;
+        syncAutosizeInput(ratioIn, { min: 36, max: 64, pad: 12 });
+        const addBtnEl = wrap.querySelector('.learn-add-pool-inline');
+        if (addBtnEl) {
+          const last = State.config.pools[State.config.pools.length - 1];
+          addBtnEl.disabled = locked
+            || State.config.pools.length >= LEARN_POOL_TYPES.length
+            || !isPoolSlotFilled(last);
+        }
+      };
+
+      const removeBtn = item.querySelector('.learn-pool-remove');
+      if (removeBtn) {
+        removeBtn.onclick = () => {
+          State.config.pools.splice(idx, 1);
+          renderLearnPoolsInline();
+        };
+      }
+
+      wrap.appendChild(item);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'learn-add-pool-inline';
+    addBtn.title = '添加方向比例';
+    addBtn.textContent = '+';
+    const last = State.config.pools[State.config.pools.length - 1];
+    const canAdd = !locked
+      && State.config.pools.length < LEARN_POOL_TYPES.length
+      && isPoolSlotFilled(last);
+    addBtn.disabled = !canAdd;
+    addBtn.onclick = () => addLearnPool();
+    wrap.appendChild(addBtn);
+  }
+
+  function addLearnPool() {
+    const last = State.config.pools[State.config.pools.length - 1];
+    if (!isPoolSlotFilled(last)) return;
+    if (State.config.pools.length >= LEARN_POOL_TYPES.length) return;
+    State.config.pools.push({ type: '', ratio: '' });
+    renderLearnPoolsInline();
+  }
+
+  function renderLearnPoolsUI() {
+    renderLearnPoolsInline();
+  }
+
+  function isLearnInlineOpen() {
+    const panel = $('#learnSentencePanel');
+    return panel && panel.classList.contains('show');
+  }
+
+  const LEARN_HISTORY_KEY = 'wb_learn_config_history';
+  const LEARN_HISTORY_MAX = 8;
+  const LEARN_HISTORY_SEED = [
+    PRESET_REPORTS.iqoo.config,
+    PRESET_REPORTS.fotile.config,
+    {
+      target: 'OPPO京东自营旗舰店',
+      competitors: ['vivo京东自营旗舰店'],
+      timing: '大促节点',
+      budget: 500000,
+      pools: [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }]
+    }
+  ];
+
+  function isNonPromoTiming(timing) {
+    return timing === '非大促节点' || /非大促/.test(timing || '');
+  }
+
+  function formatDateCN(iso) {
+    if (!iso) return '';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    return `${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日`;
+  }
+
+  function formatTimingLabel(cfg) {
+    const timing = (cfg.timing || '').replace('节点', '') || cfg.timing || '';
+    if (!isNonPromoTiming(cfg.timing)) return timing;
+    const start = cfg.timingRange?.start;
+    const end = cfg.timingRange?.end;
+    if (start && end) return `${timing}（${formatDateCN(start)}-${formatDateCN(end)}）`;
+    return timing;
+  }
+
+  function updateTimingRangeUI() {
+    const isNonPromo = isNonPromoTiming(State.config.timing);
+    const showRange = isNonPromo && !State.presetDataset;
+    const rangeEl = $('#fTimingRange');
+    const startEl = $('#fTimingStart');
+    const endEl = $('#fTimingEnd');
+    const suffixEl = $('#fTimingSuffix');
+    if (rangeEl) rangeEl.hidden = !showRange;
+    if (suffixEl) {
+      suffixEl.textContent = isNonPromo ? '期间投放，' : '节点投放，';
+    }
+    if (startEl) {
+      startEl.disabled = !!State.presetDataset || !showRange;
+      startEl.value = showRange ? (State.config.timingRange?.start || '') : '';
+    }
+    if (endEl) {
+      endEl.disabled = !!State.presetDataset || !showRange;
+      endEl.value = showRange ? (State.config.timingRange?.end || '') : '';
+    }
+    if (!isNonPromo) State.config.timingRange = { start: '', end: '' };
+  }
+
+  function learnConfigSignature(cfg) {
+    const pools = normalizePools(cfg.pools || []);
+    const comps = (cfg.competitors || []).slice().sort().join('|');
+    const range = cfg.timingRange || {};
+    return [cfg.target, cfg.timing, range.start, range.end, cfg.budget, comps, JSON.stringify(pools), cfg.extra || ''].join('::');
+  }
+
+  function formatLearnHistoryLabel(cfg) {
+    const shop = (cfg.target || '').replace('京东自营旗舰店', '') || '未选店铺';
+    const timing = formatTimingLabel(cfg) || '未选节点';
+    const comps = (cfg.competitors || [])
+      .map(c => c.replace('京东自营旗舰店', ''))
+      .join('、') || '未选竞店';
+    const budget = cfg.budget >= 10000
+      ? (cfg.budget / 10000).toFixed(cfg.budget % 10000 === 0 ? 0 : 1) + '万'
+      : cfg.budget + '元';
+    const pools = (cfg.pools || []).map(p => `${displayPoolType(p.type)}${p.ratio}%`).join(' + ');
+    const extra = (cfg.extra || '').trim();
+    return {
+      title: `${shop} · ${timing} · ${comps}`,
+      meta: `${budget} · ${pools || '未配置配比'}${extra ? ' · ' + extra : ''}`
+    };
+  }
+
+  function readLearnHistory() {
+    try {
+      const raw = localStorage.getItem(LEARN_HISTORY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeLearnHistory(list) {
+    try {
+      localStorage.setItem(LEARN_HISTORY_KEY, JSON.stringify(list.slice(0, LEARN_HISTORY_MAX)));
+    } catch (e) { /* ignore quota */ }
+  }
+
+  function ensureLearnHistorySeed() {
+    if (readLearnHistory().length) return;
+    writeLearnHistory(LEARN_HISTORY_SEED.map(c => ({
+      config: JSON.parse(JSON.stringify(c)),
+      savedAt: Date.now()
+    })));
+  }
+
+  function saveLearnHistory(cfg) {
+    if (!cfg || !cfg.target) return;
+    const entry = {
+      config: JSON.parse(JSON.stringify(cfg)),
+      savedAt: Date.now()
+    };
+    const sig = learnConfigSignature(entry.config);
+    const list = readLearnHistory().filter(item => learnConfigSignature(item.config) !== sig);
+    list.unshift(entry);
+    writeLearnHistory(list);
+    renderLearnHistory();
+  }
+
+  function applyLearnHistoryConfig(cfg) {
+    State.config = JSON.parse(JSON.stringify(cfg));
+    if (!State.config.timingRange) State.config.timingRange = { start: '', end: '' };
+    if (State.config.extra == null) State.config.extra = '';
+    State.configApplied = false;
+    const matched = matchPresetFromConfig(State.config);
+    if (matched) {
+      State.presetDataset = matched;
+    } else {
+      State.presetDataset = null;
+    }
+    renderPresetChip();
     renderConfigChip();
-    toast('已应用配置', 'success');
+    renderLearnSentence();
+    const nl = $('#nlInput');
+    if (nl && isLearnInlineOpen()) nl.value = State.config.extra || '';
+    toast('已填入历史配置', 'success');
+  }
+
+  function renderLearnHistory() {
+    const listEl = $('#learnHistoryList');
+    if (!listEl) return;
+    const items = readLearnHistory();
+    if (!items.length) {
+      listEl.innerHTML = '<div class="learn-history-empty">暂无历史记录，发送后将自动保存</div>';
+      return;
+    }
+    listEl.innerHTML = items.map((item, idx) => {
+      const label = formatLearnHistoryLabel(item.config);
+      return `
+        <button type="button" class="learn-history-item" data-idx="${idx}">
+          <div class="item-body">
+            <div class="item-title">${escapeHtml(label.title)}</div>
+            <div class="item-meta">${escapeHtml(label.meta)}</div>
+          </div>
+          <span class="item-action">填入</span>
+        </button>`;
+    }).join('');
+    listEl.querySelectorAll('.learn-history-item').forEach(btn => {
+      btn.onclick = () => {
+        const item = items[Number(btn.dataset.idx)];
+        if (item) applyLearnHistoryConfig(item.config);
+      };
+    });
+  }
+
+  function syncLearnPoolsFromInline() {
+    const wrap = $('#fPools');
+    if (!wrap) return;
+    wrap.querySelectorAll('.learn-pool-item').forEach((item, idx) => {
+      if (!State.config.pools[idx]) return;
+      const typeWrap = item.querySelector('.learn-pool-type-wrap');
+      const input = item.querySelector('.learn-blank-pool-ratio');
+      if (typeWrap && typeWrap.dataset.value != null) {
+        State.config.pools[idx].type = typeWrap.dataset.value;
+      }
+      if (input) State.config.pools[idx].ratio = input.value === '' ? '' : Number(input.value) || 0;
+    });
+  }
+
+  function syncLearnFromSentence() {
+    const targetSel = $('#fTarget');
+    const timingSel = $('#fTiming');
+    const budgetIn = $('#fBudget');
+    const startEl = $('#fTimingStart');
+    const endEl = $('#fTimingEnd');
+    if (targetSel) State.config.target = resolveShopInput(targetSel.value);
+    if (timingSel) {
+      const t = (timingSel.value || '').trim();
+      if (!t) State.config.timing = '';
+      else if (/非大促/.test(t)) State.config.timing = '非大促节点';
+      else if (/大促/.test(t)) State.config.timing = '大促节点';
+    }
+    if (budgetIn) State.config.budget = Number(budgetIn.value) || 0;
+    const nl = $('#nlInput');
+    if (nl && isLearnInlineOpen()) State.config.extra = (nl.value || '').trim();
+    syncLearnPoolsFromInline();
+    if (isNonPromoTiming(State.config.timing)) {
+      State.config.timingRange = {
+        start: startEl?.value || '',
+        end: endEl?.value || ''
+      };
+    } else {
+      State.config.timingRange = { start: '', end: '' };
+    }
+  }
+
+  function buildLearnSentenceText() {
+    const target = (State.config.target || '').replace('京东自营旗舰店', '') || State.config.target;
+    const timing = formatTimingLabel(State.config);
+    const comps = State.config.competitors
+      .map(c => c.replace('京东自营旗舰店', ''))
+      .join('、');
+    const budget = State.config.budget;
+    const ratio = formatPoolsLabel(State.config.pools);
+    const timingVerb = isNonPromoTiming(State.config.timing) ? '期间' : '节点';
+    const extra = (State.config.extra || '').trim();
+    let text = `请帮我制定营销策略：我的店铺是${target}，需要在${timing}${timingVerb}投放，参考核心竞店${comps}，预算总共${budget}元，其中${ratio}`;
+    if (extra) text += `。${extra}`;
+    else text += '。';
+    return text;
+  }
+
+  function openLearnInline() {
+    renderLearnSentence();
+    renderLearnHistory();
+    const panel = $('#learnSentencePanel');
+    const input = $('#superInput');
+    if (panel) panel.classList.add('show');
+    if (input) input.classList.add('learn-active');
+    const nl = $('#nlInput');
+    if (nl) {
+      // 对话框下方保留自由输入，仅回填用户补充内容
+      nl.value = State.config.extra || '';
+      nl.placeholder = '';
+    }
+    updateLearnModeUI(true);
+    stabilizeLandingScroll();
+    const targetSel = $('#fTarget');
+    if (targetSel) targetSel.focus({ preventScroll: true });
+  }
+
+  function closeLearnInline() {
+    syncLearnFromSentence();
+    const panel = $('#learnSentencePanel');
+    const input = $('#superInput');
+    if (panel) panel.classList.remove('show');
+    if (input) input.classList.remove('learn-active');
+    const nl = $('#nlInput');
+    if (nl) {
+      nl.placeholder = '描述你的店铺、节点、预算与目标，例如：请帮我制定大促营销策略…';
+    }
+    updateLearnModeUI(false);
+    stabilizeLandingScroll();
+  }
+
+  function toggleLearnInline() {
+    if (isLearnInlineOpen()) closeLearnInline();
+    else openLearnInline();
+  }
+
+  function validateLearnConfig() {
+    syncLearnFromSentence();
+    const total = State.config.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
+    if (!State.config.target) { toast('请选择目标店铺', 'error'); return false; }
+    if (!State.config.competitors.length) { toast('请至少选择 1 家竞店', 'error'); return false; }
+    if (!(State.config.budget > 0)) { toast('预算必须大于 0', 'error'); return false; }
+    if (!State.config.timing) { toast('请选择投放时机', 'error'); return false; }
+    if (isNonPromoTiming(State.config.timing) && !State.presetDataset) {
+      const { start, end } = State.config.timingRange || {};
+      if (!start || !end) { toast('请选择非大促投放的起止日期', 'error'); return false; }
+      if (start > end) { toast('结束日期不能早于开始日期', 'error'); return false; }
+    }
+    if (!State.config.pools.length || State.config.pools.every(p => !p.type && (p.ratio === '' || p.ratio == null))) {
+      toast('请填写方向比例', 'error'); return false;
+    }
+    if (State.config.pools.some(p => !p.type)) { toast('请选择投放方向', 'error'); return false; }
+    if (State.config.pools.some(p => p.ratio === '' || p.ratio == null)) { toast('请填写方向比例', 'error'); return false; }
+    if (total !== 100) { toast('方向比例合计必须等于 100%', 'error'); return false; }
+    return true;
+  }
+
+  function commitLearnConfig() {
+    State.configApplied = true;
+    renderConfigChip();
+  }
+
+  /** 配置完成即生成：写入文案并直接跑策略流程 */
+  function generateFromLearn() {
+    if (!validateLearnConfig()) return;
+    const nl = $('#nlInput');
+    if (nl) State.config.extra = (nl.value || '').trim();
+    commitLearnConfig();
+    saveLearnHistory(State.config);
+    const matched = matchPresetFromConfig(State.config);
+    if (matched) applyMatchedPreset(matched);
+    if (nl) nl.value = buildLearnSentenceText();
+    closeLearnInline();
+    State.currentExpert = 'strategy';
+    runStrategyFlow();
+    toast('配置已确认，正在生成策略规划…', 'success');
   }
 
   function renderConfigChip() {
@@ -545,123 +1032,420 @@
     if (!chip) return;
     if (!State.configApplied) { chip.style.display = 'none'; return; }
     const cfg = State.config;
-    const total = cfg.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
-    const poolsStr = cfg.pools.map(p => p.type + p.ratio + '%').join('+');
+    const poolsStr = formatPoolsLabel(cfg.pools);
     const summary = cfg.target.replace('京东自营旗舰店', '') +
-      ' · ' + cfg.timing.replace('节点', '') +
+      ' · ' + formatTimingLabel(cfg) +
       ' · ' + (cfg.budget / 10000).toFixed(0) + '万' +
       ' · ' + poolsStr;
     chip.style.display = 'inline-flex';
     chip.querySelector('.summary').textContent = summary;
   }
 
-  function renderStrategyForm() {
-    const targetSel = $('#fTarget');
-    // 目标店铺：下拉所有店铺；如果有预设/已应用则锁定当前值
-    const allTargets = State.presetDataset
-      ? ALL_SHOPS.filter(s => s !== State.config.target)
-      : ALL_SHOPS;
-    targetSel.innerHTML = '<option value="">-- 请选择目标店铺 --</option>' +
-      ALL_SHOPS.map(s => `<option value="${s}" ${s === State.config.target ? 'selected' : ''}>${s}</option>`).join('');
-    targetSel.disabled = !!State.presetDataset;
-    targetSel.onchange = () => {
-      State.config.target = targetSel.value;
-      // 自动设置默认竞店
-      const def = DEFAULT_COMPETITORS[State.config.target] || [];
-      State.config.competitors = def.slice();
-      renderCompetitors();
+  function resolveShopInput(raw) {
+    const val = (raw || '').trim();
+    if (!val) return '';
+    const exact = ALL_SHOPS.find(s => s === val);
+    if (exact) return exact;
+    const byShort = ALL_SHOPS.find(s => shopShortName(s) === val || s.includes(val));
+    if (byShort) return byShort;
+    return val;
+  }
+
+  function shopInputDisplay(name) {
+    if (!name) return '';
+    return ALL_SHOPS.includes(name) ? shopShortName(name) : name;
+  }
+
+  function restoreLearnComboboxMenu(menu) {
+    if (!menu) return;
+    const host = menu._learnHost || (menu.dataset.hostId ? document.getElementById(menu.dataset.hostId) : null);
+    menu.hidden = true;
+    menu.classList.remove('learn-combobox-menu-portal');
+    menu.style.position = '';
+    menu.style.top = '';
+    menu.style.left = '';
+    menu.style.minWidth = '';
+    menu.style.zIndex = '';
+    if (host && menu.parentElement !== host) host.appendChild(menu);
+  }
+
+  function closeAllLearnComboboxMenus(exceptWrap) {
+    document.querySelectorAll('.learn-combobox').forEach(box => {
+      if (exceptWrap && box === exceptWrap) return;
+      box.classList.remove('is-open');
+      const menu = box._learnMenu || box.querySelector('.learn-combobox-menu');
+      if (menu) restoreLearnComboboxMenu(menu);
+    });
+    document.querySelectorAll('.learn-combobox-menu-portal').forEach(menu => {
+      const host = menu._learnHost || (menu.dataset.hostId ? document.getElementById(menu.dataset.hostId) : null);
+      if (exceptWrap && host === exceptWrap) return;
+      if (host) host.classList.remove('is-open');
+      restoreLearnComboboxMenu(menu);
+    });
+  }
+
+  function placeLearnComboboxMenu(wrap, menu) {
+    if (!wrap.id) wrap.id = 'learnCombo_' + Math.random().toString(36).slice(2, 9);
+    menu.dataset.hostId = wrap.id;
+    menu._learnHost = wrap;
+    wrap._learnMenu = menu;
+    const rect = wrap.getBoundingClientRect();
+    menu.classList.add('learn-combobox-menu-portal');
+    menu.style.position = 'fixed';
+    menu.style.top = Math.round(rect.bottom + 4) + 'px';
+    menu.style.left = Math.round(rect.left) + 'px';
+    menu.style.minWidth = Math.max(120, Math.round(rect.width)) + 'px';
+    menu.style.zIndex = '10000';
+    document.body.appendChild(menu);
+    menu.hidden = false;
+  }
+
+  function bindLearnCombobox({
+    wrap,
+    input,
+    menu,
+    trigger,
+    getItems,
+    onPick,
+    onCommit,
+    allowCustom = true,
+    emptyHint = '可输入自定义店铺名'
+  }) {
+    if (!wrap || !input || !menu) return;
+    wrap._learnMenu = menu;
+    menu._learnHost = wrap;
+
+    function closeMenu() {
+      wrap.classList.remove('is-open');
+      restoreLearnComboboxMenu(menu);
+    }
+
+    function openMenu() {
+      closeAllLearnComboboxMenus(wrap);
+      const query = allowCustom ? (input.value || '').trim().toLowerCase() : '';
+      const items = getItems().filter(item => {
+        if (!query) return true;
+        return item.label.toLowerCase().includes(query) || item.value.toLowerCase().includes(query);
+      });
+      let html = items.map(item =>
+        `<button type="button" class="learn-combobox-option" data-value="${escapeHtml(item.value)}" data-label="${escapeHtml(item.label)}">${escapeHtml(item.label)}</button>`
+      ).join('');
+      if (!items.length) {
+        html = `<div class="learn-combobox-hint">暂无匹配项</div>`;
+      } else if (allowCustom) {
+        html += query
+          ? `<div class="learn-combobox-hint">按 Enter 使用「${escapeHtml(input.value.trim())}」</div>`
+          : `<div class="learn-combobox-hint">${escapeHtml(emptyHint)}</div>`;
+      }
+      menu.innerHTML = html;
+      wrap.classList.add('is-open');
+      placeLearnComboboxMenu(wrap, menu);
+    }
+
+    if (trigger) trigger.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (input.disabled) return;
+      if (!menu.hidden && menu.parentElement === document.body) closeMenu();
+      else openMenu();
     };
 
-    // 时机：未选预设时空白
-    $('#fTiming').value = State.config.timing || '';
-    $('#fTiming').disabled = !!State.presetDataset;
-    $('#fTiming').onchange = (e) => State.config.timing = e.target.value;
+    input.onfocus = () => {
+      if (input.disabled) return;
+      openMenu();
+    };
+    input.oninput = () => {
+      if (input.disabled || !allowCustom) return;
+      openMenu();
+    };
+    input.onclick = (e) => {
+      e.stopPropagation();
+      if (input.disabled) return;
+      openMenu();
+    };
 
-    // 预算：未选预设时空白
-    $('#fBudget').value = State.config.budget || '';
-    $('#fBudget').disabled = !!State.presetDataset;
-    $('#fBudget').onchange = (e) => State.config.budget = Number(e.target.value) || 0;
+    menu.onmousedown = (e) => {
+      const btn = e.target.closest('.learn-combobox-option[data-value]');
+      if (!btn) return;
+      e.preventDefault();
+      input.value = btn.dataset.label;
+      onPick(btn.dataset.value, btn.dataset.label);
+      closeMenu();
+    };
 
-    // 竞店
-    renderCompetitors();
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (allowCustom) onCommit();
+        closeMenu();
+      } else if (e.key === 'Escape') {
+        closeMenu();
+      } else if (!allowCustom && (e.key.length === 1 || e.key === 'Backspace')) {
+        e.preventDefault();
+      }
+    };
 
-    // 策略池：未选预设时为空，已选预设时显示
-    if (State.presetDataset) {
-      // 保持现有 pools
-    } else if (!State.configApplied) {
-      State.config.pools = [];
+    input.onblur = () => {
+      setTimeout(() => {
+        if (!wrap.contains(document.activeElement) && !menu.contains(document.activeElement)) {
+          if (allowCustom) onCommit();
+          closeMenu();
+        }
+      }, 120);
+    };
+  }
+
+  if (!window._learnComboboxDocBound) {
+    window._learnComboboxDocBound = true;
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.learn-combobox') || e.target.closest('.learn-combobox-menu-portal')) return;
+      closeAllLearnComboboxMenus();
+    });
+    window.addEventListener('scroll', () => closeAllLearnComboboxMenus(), true);
+    window.addEventListener('resize', () => closeAllLearnComboboxMenus());
+  }
+
+  let targetComboboxBound = false;
+  let timingComboboxBound = false;
+
+  function measureLearnTextWidth(text, refEl) {
+    const canvas = measureLearnTextWidth._canvas || (measureLearnTextWidth._canvas = document.createElement('canvas'));
+    const ctx = canvas.getContext('2d');
+    const style = window.getComputedStyle(refEl);
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return ctx.measureText(text || '').width;
+  }
+
+  function syncAutosizeInput(input, opts) {
+    if (!input) return;
+    const min = (opts && opts.min) || 40;
+    const max = (opts && opts.max) || 220;
+    const pad = (opts && opts.pad) || 14;
+    const text = String(input.value || input.placeholder || '占位');
+    const width = Math.ceil(measureLearnTextWidth(text, input)) + pad;
+    input.style.width = Math.max(min, Math.min(max, width)) + 'px';
+  }
+
+  // 兼容旧调用名
+  function syncCompactComboboxWidth(input) {
+    syncAutosizeInput(input, { min: 40, max: 220, pad: 14 });
+  }
+
+  function bindAutosizeOnInput(input, opts) {
+    if (!input || input._autosizeBound) return;
+    input._autosizeBound = true;
+    const sync = () => syncAutosizeInput(input, opts);
+    input.addEventListener('input', sync);
+    input.addEventListener('change', sync);
+    sync();
+  }
+
+  function timingDisplay(value) {
+    if (!value) return '';
+    return String(value).replace('节点', '');
+  }
+
+  function bindTargetCombobox() {
+    if (targetComboboxBound) return;
+    targetComboboxBound = true;
+    bindLearnCombobox({
+      wrap: $('#fTargetWrap'),
+      input: $('#fTarget'),
+      menu: $('#fTargetMenu'),
+      trigger: $('#fTargetTrigger'),
+      allowCustom: true,
+      emptyHint: '可输入自定义店铺名',
+      getItems: () => getShopComboboxItems(),
+      onPick: (value) => {
+        State.config.target = value;
+        applyTargetFromInput();
+      },
+      onCommit: applyTargetFromInput
+    });
+  }
+
+  function bindTimingCombobox() {
+    if (timingComboboxBound) return;
+    timingComboboxBound = true;
+    bindLearnCombobox({
+      wrap: $('#fTimingWrap'),
+      input: $('#fTiming'),
+      menu: $('#fTimingMenu'),
+      trigger: $('#fTimingTrigger'),
+      allowCustom: false,
+      getItems: () => ([
+        { value: '大促节点', label: '大促' },
+        { value: '非大促节点', label: '非大促' }
+      ]),
+      onPick: (value) => {
+        State.config.timing = value;
+        $('#fTiming').value = timingDisplay(value);
+        syncAutosizeInput($('#fTiming'), { min: 56, max: 120 });
+        updateTimingRangeUI();
+      },
+      onCommit: () => {}
+    });
+  }
+
+  function getShopComboboxItems(exclude) {
+    const skip = new Set([].concat(exclude || []).filter(Boolean));
+    return ALL_SHOPS
+      .filter(s => !skip.has(s))
+      .map(s => ({ value: s, label: shopShortName(s) }));
+  }
+
+  function applyTargetFromInput() {
+    const targetIn = $('#fTarget');
+    if (!targetIn) return;
+    const resolved = resolveShopInput(targetIn.value);
+    const prev = State.config.target;
+    State.config.target = resolved;
+    targetIn.value = shopInputDisplay(resolved);
+    syncAutosizeInput(targetIn, { min: 72, max: 200 });
+    if (resolved && resolved !== prev && DEFAULT_COMPETITORS[resolved]) {
+      State.config.competitors = DEFAULT_COMPETITORS[resolved].slice();
     }
-    renderPools();
+    renderCompetitors();
+  }
 
-    // 按钮
-    $('#addPoolBtn').onclick = addPool;
+  function addCompetitorFromInput(raw) {
+    const val = resolveShopInput(raw);
+    if (!val) return false;
+    if (val === State.config.target) {
+      toast('竞店不能与目标店铺相同', 'error');
+      return false;
+    }
+    if (State.config.competitors.includes(val)) return false;
+    State.config.competitors.push(val);
+    renderCompetitors();
+    return true;
+  }
+
+  function renderLearnSentence() {
+    const targetIn = $('#fTarget');
+    if (targetIn) {
+      targetIn.value = shopInputDisplay(State.config.target);
+      targetIn.disabled = !!State.presetDataset;
+      const trigger = $('#fTargetTrigger');
+      if (trigger) trigger.disabled = !!State.presetDataset;
+      bindAutosizeOnInput(targetIn, { min: 72, max: 200 });
+      syncAutosizeInput(targetIn, { min: 72, max: 200 });
+    }
+    bindTargetCombobox();
+    bindTimingCombobox();
+
+    const timingIn = $('#fTiming');
+    if (timingIn) {
+      timingIn.value = timingDisplay(State.config.timing);
+      timingIn.disabled = !!State.presetDataset;
+      syncAutosizeInput(timingIn, { min: 56, max: 120 });
+      const timingTrigger = $('#fTimingTrigger');
+      if (timingTrigger) timingTrigger.disabled = !!State.presetDataset;
+    }
+    if (!State.config.timingRange) State.config.timingRange = { start: '', end: '' };
+
+    const startEl = $('#fTimingStart');
+    const endEl = $('#fTimingEnd');
+    if (startEl) {
+      startEl.onchange = (e) => {
+        State.config.timingRange = State.config.timingRange || { start: '', end: '' };
+        State.config.timingRange.start = e.target.value;
+      };
+    }
+    if (endEl) {
+      endEl.onchange = (e) => {
+        State.config.timingRange = State.config.timingRange || { start: '', end: '' };
+        State.config.timingRange.end = e.target.value;
+      };
+    }
+    updateTimingRangeUI();
+
+    const budgetIn = $('#fBudget');
+    if (budgetIn) {
+      budgetIn.value = State.config.budget || '';
+      budgetIn.disabled = !!State.presetDataset;
+      State.config.budget = Number(budgetIn.value) || State.config.budget || 0;
+      budgetIn.onchange = (e) => {
+        State.config.budget = Number(e.target.value) || 0;
+        syncAutosizeInput(budgetIn, { min: 56, max: 140, pad: 28 });
+      };
+      budgetIn.oninput = (e) => {
+        State.config.budget = Number(e.target.value) || 0;
+        syncAutosizeInput(budgetIn, { min: 56, max: 140, pad: 28 });
+      };
+      syncAutosizeInput(budgetIn, { min: 56, max: 140, pad: 28 });
+    }
+
+    renderCompetitors();
+    renderLearnPoolsInline();
+  }
+
+  /** @deprecated 保留供重置等内部调用 */
+  function renderStrategyForm() {
+    renderLearnSentence();
   }
 
   function renderCompetitors() {
     const wrap = $('#fCompetitors');
-    const opts = ALL_SHOPS.filter(s => s !== State.config.target);
     wrap.innerHTML = '';
-    if (!State.config.target) {
-      // 占位
-      const ph = document.createElement('span');
-      ph.className = 'placeholder';
-      ph.textContent = '请先选择目标店铺';
-      wrap.appendChild(ph);
-      return;
-    }
+    const locked = !!State.presetDataset;
+
     State.config.competitors.forEach(c => {
       const chip = document.createElement('span');
       chip.className = 'chip';
-      chip.innerHTML = `${escapeHtml(c)} <button title="移除">×</button>`;
-      chip.querySelector('button').onclick = () => {
-        State.config.competitors = State.config.competitors.filter(x => x !== c);
-        renderCompetitors();
-      };
+      const label = shopInputDisplay(c);
+      chip.innerHTML = locked
+        ? escapeHtml(label)
+        : `${escapeHtml(label)} <button type="button" title="移除">×</button>`;
+      if (!locked) {
+        chip.querySelector('button').onclick = () => {
+          State.config.competitors = State.config.competitors.filter(x => x !== c);
+          renderCompetitors();
+        };
+      }
       wrap.appendChild(chip);
     });
-    const sel = document.createElement('select');
-    sel.innerHTML = `<option value="">+ 添加竞店</option>` +
-      opts.filter(o => !State.config.competitors.includes(o))
-        .map(o => `<option value="${o}">${o}</option>`).join('');
-    sel.onchange = () => {
-      if (sel.value) {
-        State.config.competitors.push(sel.value);
-        renderCompetitors();
-      }
+
+    if (locked) return;
+
+    const compWrap = document.createElement('span');
+    compWrap.className = 'learn-combobox learn-blank-comp';
+    compWrap.innerHTML = `
+      <input type="text" class="learn-combobox-input" placeholder="${State.config.competitors.length ? '+ 竞店' : '选择或输入竞店'}" autocomplete="off">
+      <button type="button" class="learn-combobox-trigger" tabindex="-1" aria-label="展开竞店列表">▾</button>
+      <div class="learn-combobox-menu" hidden></div>`;
+    wrap.appendChild(compWrap);
+
+    const input = compWrap.querySelector('.learn-combobox-input');
+    const menu = compWrap.querySelector('.learn-combobox-menu');
+    const trigger = compWrap.querySelector('.learn-combobox-trigger');
+    syncAutosizeInput(input, { min: 56, max: 180 });
+
+    const commitCompetitor = () => {
+      if (addCompetitorFromInput(input.value)) input.value = '';
+      syncAutosizeInput(input, { min: 56, max: 180 });
     };
-    wrap.appendChild(sel);
-  }
 
-  function renderPools() {
-    const list = $('#poolList');
-    list.innerHTML = '';
-    if (!State.config.pools.length) {
-      const empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.style.padding = '14px';
-      empty.textContent = '尚未添加策略池';
-      list.appendChild(empty);
-      updateRatioHint();
-      return;
-    }
-    State.config.pools.forEach((p, idx) => {
-      const row = document.createElement('div');
-      row.className = 'pool-row';
-      row.innerHTML = `
-        <select>
-          ${POOL_OPTIONS.map(o => `<option value="${o.v}" ${o.v === p.type ? 'selected' : ''}>${o.v}${o.layer === 'AGG' ? '（聚合）' : ''}</option>`).join('')}
-        </select>
-        <input type="number" value="${p.ratio}" min="0" max="100" step="5" />
-        <button class="remove" title="删除">×</button>`;
-      row.querySelector('select').onchange = (e) => { State.config.pools[idx].type = e.target.value; };
-      row.querySelector('input').oninput = (e) => { State.config.pools[idx].ratio = Number(e.target.value) || 0; updateRatioHint(); };
-      row.querySelector('.remove').onclick = () => { State.config.pools.splice(idx, 1); renderPools(); updateRatioHint(); };
-      list.appendChild(row);
+    bindLearnCombobox({
+      wrap: compWrap,
+      input,
+      menu,
+      trigger,
+      allowCustom: true,
+      emptyHint: '可输入自定义竞店名',
+      getItems: () => getShopComboboxItems([State.config.target].concat(State.config.competitors)),
+      onPick: (value) => {
+        input.value = shopInputDisplay(value);
+        addCompetitorFromInput(value);
+        input.value = '';
+        syncAutosizeInput(input, { min: 56, max: 180 });
+      },
+      onCommit: commitCompetitor
     });
-    updateRatioHint();
+    input.addEventListener('input', () => syncAutosizeInput(input, { min: 56, max: 180 }));
   }
 
-  // 策略池选项（精简）
+  // 策略池选项（分析引擎用，竞品学习 UI 仅展示拉新/促转/老客）
   const POOL_OPTIONS = [
     { v: '促转', layer: 'L1' },
     { v: '拉新', layer: 'L1' },
@@ -675,27 +1459,17 @@
     { v: '品类摇摆拉新', layer: 'L2' }
   ];
 
-  function addPool() {
-    State.config.pools.push({ type: '老客', ratio: 0 });
-    renderPools();
-  }
   function resetStrategyForm() {
     if (State.presetDataset) {
-      // 重置为当前预设的配置
       State.config = JSON.parse(JSON.stringify(PRESET_REPORTS[State.presetDataset].config));
     } else {
       State.config = {
-        target: '', competitors: [], timing: '', budget: 0, pools: []
+        target: '', competitors: [], timing: '', timingRange: { start: '', end: '' }, budget: 0, pools: [], extra: ''
       };
     }
     State.configApplied = false;
-    renderStrategyForm();
-  }
-  function updateRatioHint() {
-    const total = State.config.pools.reduce((s, p) => s + (Number(p.ratio) || 0), 0);
-    const h = $('#ratioHint');
-    h.textContent = '占比合计 ' + total + '%';
-    h.className = 'ratio-hint ' + (total === 100 ? 'ok' : 'warn');
+    renderConfigChip();
+    renderLearnSentence();
   }
 
   // -----------------------------------------------------------------
@@ -740,12 +1514,10 @@
       const name = prompt('请输入' + tabName + '库资产名称：');
       if (!name) return;
       const id = tab + '_' + Date.now();
-      const iconMap = { kb: '📘', memory: '🧠', metric: '📊' };
       const metaPrefix = { kb: '知识库', memory: '记忆库', metric: '数据指标库' }[tab];
       State.assets[tab].unshift({
         id, name,
-        meta: metaPrefix + ' · 刚刚',
-        icon: iconMap[tab]
+        meta: metaPrefix + ' · 刚刚'
       });
       renderAssetCounts();
       renderAssetsList();
@@ -772,7 +1544,7 @@
     const items = State.assets[State.currentAssetsTab] || [];
     if (!items.length) {
       list.innerHTML = `<div class="assets-empty">
-        <div class="emoji">📂</div>
+        <div class="assets-empty-icon">${iconFileSvg()}</div>
         <div>暂无资产，点击右上角「新增」添加</div>
       </div>`;
       return;
@@ -780,7 +1552,7 @@
     const iconClass = { kb: 'kb', memory: 'mem', metric: 'metric' }[State.currentAssetsTab];
     list.innerHTML = items.map(it => `
       <div class="asset-item">
-        <div class="asset-icon ${iconClass}">${it.icon || '📄'}</div>
+        <div class="asset-icon ${iconClass}">${getAssetTypeLabel(State.currentAssetsTab)}</div>
         <div class="asset-info">
           <div class="asset-name">${escapeHtml(it.name)}</div>
           <div class="asset-meta">${escapeHtml(it.meta)}</div>
@@ -809,134 +1581,906 @@
   }
 
   // -----------------------------------------------------------------
-  // 10. 我的技能 弹窗
+  // 10. 多轮澄清（按问题类型走不同澄清链路）
   // -----------------------------------------------------------------
-  function bindSkills() {
-    $('#skillsBtn').onclick = () => $('#skillsModal').classList.add('show');
-    $('#skillsModalClose').onclick = () => $('#skillsModal').classList.remove('show');
-    $('#skillsModal').addEventListener('click', (e) => {
-      if (e.target.id === 'skillsModal') $('#skillsModal').classList.remove('show');
+  const CLARIFY_MANUAL_LABEL = '我在下方输入框补充';
+
+  const CLARIFY_POOL_PRESETS = [
+    { label: '促转 70% + 拉新 30%', pools: [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }] },
+    { label: '纯促转 100%', pools: [{ type: '促转', ratio: 100 }] },
+    { label: '促转 50% + 拉新 50%', pools: [{ type: '促转', ratio: 50 }, { type: '竞品拉新', ratio: 50 }] }
+  ];
+
+  const CLARIFY_BUDGET_PRESETS = [
+    { label: '2 万元', value: 20000 },
+    { label: '5 万元', value: 50000 },
+    { label: '20 万元', value: 200000 },
+    { label: '50 万元', value: 500000 }
+  ];
+
+  const CLARIFY_PERIOD_PRESETS = {
+    gmv_trend: [
+      { label: '近 3 个月', value: '近3个月' },
+      { label: '近 6 个月', value: '近6个月' },
+      { label: '近 12 个月', value: '近12个月' }
+    ],
+    funnel: [
+      { label: '近 7 天', value: '近7天' },
+      { label: '近 30 天', value: '近30天' },
+      { label: '大促期间', value: '大促期间' },
+      { label: '非大促常态', value: '非大促常态' }
+    ]
+  };
+
+  const CLARIFY_BENCHMARK_PRESETS = [
+    { label: '手机通讯行业整体', value: '手机通讯行业整体' },
+    { label: '同价位段 TOP10 均值', value: '同价位段TOP10均值' },
+    { label: '同品类店铺均值', value: '同品类店铺均值' }
+  ];
+
+  const CLARIFY_FUNNEL_SCOPE_PRESETS = [
+    { label: '全链路（浏览→成交）', value: '全链路' },
+    { label: '浏览 → 加购', value: '浏览→加购' },
+    { label: '加购 → 成交', value: '加购→成交' },
+    { label: '支付 → 复购', value: '支付→复购' }
+  ];
+
+  const CLARIFY_PROFILES = {
+    strategy: {
+      id: 'strategy',
+      intro: '好的，我来帮您制定营销策略。为了给出更准确的方案，需要先确认几个信息：',
+      steps: ['target', 'timing', 'competitor', 'budget', 'pools'],
+      emptyDraft: () => ({ target: '', competitors: [], timing: '', timingRange: { start: '', end: '' }, budget: 0, pools: [], extra: '' })
+    },
+    gmv_trend: {
+      id: 'gmv_trend',
+      intro: '好的，我来帮您对比 GMV 增长趋势。为了给出准确的对标结论，需要先确认几个信息：',
+      steps: ['target', 'period', 'benchmark'],
+      emptyDraft: () => ({ target: '', period: '', benchmark: '' })
+    },
+    funnel: {
+      id: 'funnel',
+      intro: '好的，我来帮您做转化漏斗对比分析。需要先确认几个信息：',
+      steps: ['target', 'competitor', 'funnelScope', 'period'],
+      emptyDraft: () => ({ target: '', competitors: [], funnelScope: '', period: '' })
+    }
+  };
+
+  const CLARIFY_INTENT_RULES = [
+    { intent: 'gmv_trend', match: /GMV|增长趋势|行业.*对比|对比行业/ },
+    { intent: 'funnel', match: /转化漏斗|漏斗分析|转化.*竞对|竞对.*转化/ },
+    { intent: 'strategy', match: /投放策略|营销策略|竞店表现|策略规划|制定.*策略|参考竞店/ }
+  ];
+
+  function shopShortName(shop) {
+    return (shop || '').replace('京东自营旗舰店', '').replace('手机', '').trim();
+  }
+
+  function detectClarifyIntent(text) {
+    const t = (text || '').trim();
+    for (const rule of CLARIFY_INTENT_RULES) {
+      if (rule.match.test(t)) return rule.intent;
+    }
+    return 'strategy';
+  }
+
+  function getClarifyProfile() {
+    return CLARIFY_PROFILES[State.clarifyProfile] || CLARIFY_PROFILES.strategy;
+  }
+
+  function getClarifySteps() {
+    return getClarifyProfile().steps;
+  }
+
+  function resetClarifyFlow() {
+    State.clarifyActive = false;
+    State.clarifyProfile = 'strategy';
+    State.clarifyDraft = null;
+    State.clarifyManualStep = null;
+  }
+
+  function emptyClarifyDraft(profileId) {
+    const profile = CLARIFY_PROFILES[profileId || State.clarifyProfile] || CLARIFY_PROFILES.strategy;
+    return profile.emptyDraft();
+  }
+
+  function extractHintsFromText(text, draft, profileId) {
+    if (!text || !draft) return;
+    const profile = profileId || State.clarifyProfile || 'strategy';
+
+    ALL_SHOPS.forEach(shop => {
+      const short = shopShortName(shop);
+      if (text.includes(shop) || (short && text.includes(short))) {
+        if (!draft.target) draft.target = shop;
+        else if (draft.competitors && shop !== draft.target && !draft.competitors.includes(shop)) {
+          draft.competitors.push(shop);
+        }
+      }
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && $('#skillsModal').classList.contains('show')) $('#skillsModal').classList.remove('show');
-    });
-    $$('.skill-item .toggle').forEach(t => {
-      t.onclick = () => {
-        t.classList.toggle('off');
-        t.dataset.on = t.classList.contains('off') ? 'false' : 'true';
-      };
+
+    if (profile === 'strategy') {
+      if (/非大促/.test(text)) draft.timing = '非大促节点';
+      else if (/大促/.test(text)) draft.timing = '大促节点';
+
+      const wanMatch = text.match(/(\d+(?:\.\d+)?)\s*万/);
+      if (wanMatch) draft.budget = Math.round(Number(wanMatch[1]) * 10000);
+      else {
+        const numMatch = text.match(/(?:预算|总共|共计)?\s*(\d{4,})/);
+        if (numMatch) draft.budget = Number(numMatch[1]);
+      }
+
+      if (/促转.*70.*拉新.*30|70\s*%.*30\s*%|结转\s*70.*拉新\s*30/i.test(text)) {
+        draft.pools = [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }];
+      } else if (/纯促转|促转\s*100|100\s*%.*促转/.test(text)) {
+        draft.pools = [{ type: '促转', ratio: 100 }];
+      } else if (/促转.*50.*拉新.*50|50\s*%.*50\s*%/.test(text)) {
+        draft.pools = [{ type: '促转', ratio: 50 }, { type: '竞品拉新', ratio: 50 }];
+      }
+      return;
+    }
+
+    if (profile === 'gmv_trend') {
+      if (/12\s*个?月|近\s*1\s*年/.test(text)) draft.period = '近12个月';
+      else if (/6\s*个?月|半年/.test(text)) draft.period = '近6个月';
+      else if (/3\s*个?月|季度/.test(text)) draft.period = '近3个月';
+      if (/TOP10|同价位/.test(text)) draft.benchmark = '同价位段TOP10均值';
+      else if (/同品类|品类均值/.test(text)) draft.benchmark = '同品类店铺均值';
+      else if (/行业|整体/.test(text)) draft.benchmark = '手机通讯行业整体';
+      return;
+    }
+
+    if (profile === 'funnel') {
+      if (/全链路|浏览.*成交/.test(text)) draft.funnelScope = '全链路';
+      else if (/浏览.*加购/.test(text)) draft.funnelScope = '浏览→加购';
+      else if (/加购.*成交/.test(text)) draft.funnelScope = '加购→成交';
+      else if (/复购/.test(text)) draft.funnelScope = '支付→复购';
+      if (/近\s*7\s*天|7\s*天/.test(text)) draft.period = '近7天';
+      else if (/近\s*30\s*天|30\s*天|一个月/.test(text)) draft.period = '近30天';
+      else if (/非大促|常态/.test(text)) draft.period = '非大促常态';
+      else if (/大促/.test(text)) draft.period = '大促期间';
+    }
+  }
+
+  function appendManualClarifyOption(options) {
+    return options.concat([{
+      tag: String.fromCharCode(65 + options.length),
+      label: CLARIFY_MANUAL_LABEL,
+      value: '__manual__',
+      manual: true
+    }]);
+  }
+
+  function getManualClarifyPrompt(step) {
+    const profile = State.clarifyProfile || 'strategy';
+    const prompts = {
+      strategy: {
+        target: '好的，请在下方输入框告诉我目标店铺名称，例如「一加手机」。',
+        timing: '好的，请在下方输入框说明投放节点，例如「大促」或「非大促」。',
+        competitor: '好的，请在下方输入框告诉我竞店名称，例如「iQOO」。',
+        budget: '好的，请在下方输入框告诉我预算，例如「5万」或「50000」。',
+        pools: '好的，请在下方输入框说明策略配比，例如「促转70%+拉新30%」。'
+      },
+      gmv_trend: {
+        target: '好的，请在下方输入框告诉我要分析的店铺，例如「一加手机」。',
+        period: '好的，请在下方输入框说明时间范围，例如「近6个月」。',
+        benchmark: '好的，请在下方输入框说明对比基准，例如「手机通讯行业整体」。'
+      },
+      funnel: {
+        target: '好的，请在下方输入框告诉我本店名称，例如「一加手机」。',
+        competitor: '好的，请在下方输入框告诉我要对标的竞店，例如「iQOO」。',
+        funnelScope: '好的，请在下方输入框说明分析环节，例如「加购→成交」。',
+        period: '好的，请在下方输入框说明统计周期，例如「近30天」或「大促期间」。'
+      }
+    };
+    return (prompts[profile] && prompts[profile][step]) || '好的，请在下方输入框补充说明。';
+  }
+
+  function getManualClarifyPlaceholder(step) {
+    const profile = State.clarifyProfile || 'strategy';
+    const placeholders = {
+      strategy: {
+        target: '目标店铺：',
+        timing: '投放节点：',
+        competitor: '参考竞店：',
+        budget: '总预算：',
+        pools: '策略配比：'
+      },
+      gmv_trend: {
+        target: '分析店铺：',
+        period: '时间范围：',
+        benchmark: '对比基准：'
+      },
+      funnel: {
+        target: '本店：',
+        competitor: '对标竞店：',
+        funnelScope: '分析环节：',
+        period: '统计周期：'
+      }
+    };
+    return (placeholders[profile] && placeholders[profile][step]) || '';
+  }
+
+  function getClarifyAnswerLabel(step, value) {
+    if (value === '__manual__' || value == null) return '';
+    if (step === 'target' || step === 'competitor') return shopShortName(value);
+    if (step === 'timing') return String(value).replace('节点', '');
+    if (step === 'budget') return fmtMoney(value);
+    if (step === 'pools') {
+      return (value || []).map(p => p.type + p.ratio + '%').join(' + ');
+    }
+    if (step === 'period' || step === 'benchmark' || step === 'funnelScope') return String(value);
+    return String(value);
+  }
+
+  function clarifyValueKey(value) {
+    if (value === '__manual__') return '__manual__';
+    if (Array.isArray(value) || (value && typeof value === 'object')) {
+      return JSON.stringify(value);
+    }
+    return String(value);
+  }
+
+  function clearClarifyField(draft, step) {
+    if (step === 'target') draft.target = '';
+    else if (step === 'timing') draft.timing = '';
+    else if (step === 'competitor') draft.competitors = [];
+    else if (step === 'budget') draft.budget = 0;
+    else if (step === 'pools') draft.pools = [];
+    else if (step === 'period') draft.period = '';
+    else if (step === 'benchmark') draft.benchmark = '';
+    else if (step === 'funnelScope') draft.funnelScope = '';
+  }
+
+  function clearClarifyFromStep(step) {
+    const draft = State.clarifyDraft;
+    if (!draft) return;
+    const steps = getClarifySteps();
+    const idx = steps.indexOf(step);
+    if (idx < 0) return;
+    for (let i = idx; i < steps.length; i++) clearClarifyField(draft, steps[i]);
+  }
+
+  function removeClarifyCardsFromStep(step) {
+    const steps = getClarifySteps();
+    const idx = steps.indexOf(step);
+    if (idx < 0) return;
+    steps.slice(idx).forEach(s => {
+      $$('.clarify-card[data-clarify-step="' + s + '"]').forEach(card => card.remove());
     });
   }
 
-  // -----------------------------------------------------------------
-  // 11. 自动补全浮窗
-  // -----------------------------------------------------------------
-  function bindAutoComplete() {
-    const input = $('#nlInput');
-    const popup = $('#autoCompletePopup');
-    const acClose = $('#acClose');
+  function getNextClarifyStep() {
+    const draft = State.clarifyDraft;
+    if (!draft) return null;
+    const profile = State.clarifyProfile || 'strategy';
 
-    let acDismissed = false;
-    let acShown = false;
-
-    function positionAc() {
-      // 把浮层放到输入框的「旁边」：优先右侧垂直对齐 textarea 顶端；
-      // 右侧空间不够则与输入框右边重叠对齐；左侧同理
-      const rect = input.getBoundingClientRect();
-      const pw = popup.offsetWidth || 380;
-      const ph = popup.offsetHeight || 220;
-      const margin = 8;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-
-      // 垂直：与 textarea 顶端对齐（也就是输入框的「上方区域」而不是 toolbar 下方）
-      let top = rect.top - 4;
-
-      // 水平：优先放输入框右侧
-      let left = rect.right + margin;
-
-      // 右侧空间不够：浮层右边缘与输入框右边缘对齐（浮层会覆盖输入框右半部分）
-      if (left + pw > vw - 8) {
-        left = rect.right - pw;
-      }
-      // 浮层比输入框还宽，叠加在输入框正上方
-      if (left < rect.left) {
-        left = rect.right - pw;
-      }
-      // 还在屏幕外就贴着输入框左边
-      if (left < 8) left = 8;
-
-      // 垂直越界保护
-      if (top + ph > vh - 8) top = Math.max(8, vh - ph - 8);
-      if (top < 8) top = 8;
-
-      popup.style.top = top + 'px';
-      popup.style.left = left + 'px';
+    if (profile === 'gmv_trend') {
+      if (!draft.target) return 'target';
+      if (!draft.period) return 'period';
+      if (!draft.benchmark) return 'benchmark';
+      return null;
     }
 
-    function showAc() {
-      if (acDismissed) return;
-      const val = (input.value || '').trim();
-      // 触发条件：包含"店铺/策略/制定/营销"等关键词 且 长度 > 4
-      const trigger = /(店铺|策略|制定|营销|帮我|如何|怎么|分析|投放|竞品|复盘|内容)/.test(val) && val.length >= 4;
-      if (!trigger) {
-        hideAc();
+    if (profile === 'funnel') {
+      if (!draft.target) return 'target';
+      if (!draft.competitors || !draft.competitors.length) return 'competitor';
+      if (!draft.funnelScope) return 'funnelScope';
+      if (!draft.period) return 'period';
+      return null;
+    }
+
+    if (!draft.target) return 'target';
+    if (!draft.timing) return 'timing';
+    if (!draft.competitors.length) return 'competitor';
+    if (!(draft.budget > 0)) return 'budget';
+    if (!draft.pools.length) return 'pools';
+    return null;
+  }
+
+  function getClarifyStepMeta(step) {
+    const draft = State.clarifyDraft || emptyClarifyDraft();
+    const profile = State.clarifyProfile || 'strategy';
+
+    if (step === 'target') {
+      return {
+        question: profile === 'funnel'
+          ? '请问要分析的<b>本店</b>是哪家？'
+          : profile === 'gmv_trend'
+            ? '请问要对比 GMV 的<b>店铺</b>是哪家？'
+            : '请问您的<b>目标店铺</b>是哪家？',
+        options: appendManualClarifyOption(ALL_SHOPS.map((shop, i) => ({
+          tag: String.fromCharCode(65 + i),
+          label: shopShortName(shop),
+          value: shop
+        })))
+      };
+    }
+
+    if (step === 'timing') {
+      return {
+        question: '这次投放的<b>节点</b>是？',
+        options: appendManualClarifyOption([
+          { tag: 'A', label: '大促节点', value: '大促节点' },
+          { tag: 'B', label: '非大促节点', value: '非大促节点' }
+        ])
+      };
+    }
+
+    if (step === 'competitor') {
+      const defaults = DEFAULT_COMPETITORS[draft.target] || ALL_SHOPS.filter(s => s !== draft.target);
+      const options = defaults.slice(0, 3).map((shop, i) => ({
+        tag: String.fromCharCode(65 + i),
+        label: shopShortName(shop),
+        value: shop
+      }));
+      return {
+        question: profile === 'funnel'
+          ? '希望对标哪一家<b>竞店</b>的漏斗表现？'
+          : '希望参考哪一家<b>竞店</b>的表现？',
+        options: appendManualClarifyOption(options)
+      };
+    }
+
+    if (step === 'budget') {
+      return {
+        question: '本次<b>总预算</b>大约是多少？',
+        options: appendManualClarifyOption(CLARIFY_BUDGET_PRESETS.map((item, i) => ({
+          tag: String.fromCharCode(65 + i),
+          label: item.label,
+          value: item.value
+        })))
+      };
+    }
+
+    if (step === 'pools') {
+      return {
+        question: '策略目标的<b>配比</b>如何设定？',
+        options: appendManualClarifyOption(CLARIFY_POOL_PRESETS.map((item, i) => ({
+          tag: String.fromCharCode(65 + i),
+          label: item.label,
+          value: item.pools
+        })))
+      };
+    }
+
+    if (step === 'period') {
+      const presets = CLARIFY_PERIOD_PRESETS[profile] || CLARIFY_PERIOD_PRESETS.gmv_trend;
+      return {
+        question: profile === 'funnel'
+          ? '漏斗分析的<b>统计周期</b>是？'
+          : 'GMV 对比的<b>时间范围</b>是？',
+        options: appendManualClarifyOption(presets.map((item, i) => ({
+          tag: String.fromCharCode(65 + i),
+          label: item.label,
+          value: item.value
+        })))
+      };
+    }
+
+    if (step === 'benchmark') {
+      return {
+        question: '希望与哪个<b>行业基准</b>对比？',
+        options: appendManualClarifyOption(CLARIFY_BENCHMARK_PRESETS.map((item, i) => ({
+          tag: String.fromCharCode(65 + i),
+          label: item.label,
+          value: item.value
+        })))
+      };
+    }
+
+    if (step === 'funnelScope') {
+      return {
+        question: '重点分析哪一段<b>转化环节</b>？',
+        options: appendManualClarifyOption(CLARIFY_FUNNEL_SCOPE_PRESETS.map((item, i) => ({
+          tag: String.fromCharCode(65 + i),
+          label: item.label,
+          value: item.value
+        })))
+      };
+    }
+
+    return { question: '请补充信息', options: appendManualClarifyOption([]) };
+  }
+
+  function stripClarifyPrefix(step, text) {
+    const val = (text || '').trim();
+    const rules = {
+      target: /^(?:目标店铺|分析店铺|本店)[：:]\s*/,
+      timing: /^投放节点[：:]\s*/,
+      competitor: /^(?:参考竞店|对标竞店)[：:]\s*/,
+      budget: /^总预算[：:]\s*/,
+      pools: /^策略配比[：:]\s*/,
+      period: /^(?:时间范围|统计周期)[：:]\s*/,
+      benchmark: /^对比基准[：:]\s*/,
+      funnelScope: /^分析环节[：:]\s*/
+    };
+    return val.replace(rules[step] || /$^/, '').trim();
+  }
+
+  function normalizeCustomShop(name) {
+    const n = (name || '').trim().replace(/[。．.]+$/g, '');
+    if (!n || n.length < 2) return null;
+    if (n.includes('旗舰店')) return n;
+    return n + '京东自营旗舰店';
+  }
+
+  function parseClarifyInput(step, text) {
+    const val = stripClarifyPrefix(step, (text || '').trim());
+    if (!val) return null;
+    const meta = getClarifyStepMeta(step);
+
+    for (const opt of meta.options) {
+      if (opt.value === '__manual__') continue;
+      if (val === opt.label || val.includes(opt.label)) return opt.value;
+    }
+
+    if (step === 'target') {
+      const hit = ALL_SHOPS.find(s => val.includes(shopShortName(s)) || val.includes(s));
+      if (hit) return hit;
+      return normalizeCustomShop(val);
+    }
+    if (step === 'timing') {
+      if (/非大促/.test(val)) return '非大促节点';
+      if (/大促/.test(val)) return '大促节点';
+      if (val.length >= 2) return val.includes('节点') ? val : val + '节点';
+    }
+    if (step === 'competitor') {
+      const hit = ALL_SHOPS.find(s => val.includes(shopShortName(s)) || val.includes(s));
+      if (hit && hit !== State.clarifyDraft.target) return hit;
+      const custom = normalizeCustomShop(val);
+      if (custom && custom !== State.clarifyDraft.target) return custom;
+    }
+    if (step === 'budget') {
+      const wan = val.match(/(\d+(?:\.\d+)?)\s*万/);
+      if (wan) return Math.round(Number(wan[1]) * 10000);
+      const num = val.match(/(\d+)/);
+      if (num && Number(num[1]) > 0) return Number(num[1]);
+    }
+    if (step === 'pools') {
+      for (const preset of CLARIFY_POOL_PRESETS) {
+        if (val.includes(preset.label.replace(/\s/g, '')) || val.includes(preset.label)) return preset.pools;
+      }
+      if (/70.*30/.test(val)) return CLARIFY_POOL_PRESETS[0].pools;
+      if (/纯促转|100/.test(val)) return CLARIFY_POOL_PRESETS[1].pools;
+      if (/50.*50/.test(val)) return CLARIFY_POOL_PRESETS[2].pools;
+      const ratioMatch = val.match(/促转\s*(\d+)\s*%?\s*[+＋]?\s*(?:拉新|竞品拉新)\s*(\d+)\s*%?/);
+      if (ratioMatch) {
+        return [
+          { type: '促转', ratio: Number(ratioMatch[1]) },
+          { type: '竞品拉新', ratio: Number(ratioMatch[2]) }
+        ];
+      }
+    }
+    if (step === 'period') {
+      const profile = State.clarifyProfile || 'strategy';
+      const presets = CLARIFY_PERIOD_PRESETS[profile] || CLARIFY_PERIOD_PRESETS.gmv_trend;
+      for (const item of presets) {
+        if (val.includes(item.label.replace(/\s/g, '')) || val.includes(item.value) || val.includes(item.label)) {
+          return item.value;
+        }
+      }
+      if (/12\s*个?月|近\s*1\s*年/.test(val)) return '近12个月';
+      if (/6\s*个?月|半年/.test(val)) return '近6个月';
+      if (/3\s*个?月|季度/.test(val)) return '近3个月';
+      if (/7\s*天/.test(val)) return '近7天';
+      if (/30\s*天|一个月/.test(val)) return '近30天';
+      if (/非大促|常态/.test(val)) return '非大促常态';
+      if (/大促/.test(val)) return '大促期间';
+    }
+    if (step === 'benchmark') {
+      for (const item of CLARIFY_BENCHMARK_PRESETS) {
+        if (val.includes(item.label.replace(/\s/g, '')) || val.includes(item.value) || val.includes(item.label)) {
+          return item.value;
+        }
+      }
+      if (/TOP10|同价位/.test(val)) return '同价位段TOP10均值';
+      if (/同品类|品类均值/.test(val)) return '同品类店铺均值';
+      if (/行业|整体/.test(val)) return '手机通讯行业整体';
+    }
+    if (step === 'funnelScope') {
+      for (const item of CLARIFY_FUNNEL_SCOPE_PRESETS) {
+        if (val.includes(item.label.replace(/\s/g, '')) || val.includes(item.value) || val.includes(item.label)) {
+          return item.value;
+        }
+      }
+      if (/全链路|浏览.*成交/.test(val)) return '全链路';
+      if (/浏览.*加购/.test(val)) return '浏览→加购';
+      if (/加购.*成交/.test(val)) return '加购→成交';
+      if (/复购/.test(val)) return '支付→复购';
+    }
+    return null;
+  }
+
+  function reopenClarifyStep(step) {
+    if (!State.clarifyActive) return;
+    removeClarifyCardsFromStep(step);
+    clearClarifyFromStep(step);
+    State.clarifyManualStep = null;
+    showClarifyStep(step);
+    scrollChat();
+  }
+
+  function updateClarifyCardUI(card, step, value, mode) {
+    if (!card) return;
+    const panel = card.querySelector('.panel');
+    if (!panel) return;
+
+    let options = panel.querySelector('.clarify-options');
+    let result = panel.querySelector('.clarify-result');
+    if (!result) {
+      result = document.createElement('div');
+      result.className = 'clarify-result';
+      result.innerHTML = `
+        <div class="clarify-result-main">
+          <span class="clarify-result-k">已确认</span>
+          <span class="clarify-result-v"></span>
+        </div>
+        <button type="button" class="clarify-reselect-btn">重新选择</button>
+      `;
+      panel.appendChild(result);
+      result.querySelector('.clarify-reselect-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        reopenClarifyStep(step);
+      });
+    }
+
+    const hint = panel.querySelector('.clarify-selected-hint');
+    if (hint) hint.remove();
+
+    if (mode === 'confirmed' && value != null) {
+      card.dataset.answered = '1';
+      card.dataset.state = 'confirmed';
+      card.dataset.confirmedValue = clarifyValueKey(value);
+      if (options) options.hidden = true;
+      result.hidden = false;
+      result.querySelector('.clarify-result-v').textContent = getClarifyAnswerLabel(step, value);
+      return;
+    }
+
+    if (mode === 'waiting-manual') {
+      card.dataset.answered = '1';
+      card.dataset.state = 'waiting-manual';
+      if (options) options.hidden = false;
+      result.hidden = true;
+      card.querySelectorAll('.clarify-opt').forEach(optEl => {
+        const isManual = optEl.classList.contains('manual-opt');
+        optEl.classList.toggle('selected', false);
+        optEl.classList.toggle('waiting-manual', isManual);
+      });
+      let waitHint = panel.querySelector('.clarify-wait-hint');
+      if (!waitHint) {
+        waitHint = document.createElement('div');
+        waitHint.className = 'clarify-wait-hint';
+        panel.appendChild(waitHint);
+      }
+      waitHint.textContent = '等待您在下方输入框补充…';
+      return;
+    }
+
+    card.dataset.state = 'choosing';
+    card.dataset.answered = '0';
+    if (options) options.hidden = false;
+    result.hidden = true;
+    panel.querySelector('.clarify-wait-hint')?.remove();
+  }
+
+  function applyClarifyAnswer(step, value, opts) {
+    const draft = State.clarifyDraft;
+    if (!draft) return;
+    const skipAdvance = opts && opts.skipAdvance;
+
+    if (value === '__manual__') {
+      State.clarifyManualStep = step;
+      appendBotText(getManualClarifyPrompt(step));
+      const nl = $('#nlInput');
+      if (nl) {
+        nl.value = getManualClarifyPlaceholder(step);
+        nl.focus();
+      }
+      return;
+    }
+
+    State.clarifyManualStep = null;
+    if (step === 'target') draft.target = value;
+    else if (step === 'timing') draft.timing = value;
+    else if (step === 'competitor') draft.competitors = [value];
+    else if (step === 'budget') draft.budget = Number(value) || 0;
+    else if (step === 'pools') draft.pools = JSON.parse(JSON.stringify(value));
+    else if (step === 'period') draft.period = value;
+    else if (step === 'benchmark') draft.benchmark = value;
+    else if (step === 'funnelScope') draft.funnelScope = value;
+
+    if (!skipAdvance) advanceClarifyFlow();
+  }
+
+  function getClarifyCard(step) {
+    const cards = $$(`.clarify-card[data-clarify-step="${step}"]`);
+    return cards.length ? cards[cards.length - 1] : null;
+  }
+
+  function handleClarifyOptionClick(step, value, wrap) {
+    if (!wrap || !State.clarifyActive) return;
+    const wasAnswered = wrap.dataset.answered === '1';
+    const selectedKey = wrap.querySelector('.clarify-opt.selected')?.dataset.optValue;
+    const nextKey = clarifyValueKey(value);
+
+    if (wasAnswered && selectedKey === nextKey && value !== '__manual__') return;
+
+    const steps = getClarifySteps();
+    if (wasAnswered || steps.indexOf(step) < steps.indexOf(getNextClarifyStep() || steps[steps.length - 1])) {
+      removeClarifyCardsFromStep(step);
+      clearClarifyFromStep(step);
+      State.clarifyManualStep = null;
+      showClarifyStep(step);
+      const newCard = getClarifyCard(step);
+      if (value === '__manual__') {
+        applyClarifyAnswer(step, value);
+        if (newCard) updateClarifyCardUI(newCard, step, null, 'waiting-manual');
         return;
       }
-      positionAc();
-      popup.classList.add('show');
-      acShown = true;
-    }
-    function hideAc() {
-      popup.classList.remove('show');
-      acShown = false;
+      applyClarifyAnswer(step, value);
+      if (newCard) updateClarifyCardUI(newCard, step, value, 'confirmed');
+      return;
     }
 
-    input.addEventListener('input', () => {
-      // 用户开始编辑，重新启用（如果之前关掉过）
-      // 但保留用户主动 dismiss 的状态
-      showAc();
+    if (value === '__manual__') {
+      applyClarifyAnswer(step, value);
+      updateClarifyCardUI(wrap, step, null, 'waiting-manual');
+      return;
+    }
+
+    applyClarifyAnswer(step, value);
+    updateClarifyCardUI(wrap, step, value, 'confirmed');
+  }
+
+  function showClarifyStep(step) {
+    const meta = getClarifyStepMeta(step);
+    const wrap = document.createElement('div');
+    wrap.className = 'clarify-card';
+    wrap.dataset.clarifyStep = step;
+    wrap.dataset.state = 'choosing';
+    wrap.innerHTML = `
+      <div class="avatar">${EXPERTS[State.currentExpert].avatar}</div>
+      <div class="panel">
+        <div class="clarify-q">${meta.question}</div>
+        <div class="clarify-options">
+          ${meta.options.map(opt => `
+            <div class="clarify-opt${opt.manual ? ' manual-opt' : ''}" data-opt-value="${escapeHtml(clarifyValueKey(opt.value))}">
+              <span class="opt-tag">${escapeHtml(opt.tag)}</span>
+              <span class="opt-name">${escapeHtml(opt.label)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    $('#chatStream').appendChild(wrap);
+    scrollChat();
+
+    wrap.querySelectorAll('.clarify-opt').forEach((optEl, idx) => {
+      const opt = meta.options[idx];
+      optEl.addEventListener('click', () => handleClarifyOptionClick(step, opt.value, wrap));
     });
-    input.addEventListener('focus', showAc);
-    // 输入框尺寸变化时重新定位
-    window.addEventListener('resize', () => { if (acShown) positionAc(); });
-    window.addEventListener('scroll', () => { if (acShown) positionAc(); }, true);
-    input.addEventListener('blur', () => {
+  }
+
+  function advanceClarifyFlow() {
+    const step = getNextClarifyStep();
+    if (!step) {
+      finishClarifyFlow();
+      return;
+    }
+    showClarifyStep(step);
+  }
+
+  function startClarifyFlow(userText) {
+    State.clarifyProfile = detectClarifyIntent(userText);
+    State.clarifyActive = true;
+    State.clarifyDraft = emptyClarifyDraft(State.clarifyProfile);
+    extractHintsFromText(userText, State.clarifyDraft, State.clarifyProfile);
+    appendBotText(getClarifyProfile().intro);
+    advanceClarifyFlow();
+  }
+
+  function handleClarifyTextInput(text) {
+    const step = State.clarifyManualStep || getNextClarifyStep();
+    if (!step) return;
+    const parsed = parseClarifyInput(step, text);
+    if (!parsed) {
+      appendBotText('抱歉，没能理解您的回复。您也可以直接点击上方选项，或换个方式描述。');
+      return;
+    }
+
+    const card = getClarifyCard(step);
+    const waitingManual = card && card.dataset.state === 'waiting-manual';
+
+    State.clarifyManualStep = null;
+    if (waitingManual && card) {
+      updateClarifyCardUI(card, step, parsed, 'confirmed');
+      applyClarifyAnswer(step, parsed);
+      return;
+    }
+
+    if (card && card.dataset.state === 'confirmed') {
+      removeClarifyCardsFromStep(step);
+      clearClarifyFromStep(step);
+      showClarifyStep(step);
+      const newCard = getClarifyCard(step);
+      applyClarifyAnswer(step, parsed);
+      if (newCard) updateClarifyCardUI(newCard, step, parsed, 'confirmed');
+      return;
+    }
+
+    if (card) updateClarifyCardUI(card, step, parsed, 'confirmed');
+    applyClarifyAnswer(step, parsed);
+  }
+
+  function buildAnalysisInsight(profileId, draft) {
+    const shop = shopShortName(draft.target) || '本店';
+    if (profileId === 'gmv_trend') {
+      const period = draft.period || '近6个月';
+      const benchmark = draft.benchmark || '手机通讯行业整体';
+      return {
+        title: 'GMV 增长趋势对比',
+        summary: `${shop} 在 ${period} 内 GMV 同比增速 +18.6%，高于 ${benchmark} 均值（+12.3%），增长主要来自大促节点与新品首发带动。`,
+        bullets: [
+          '本店增速领先行业 6.3 个百分点，近 3 个月趋势向上',
+          '行业整体在大促后进入平稳期，本店仍保持双位数增长',
+          '建议关注同价位段 TOP 店铺在 618 后的回流节奏'
+        ]
+      };
+    }
+    const rival = shopShortName((draft.competitors || [])[0]) || '竞店';
+    const scope = draft.funnelScope || '全链路';
+    const period = draft.period || '近30天';
+    return {
+      title: '转化漏斗对比分析',
+      summary: `${shop} vs ${rival} · ${scope} · ${period}：本店浏览→加购 12.4%（竞店 14.1%），加购→成交 28.6%（竞店 25.2%），成交环节是本店相对优势。`,
+      bullets: [
+        '浏览→加购环节落后竞店 1.7pp，主因详情页停留时长偏短',
+        '加购→成交转化优于竞店 3.4pp，支付页流失率更低',
+        '建议优先优化加购前触达与商品利益点表达'
+      ]
+    };
+  }
+
+  function appendAnalysisInsightCard(profileId, draft) {
+    const insight = buildAnalysisInsight(profileId, draft);
+    const wrap = document.createElement('div');
+    wrap.className = 'product-card analysis-insight-card';
+    wrap.innerHTML = `
+      <div class="avatar">${EXPERTS[State.currentExpert].avatar}</div>
+      <div class="panel">
+        <div class="product-header">${escapeHtml(insight.title)}</div>
+        <div class="analysis-insight-body">
+          <p class="analysis-insight-summary">${escapeHtml(insight.summary)}</p>
+          <ul class="analysis-insight-list">
+            ${insight.bullets.map(b => '<li>' + escapeHtml(b) + '</li>').join('')}
+          </ul>
+        </div>
+      </div>
+    `;
+    $('#chatStream').appendChild(wrap);
+    scrollChat();
+  }
+
+  function runAnalysisInsightSteps(panel, profileId, draft, onDone) {
+    const searching = panel.querySelector('.status-row.searching');
+    if (searching) searching.remove();
+    const steps = profileId === 'gmv_trend'
+      ? ['拉取店铺 GMV 时序', '匹配行业基准数据', '计算增速差异', '生成趋势结论']
+      : ['拉取本店漏斗数据', '拉取竞店漏斗数据', '对比各环节转化率', '定位关键流失环节'];
+    steps.forEach(s => appendStatusStep(panel, s, ''));
+    const rows = panel.querySelectorAll('.status-row');
+    let i = 0;
+    function next() {
+      if (i >= rows.length) {
+        if (onDone) onDone();
+        return;
+      }
+      if (i > 0) {
+        rows[i - 1].classList.remove('active');
+        rows[i - 1].classList.add('done');
+      }
+      rows[i].classList.add('active');
       setTimeout(() => {
-        if (!popup.matches(':hover')) hideAc();
-      }, 200);
-    });
+        i++;
+        next();
+      }, 360 + Math.random() * 200);
+    }
+    next();
+  }
 
-    acClose.addEventListener('click', () => {
-      hideAc();
-      acDismissed = true;
-    });
-
-    $$('.autocomplete-popup .ac-item').forEach(it => {
-      it.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        input.value = it.dataset.ac;
-        input.focus();
-        hideAc();
-        toast('已填入推荐话术');
+  function finishAnalysisClarifyFlow(profileId, draft) {
+    State.clarifyActive = false;
+    State.clarifyDraft = null;
+    appendBotText('信息已确认，正在为您分析…');
+    State.pipelineRunning = true;
+    setTimeout(() => {
+      const panel = appendStatusBlock();
+      runAnalysisInsightSteps(panel, profileId, draft, () => {
+        appendAnalysisInsightCard(profileId, draft);
+        State.reportDone = true;
+        State.pipelineRunning = false;
       });
-    });
+    }, 400);
+  }
+
+  function finishClarifyFlow() {
+    const profileId = State.clarifyProfile || 'strategy';
+    const draft = State.clarifyDraft;
+    if (profileId !== 'strategy') {
+      finishAnalysisClarifyFlow(profileId, draft);
+      return;
+    }
+
+    State.clarifyActive = false;
+    State.config = JSON.parse(JSON.stringify(draft));
+    State.clarifyDraft = null;
+    State.configApplied = true;
+    renderConfigChip();
+    saveLearnHistory(State.config);
+    const matched = matchPresetFromConfig(State.config);
+    if (matched) applyMatchedPreset(matched);
+    appendBotText('信息已确认，开始为您生成策略方案…');
+    State.pipelineRunning = true;
+    setTimeout(() => startStrategyPipeline(), 400);
+  }
+
+  function bindAutoComplete() {
+    /* 智能补全已改为发送后多轮澄清，不再绑定输入框浮层 */
   }
 
   // -----------------------------------------------------------------
   // 12. 任务执行流程（对话式）
   // -----------------------------------------------------------------
-  function switchToChat() {
-    State.chatMode = true;
-    $('#homeView').classList.add('hide');
-    $('#chatView').classList.add('show');
-    $('#chatStream').innerHTML = '';
+  function updateDialogDockHeight() {
+    const dock = $('#dialogDock');
+    const content = $('#mainContent');
+    if (!dock || !content) return;
+    if (content.classList.contains('dialog-docked')) {
+      content.style.setProperty('--dialog-dock-h', dock.offsetHeight + 'px');
+    } else {
+      content.style.removeProperty('--dialog-dock-h');
+    }
   }
+
+  function dockDialog() {
+    if (State.chatMode) return;
+    State.chatMode = true;
+    const content = $('#mainContent');
+    if (content) content.classList.add('dialog-docked');
+    const stream = $('#chatStream');
+    if (stream) stream.classList.add('show');
+    requestAnimationFrame(updateDialogDockHeight);
+  }
+
+  function undockDialog() {
+    const content = $('#mainContent');
+    if (content) {
+      content.classList.remove('dialog-docked');
+      content.style.removeProperty('--dialog-dock-h');
+    }
+    const stream = $('#chatStream');
+    if (stream) {
+      stream.classList.remove('show');
+      stream.innerHTML = '';
+    }
+  }
+
+  function switchToChat() {
+    dockDialog();
+  }
+
   function switchToHome() {
     State.chatMode = false;
-    $('#homeView').classList.remove('hide');
-    $('#chatView').classList.remove('show');
-    $('#chatStream').innerHTML = '';
+    State.reportDone = false;
+    State.pipelineRunning = false;
+    resetClarifyFlow();
+    closeInlineReport();
+    undockDialog();
+    closeLearnInline();
+    clearPresetDataset();
+    const nl = $('#nlInput');
+    if (nl) nl.value = '';
   }
 
   function appendUserMsg(text) {
@@ -975,61 +2519,58 @@
     scrollChat();
   }
 
-  function appendClarifyPanel() {
-    const wrap = document.createElement('div');
-    wrap.className = 'clarify-card';
-    wrap.innerHTML = `
-      <div class="avatar">${EXPERTS[State.currentExpert].avatar}</div>
-      <div class="panel">
-        <div class="clarify-q">已为您在全网匹配到了适合的竞店，您需要指定<b>竞品店铺</b>吗？</div>
-        <div class="clarify-options">
-          <div class="clarify-opt" data-opt="OPPO">
-            <span class="opt-tag">A</span>
-            <span class="opt-name">OPPO京东自营旗舰店</span>
-          </div>
-          <div class="clarify-opt" data-opt="VIVO">
-            <span class="opt-tag">B</span>
-            <span class="opt-name">VIVO京东自营旗舰店</span>
-          </div>
-          <div class="clarify-opt" data-opt="manual">
-            <span class="opt-tag">C</span>
-            <span class="opt-name">手动补充</span>
-          </div>
-        </div>
-      </div>
-    `;
-    $('#chatStream').appendChild(wrap);
-    scrollChat();
-    // bind
-    wrap.querySelectorAll('.clarify-opt').forEach(opt => {
-      opt.addEventListener('click', () => {
-        const key = opt.dataset.opt;
-        wrap.remove();
-        if (key === 'manual') {
-          // 切回首页让用户继续填写
-          appendBotText('好的，请在输入框中告诉我您想要指定的竞品店铺，我再继续为您分析。');
-          switchToHome();
-          $('#nlInput').value = '我希望指定竞品店铺为：';
-          $('#nlInput').focus();
-        } else {
-          const map = { OPPO: 'OPPO京东自营旗舰店', VIVO: 'VIVO京东自营旗舰店' };
-          const competitor = map[key];
-          // 用默认目标 + 选中的竞店继续
-          State.config = {
-            target: State.config.target || '一加手机京东自营旗舰店',
-            competitors: [competitor],
-            timing: State.config.timing || '大促节点',
-            budget: State.config.budget || 50000,
-            pools: State.config.pools.length ? State.config.pools : [{ type: '促转', ratio: 70 }, { type: '竞品拉新', ratio: 30 }]
-          };
-          State.configApplied = true;
-          renderConfigChip();
-          appendBotText('已为您指定竞品店铺：' + competitor + '。继续为您生成策略方案…');
-          // 继续执行
-          setTimeout(() => continueAfterClarify(), 600);
-        }
-      });
-    });
+  function handleFollowUpMessage(text) {
+    if (State.presetDataset || State.analysisResult) {
+      appendBotText('好的，我已收到您的补充。如需调整策略池占比或更换竞店，可重新打开「竞品学习模式」修改后再次发送。');
+    } else {
+      appendBotText('收到。请继续描述您的需求，或补充店铺、节点、预算与策略配比信息。');
+    }
+  }
+
+  function startStrategyPipeline() {
+    setTimeout(() => {
+      const panel = appendStatusBlock();
+      setTimeout(() => {
+        startExecutionSteps(panel);
+        State.pipelineRunning = false;
+      }, 1500);
+    }, 300);
+  }
+
+  function runStrategyFlow() {
+    const userText = ($('#nlInput').value || '').trim() || '请帮我做一份营销策略规划';
+
+    if (State.configApplied && !State.presetDataset) {
+      const matched = matchPresetFromConfig(State.config);
+      if (matched) applyMatchedPreset(matched);
+    }
+
+    if (State.chatMode && (State.reportDone || State.pipelineRunning)) {
+      appendUserMsg(userText);
+      $('#nlInput').value = '';
+      handleFollowUpMessage(userText);
+      return;
+    }
+
+    if (State.clarifyActive) {
+      appendUserMsg(userText);
+      $('#nlInput').value = '';
+      handleClarifyTextInput(userText);
+      return;
+    }
+
+    dockDialog();
+    appendUserMsg(userText);
+    $('#nlInput').value = '';
+    if (State.currentExpert !== 'strategy') State.currentExpert = 'strategy';
+
+    if (State.configApplied || State.presetDataset) {
+      State.pipelineRunning = true;
+      startStrategyPipeline();
+      return;
+    }
+
+    startClarifyFlow(userText);
   }
 
   function appendBotText(text) {
@@ -1050,17 +2591,14 @@
     wrap.innerHTML = `
       <div class="avatar">${EXPERTS[State.currentExpert].avatar}</div>
       <div class="panel">
-        <div class="product-header">📦 报告生成完成</div>
+        <div class="product-header">报告生成完成</div>
         <div class="product-list">
           <div class="product-row" data-act="open-split">
-            <div class="ico">📄</div>
+            <div class="ico">${iconFileSvg()}</div>
             <div class="name">报告_${escapeHtml(fileName)}</div>
             <div class="actions">
-              <button class="act-btn" data-act="open-split" title="分屏查看">
+              <button class="act-btn" data-act="open-split" title="分栏查看">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg>
-              </button>
-              <button class="act-btn" data-act="open-full" title="全屏">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4M21 9V5a2 2 0 0 0-2-2h-4M3 15v4a2 2 0 0 0 2 2h4M15 21h4a2 2 0 0 0 2-2v-4"/></svg>
               </button>
             </div>
           </div>
@@ -1072,50 +2610,18 @@
 
     // 绑定
     wrap.querySelectorAll('[data-act]').forEach(el => {
-      el.addEventListener('click', () => {
-        const act = el.dataset.act;
-        if (act === 'open-split' || act === 'open-full') {
-          // 渲染报告
-          renderSplitView(res, act === 'open-full');
-        }
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (el.dataset.act === 'open-split') openInlineReport(res);
       });
     });
+    wrap.querySelector('.product-row')?.addEventListener('click', () => openInlineReport(res));
   }
 
   function scrollChat() {
-    const c = document.querySelector('.content');
-    c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' });
-  }
-
-  function runStrategyFlow() {
-    const userText = $('#nlInput').value.trim() || '请帮我做一份营销策略规划';
-    // 切换到对话视图
-    switchToChat();
-    appendUserMsg(userText);
-    // 如果当前是 strategy 专家或文本中含策略/分析词，保持，否则默认 strategy
-    if (!['forecast','strategy','execute','review','content'].includes(State.currentExpert)) {
-      State.currentExpert = 'strategy';
-    }
-    setTimeout(() => {
-      // 搜索状态
-      const panel = appendStatusBlock();
-      setTimeout(() => {
-        // 搜索完成：判断是否需要澄清
-        const needClarify = !State.configApplied && !State.presetDataset;
-        if (needClarify) {
-          panel.remove();
-          appendClarifyPanel();
-        } else {
-          // 直接进入执行
-          startExecutionSteps(panel);
-        }
-      }, 1500);
-    }, 300);
-  }
-
-  function continueAfterClarify() {
-    const panel = appendStatusBlock();
-    startExecutionSteps(panel);
+    const stream = $('#chatStream');
+    const c = (stream && stream.classList.contains('show')) ? stream : ($('#sessionBody') || $('#mainContent'));
+    if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' });
   }
 
   function startExecutionSteps(panel) {
@@ -1147,6 +2653,8 @@
   }
 
   function finishChatRun() {
+    State.reportDone = true;
+    State.pipelineRunning = false;
     try {
       let res;
       if (State.presetDataset) {
@@ -1526,31 +3034,98 @@
   // -----------------------------------------------------------------
   // 14. 分屏/全屏报告视图
   // -----------------------------------------------------------------
-  function renderSplitView(res, fullscreen) {
-    // 准备报告内容
-    const target = res.cfg ? res.cfg.target : (State.presetDataset ? PRESET_REPORTS[State.presetDataset].config.target : '');
-    const timing = res.cfg ? res.cfg.timing : (State.presetDataset ? PRESET_REPORTS[State.presetDataset].config.timing : '');
-    const title = (target || '营销策略') + ' · ' + (timing || '大促节点') + ' 策略方案';
-    $('#splitTitle').textContent = title;
-    $('#fullscreenTitle').textContent = title;
-    // 左侧 meta 已移除（只展示报告内容）
-    // 右侧报告
-    if (res.presetDataset) {
-      const file = PRESET_REPORTS[res.presetDataset].file;
-      const iframe = `<iframe data-resizable src="${file}" style="width:100%; min-height:600px; height:600px; border:none; background:#fff; display:block;"></iframe>`;
-      $('#splitRight').innerHTML = iframe;
-      $('#fullscreenBody').innerHTML = iframe;
-    } else {
-      const html = buildReportHtml(res);
-      $('#splitRight').innerHTML = html;
-      $('#fullscreenBody').innerHTML = html;
-    }
+  function getReportTitle(res) {
+    const target = res?.cfg?.target || (State.presetDataset ? PRESET_REPORTS[State.presetDataset].config.target : '');
+    const timing = res?.cfg?.timing || (State.presetDataset ? PRESET_REPORTS[State.presetDataset].config.timing : '');
+    return (target || '营销策略').replace('京东自营旗舰店', '') + ' · ' + (timing || '大促节点') + ' 策略方案';
+  }
 
-    if (fullscreen) {
-      $('#fullscreenOverlay').classList.add('show');
+  function buildReportIframeHtml(file) {
+    return `<div class="report-pane-frame-wrap"><iframe data-resizable src="${file}" style="width:100%;min-height:640px;height:640px;border:none;background:#fff;display:block;border-radius:12px;box-shadow:0 4px 12px rgba(15,23,42,.08);"></iframe></div>`;
+  }
+
+  function renderReportContent(res, container) {
+    if (!container) return;
+    if (res?.presetDataset) {
+      const file = PRESET_REPORTS[res.presetDataset].file;
+      container.innerHTML = buildReportIframeHtml(file);
     } else {
-      $('#splitOverlay').classList.add('show');
+      container.innerHTML = `<div class="report-pane-frame-wrap">${buildReportHtml(res)}</div>`;
     }
+  }
+
+  const SPLIT_LAYOUT = {
+    sidebarWidth: 248,
+    minChatWidth: 300,
+    maxChatWidth: 640,
+    resizerWidth: 6
+  };
+
+  function getMaxChatSplitWidth() {
+    return SPLIT_LAYOUT.maxChatWidth;
+  }
+
+  function clampChatSplitWidth(w) {
+    return Math.min(SPLIT_LAYOUT.maxChatWidth, Math.max(SPLIT_LAYOUT.minChatWidth, w));
+  }
+
+  function openInlineReport(res) {
+    State.lastReportResult = res;
+    const title = getReportTitle(res);
+    const titleEl = $('#inlineReportTitle');
+    if (titleEl) titleEl.textContent = title;
+    renderReportContent(res, $('#inlineReportBody'));
+    const root = $('#mainRoot');
+    if (root) {
+      root.classList.add('report-split');
+      root.style.setProperty('--chat-split-width', getMaxChatSplitWidth() + 'px');
+    }
+    State.reportSplitOpen = true;
+    requestAnimationFrame(updateDialogDockHeight);
+    scrollChat();
+  }
+
+  function closeInlineReport() {
+    closeFullscreenReport();
+    const root = $('#mainRoot');
+    if (root) root.classList.remove('report-split');
+    State.reportSplitOpen = false;
+    const body = $('#inlineReportBody');
+    if (body) body.innerHTML = '';
+    requestAnimationFrame(updateDialogDockHeight);
+    Object.values(charts).forEach(c => c && c.dispose && c.dispose());
+  }
+
+  function openFullscreenReport(res, opts) {
+    const returnToSplit = opts && opts.returnToSplit;
+    State.fullscreenReturnToSplit = !!returnToSplit;
+    State.lastReportResult = res || State.lastReportResult;
+    const title = getReportTitle(State.lastReportResult);
+    $('#fullscreenTitle').textContent = title;
+    renderReportContent(State.lastReportResult, $('#fullscreenBody'));
+    updateFullscreenCloseLabel();
+    $('#fullscreenOverlay').classList.add('show');
+  }
+
+  function closeFullscreenReport() {
+    $('#fullscreenOverlay').classList.remove('show');
+    State.fullscreenReturnToSplit = false;
+    updateFullscreenCloseLabel();
+  }
+
+  function updateFullscreenCloseLabel() {
+    const btn = $('#fullscreenCloseBtn');
+    if (!btn) return;
+    const backToSplit = State.fullscreenReturnToSplit;
+    btn.innerHTML = backToSplit
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="vertical-align:-2px;margin-right:4px"><path d="M9 3v4H5M21 9h-4V5M3 15h4v4M15 21v-4h4"/></svg>返回分栏'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="vertical-align:-2px;margin-right:4px"><path d="M9 3v4H5M21 9h-4V5M3 15h4v4M15 21v-4h4"/></svg>退出全屏';
+  }
+
+  /** @deprecated 保留兼容；默认走内嵌分栏 */
+  function renderSplitView(res, fullscreen) {
+    if (fullscreen) openFullscreenReport(res);
+    else openInlineReport(res);
   }
 
   // 报告样式（与 reports/*.html 同一套：主页风格 + PDF 信息结构）
@@ -1766,7 +3341,7 @@
   function buildReportHtml(res) {
     const cfg = res.cfg;
     const competitors = (cfg.competitors || []).join('、') || '—';
-    const poolGoal = (cfg.pools || []).map(p => `${p.type}${p.ratio}%`).join(' + ');
+    const poolGoal = (cfg.pools || []).map(p => `${displayPoolType(p.type)}${p.ratio}%`).join(' + ');
     const brandShort = (cfg.target || '').replace(/京东自营旗舰店/g, '').replace(/旗舰店/g, '') || '营销';
 
     let html = `<style>${PDF_REPORT_CSS}</style><div class="pdf-report">`;
@@ -1774,7 +3349,7 @@
       <h1>${escapeHtml(brandShort)}营销策略规划</h1>
       <div class="config">
         <div class="kv"><span class="k">竞店</span><span class="v">${escapeHtml(competitors)}</span></div>
-        <div class="kv"><span class="k">节点</span><span class="v">${escapeHtml(cfg.timing || '—')}</span></div>
+        <div class="kv"><span class="k">节点</span><span class="v">${escapeHtml(formatTimingLabel(cfg) || cfg.timing || '—')}</span></div>
         <div class="kv"><span class="k">目标</span><span class="v">${escapeHtml(poolGoal)}</span></div>
         <div class="kv"><span class="k">总预算</span><span class="v">${fmtMoney(cfg.budget)}</span></div>
         <div class="kv"><span class="k">刊例价</span><span class="v">${SMS_PRICE} 元/条</span></div>
@@ -2119,17 +3694,53 @@
   // 16. 分屏/全屏关闭
   // -----------------------------------------------------------------
   function bindSplitOverlay() {
-    $('#splitCloseBtn').onclick = () => {
+    const inlineClose = $('#inlineReportCloseBtn');
+    if (inlineClose) inlineClose.onclick = closeInlineReport;
+    const inlineFull = $('#inlineReportFullscreenBtn');
+    if (inlineFull) inlineFull.onclick = () => {
+      if (State.lastReportResult) openFullscreenReport(State.lastReportResult, { returnToSplit: true });
+    };
+    $('#splitCloseBtn')?.addEventListener('click', () => {
       $('#splitOverlay').classList.remove('show');
       Object.values(charts).forEach(c => c && c.dispose && c.dispose());
-    };
-    $('#splitFullscreenBtn').onclick = () => {
+    });
+    $('#splitFullscreenBtn')?.addEventListener('click', () => {
       $('#splitOverlay').classList.remove('show');
-      $('#fullscreenOverlay').classList.add('show');
-    };
-    $('#fullscreenCloseBtn').onclick = () => {
-      $('#fullscreenOverlay').classList.remove('show');
-    };
+      if (State.lastReportResult) openFullscreenReport(State.lastReportResult, { returnToSplit: true });
+    });
+    $('#fullscreenCloseBtn').onclick = closeFullscreenReport;
+    bindSplitResizer();
+  }
+
+  function bindSplitResizer() {
+    const resizer = $('#splitResizer');
+    const root = $('#mainRoot');
+    if (!resizer || !root) return;
+    let dragging = false;
+
+    resizer.addEventListener('mousedown', (e) => {
+      if (!root.classList.contains('report-split')) return;
+      dragging = true;
+      resizer.classList.add('active');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+      e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const w = clampChatSplitWidth(e.clientX - SPLIT_LAYOUT.sidebarWidth);
+      root.style.setProperty('--chat-split-width', w + 'px');
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      resizer.classList.remove('active');
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      updateDialogDockHeight();
+    });
   }
 
   // -----------------------------------------------------------------
@@ -2146,7 +3757,8 @@
         }
       };
     });
-    $('#newChatBtn').onclick = switchToHome;
+    const newChatBtn = $('#newChatBtn');
+    if (newChatBtn) newChatBtn.onclick = switchToHome;
   }
 
   // -----------------------------------------------------------------
@@ -2157,24 +3769,35 @@
     bindGuideQuestions();
     bindTemplates();
     bindUpload();
-    bindUploadDropdown();
+    bindAttachMenu();
     bindPresetChip();
     bindLoadedFileChip();
     bindConfigChip();
     bindLearnModal();
     bindAssets();
-    bindSkills();
     bindAutoComplete();
     bindSidebarNav();
     bindSplitOverlay();
     bindReportIframeAutoHeight();
+    ensureLearnHistorySeed();
 
-    $('#sendBtn').onclick = runStrategyFlow;
+    window.addEventListener('resize', () => {
+      if ($('#mainContent')?.classList.contains('dialog-docked')) updateDialogDockHeight();
+    });
+
+    $('#sendBtn').onclick = () => {
+      if (isLearnInlineOpen()) generateFromLearn();
+      else runStrategyFlow();
+    };
     // 允许 Ctrl/Cmd + Enter 发送
     $('#nlInput').addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-        runStrategyFlow();
+        if (isLearnInlineOpen()) generateFromLearn();
+        else runStrategyFlow();
       }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isLearnInlineOpen()) closeLearnInline();
     });
   });
 
@@ -2201,6 +3824,6 @@
   window.__ANALYZE__ = analyze;
   window.__loadSample__ = loadSampleData;
   window.__loadUploadedFile__ = loadUploadedFile;
-  window.__openLearnModal__ = openLearnModal;
+  window.__openLearnInline__ = openLearnInline;
   window.__runStrategyFlow__ = runStrategyFlow;
 })();

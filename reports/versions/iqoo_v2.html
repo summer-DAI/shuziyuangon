@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>一加营销策略规划</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-soft: #eef2ff;
+    --primary-dark: #3730a3;
+    --green: #10b981; --green-soft: #ecfdf5; --green-dark: #065f46;
+    --red: #ef4444; --red-soft: #fef2f2; --red-dark: #991b1b;
+    --blue: #3b82f6; --blue-soft: #eff6ff; --blue-dark: #1e40af;
+    --orange: #f59e0b; --orange-soft: #fffbeb; --orange-dark: #92400e;
+    --gray: #6b7280; --gray-soft: #f3f4f6; --gray-dark: #374151;
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --text-mute: #6b7280;
+    --text-soft: #4b5563;
+    --shadow: 0 4px 12px rgba(15,23,42,.08);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    padding: 28px 32px 48px;
+    max-width: 1180px;
+    margin: 0 auto;
+    line-height: 1.65;
+    font-size: 13.5px;
+  }
+
+  /* 头：浅色弥散渐变，轻盈开篇 */
+  .header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 90% 80% at 8% 0%, rgba(196, 181, 253, .42) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 70% at 92% 10%, rgba(147, 197, 253, .38) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 50% at 70% 100%, rgba(253, 230, 210, .35) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 45% at 40% 60%, rgba(255, 255, 255, .7) 0%, transparent 60%),
+      linear-gradient(165deg, #f8f7ff 0%, #f5f9ff 42%, #faf8f5 100%);
+    color: var(--text);
+    padding: 26px 28px 24px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(199, 210, 254, .45);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+  }
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: #0f172a;
+  }
+  .header .desc {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    font-weight: 400;
+    color: #475569;
+  }
+  .header .config {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 8px;
+  }
+  .header .config .kv {
+    background: rgba(255, 255, 255, .72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, .85);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .header .config .kv .k {
+    font-size: 11px;
+    font-weight: 400;
+    color: #64748b;
+    line-height: 1.4;
+  }
+  .header .config .kv .v {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.4;
+    word-break: break-all;
+  }
+
+  /* 章节卡片 */
+  section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  section h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  section h2 .num {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 6px;
+    padding: 2px 9px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .desc {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.7;
+    font-weight: 400;
+    color: var(--text-mute);
+  }
+  .desc.desc-lead {
+    border-left: 3px solid #e5e7eb;
+    padding-left: 12px;
+  }
+
+  /* 通用表 */
+  .tbl {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 12.5px;
+    background: #fff;
+  }
+  .tbl thead {
+    background-color: var(--primary-soft);
+    background-image: linear-gradient(to right, transparent 14px, var(--border) 14px, var(--border) calc(100% - 14px), transparent calc(100% - 14px));
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+  }
+  .tbl th {
+    background: transparent;
+    color: var(--primary-dark);
+    font-weight: 600;
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: none;
+    white-space: nowrap;
+  }
+  .tbl td {
+    padding: 11px 14px;
+    border-top: none;
+    vertical-align: top;
+    text-align: left;
+    background: transparent;
+  }
+  .tbl tbody tr {
+    background-image: linear-gradient(to right, transparent 14px, var(--border) 14px, var(--border) calc(100% - 14px), transparent calc(100% - 14px));
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+    background-position: left top;
+  }
+  .tbl tbody tr:first-child {
+    background-image: none;
+  }
+  .tbl tbody tr:hover {
+    background-color: #fafbfc;
+    background-image: linear-gradient(to right, transparent 14px, var(--border) 14px, var(--border) calc(100% - 14px), transparent calc(100% - 14px));
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+    background-position: left top;
+  }
+  .tbl tbody tr:first-child:hover {
+    background-image: none;
+  }
+  .tbl tbody tr:hover td { background: transparent; }
+  .tbl tbody tr:hover td.goal-cell { background: transparent !important; }
+  .tbl tr.pool-split-row {
+    background-image: none;
+    background-color: transparent;
+  }
+  .tbl tr.pool-split-row td {
+    padding: 8px 14px;
+    border-top: none;
+    background: transparent !important;
+  }
+  .tbl tr.pool-split-row .pool-split-line {
+    height: 0;
+    background: transparent;
+    border-top: 1.7px solid #d1d5db;
+  }
+  .tbl tr.pool-split-row + tr {
+    background-image: none;
+  }
+  .tbl tr.pool-split-row + tr:hover {
+    background-image: none;
+    background-color: #fafbfc;
+  }
+  .tbl .num-hl,
+  .tbl .hl-red { color: var(--primary); font-weight: 700; }
+  .tbl .goal-cell {
+    vertical-align: middle;
+    text-align: left;
+    white-space: nowrap;
+    background: transparent !important;
+  }
+  .tbl .goal-cell .tag-goal {
+    display: inline;
+    background: transparent;
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 0;
+    border-radius: 0;
+    line-height: 1.4;
+  }
+  .tbl-overview .tag-goal {
+    display: inline;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    padding: 0;
+    border-radius: 0;
+    line-height: inherit;
+  }
+  .tbl .crowd-name { font-size: 12.5px; font-weight: 500; white-space: normal; min-width: 120px; max-width: 180px; }
+  .tbl .col-action { white-space: nowrap; width: 1%; }
+  .tbl .col-analysis { min-width: 200px; max-width: 320px; }
+
+  /* 动作标签 */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.55;
+    white-space: nowrap;
+  }
+  .tag-keep { background: #ecfdf5; color: #047857; }
+  .tag-fill { background: #fff7ed; color: #c2410c; }
+  .tag-test { background: #e0f2fe; color: #0369a1; }
+  .tag-skip { background: var(--gray-soft); color: var(--gray-dark); font-weight: 500; }
+  .tag-purple { background: var(--primary-soft); color: var(--primary-dark); }
+  .tag-blue { background: var(--blue-soft); color: var(--blue-dark); }
+  .tag-goal { background: var(--primary-soft); color: var(--primary-dark); }
+  .tag-orange { background: var(--orange-soft); color: var(--orange-dark); }
+  .tag-src-own { background: #eef2ff; color: #4338ca; }
+  .tag-src-rival { background: #fdf2f8; color: #9d174d; }
+
+  /* 诊断总结（无方框） */
+  .summary {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+  .summary .sum-label { font-weight: 400; margin-bottom: 8px; }
+  .summary .sum-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .summary .sum-block {
+    margin: 0;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #eef2f7;
+    border-radius: 10px;
+  }
+  .summary .sum-head {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .summary .sum-list {
+    margin: 0;
+    padding-left: 1.15em;
+    color: var(--text);
+  }
+  .summary .sum-list li {
+    margin: 3px 0;
+    display: grid;
+    grid-template-columns: 4.5em 1fr;
+    column-gap: 6px;
+    align-items: start;
+  }
+  .summary .sum-list .sum-act {
+    font-weight: 700;
+    color: var(--text);
+    margin-right: 0;
+    white-space: nowrap;
+  }
+  .summary .sum-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0;
+    margin: 2px 0;
+  }
+  .summary .sum-crowd { color: var(--primary); font-weight: 400; }
+  @media (max-width: 800px) {
+    .summary .sum-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 03 策略表 */
+  .tbl-strat {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .tbl-strat col.col-goal { width: 64px; }
+  .tbl-strat col.col-crowd { width: 210px; }
+  .tbl-strat col.col-strat { width: auto; min-width: 280px; }
+  .tbl-strat col.col-num { width: 90px; }
+  .tbl-strat .goal-cell { white-space: nowrap; }
+  .tbl-strat .crowd-name {
+    max-width: none;
+    min-width: 0;
+    white-space: normal;
+  }
+  .crowd-name-main {
+    white-space: nowrap;
+    word-break: keep-all;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .crowd-src-meta {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 5px;
+    align-items: flex-start;
+  }
+  .crowd-src-meta .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .crowd-src-meta .tag-src-own,
+  .crowd-src-meta .tag-src-rival {
+    font-weight: 500;
+  }
+  .tbl .plan-num,
+  .tbl .exec-num,
+  .tbl .col-action {
+    text-align: left;
+  }
+
+  /* 04 表：可触达人数紧跟推荐策略 */
+  .tbl-strat-extra {
+    table-layout: auto;
+    width: auto;
+    max-width: 100%;
+  }
+  .tbl-strat-extra col.col-goal { width: 64px; }
+  .tbl-strat-extra col.col-crowd { width: 210px; }
+  .tbl-strat-extra col.col-reach { width: 120px; }
+  .tbl-strat-extra col.col-rate { width: 90px; }
+  .tbl-strat-extra .goal-cell { white-space: nowrap; }
+  .tbl-strat-extra .crowd-name {
+    max-width: none;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  /* 03 策略结构 + 选择理由 */
+  .strat-struct {
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text-soft);
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .strat-struct .ss-line {
+    display: grid;
+    grid-template-columns: 2.75em 1fr;
+    column-gap: 4px;
+    align-items: start;
+    margin: 0 0 4px;
+  }
+  .strat-struct .ss-k {
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .reason-fold {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-mute);
+  }
+  .reason-fold > summary {
+    cursor: pointer;
+    list-style: none;
+    color: var(--primary-dark);
+    font-weight: 500;
+    user-select: none;
+  }
+  .reason-fold > summary::-webkit-details-marker { display: none; }
+  .reason-fold > summary::before {
+    content: '▸ ';
+    color: var(--primary);
+  }
+  .reason-fold[open] > summary::before { content: '▾ '; }
+  .reason-fold ul {
+    margin: 6px 0 0;
+    padding-left: 1.15em;
+    color: var(--text-soft);
+    line-height: 1.7;
+  }
+  .reason-fold .reason-em {
+    color: var(--red-dark);
+    font-weight: 600;
+  }
+  .reason-fold strong {
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .tbl .plan-num {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+  }
+  .tbl-strat-extra .plan-num {
+    text-align: left;
+    vertical-align: top;
+  }
+  .tbl tr.plan-total td { font-weight: 600; background: #f8fafc; }
+
+  /* 策略池分组：二级标题 16px Semi-Bold */
+  .pool-h {
+    margin: 20px 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #0f172a;
+    letter-spacing: .02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pool-h::before {
+    content: '';
+    width: 3px;
+    height: 17px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+  .pool-main {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-mute);
+  }
+
+  /* 人群策略卡片 */
+  .crowd-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .crowd-card .crowd-h {
+    margin: 0 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .crowd-card .crowd-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.4;
+  }
+  .crowd-card .crowd-meta::before {
+    content: '';
+    width: 1px;
+    height: 12px;
+    background: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .crowd-card .crowd-meta .meta-act {
+    color: #0f172a;
+    font-weight: 600;
+  }
+  .crowd-card .crowd-meta.meta-keep .meta-act { color: var(--green-dark); }
+  .crowd-card .crowd-meta.meta-fill .meta-act { color: var(--orange-dark); }
+  .crowd-card .crowd-meta .meta-sep {
+    color: #cbd5e1;
+    font-weight: 400;
+  }
+  .crowd-card .crowd-meta .meta-rate {
+    color: #64748b;
+    font-weight: 400;
+  }
+  .crowd-card .note-plain {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: #64748b;
+    line-height: 1.7;
+    font-weight: 400;
+  }
+  .crowd-card .note-plain .note-title {
+    font-weight: 600;
+    font-size: 12.5px;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .crowd-card .note-plain ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .crowd-card .note-plain li { margin-bottom: 4px; }
+  .crowd-card .note-plain .em { color: var(--primary); font-weight: 700; }
+
+  /* 本店 / 竞店对比：浅色块区分，紧凑布局 */
+  .pair-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pair-grid.single { grid-template-columns: 1fr; }
+  .pair-card {
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #F1F5F9;
+  }
+  .pair-card .pair-h {
+    padding: 8px 12px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: none;
+    background: transparent;
+  }
+  .pair-card .pair-body { padding: 6px 12px 10px; }
+  .metric-row {
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--text-soft);
+  }
+  .metric-row .metric-label {
+    font-weight: 400;
+    color: var(--text-mute);
+  }
+  .metric-row .metric-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .metric-row .metric-sep {
+    font-weight: 400;
+    color: var(--text-soft);
+  }
+  .crowd-block {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border-radius: 8px;
+  }
+  .crowd-logic {
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--text-mute);
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    font-weight: 400;
+  }
+  .crowd-logic b,
+  .crowd-logic strong {
+    font-weight: 400;
+    color: inherit;
+  }
+
+  /* 优秀策略汇总折叠 */
+  .sum-pool-h {
+    margin: 22px 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #0f172a;
+    letter-spacing: .02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sum-pool-h::before {
+    content: '';
+    width: 3px;
+    height: 17px;
+    background: var(--orange);
+    border-radius: 2px;
+  }
+  .collapse {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--gray-soft);
+    overflow: hidden;
+  }
+  .collapse-h {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .collapse-h .ico {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    background: var(--primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .collapse-h .spacer { flex: 1; }
+  .collapse-h .expand-hint { color: var(--text-mute); font-weight: 500; font-size: 12px; }
+  .collapse-h .caret { color: var(--text-mute); transition: transform .15s; }
+  .collapse.open .collapse-h .caret { transform: rotate(180deg); }
+  .collapse-body { display: none; padding: 0 16px 16px; background: #fff; border-top: 1px solid var(--border); }
+  .collapse.open .collapse-body { display: block; }
+  .collapse-body .tbl { margin-top: 12px; }
+  .tbl .crowd-cell {
+    min-width: 260px;
+    max-width: 440px;
+  }
+  .tbl .crowd-cell .crowd-logic {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-soft);
+    font-weight: 400;
+  }
+
+  /* 04 拟执行 */
+  .exec-src {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .exec-num {
+    white-space: nowrap;
+    vertical-align: middle;
+    font-weight: 400;
+    color: var(--text);
+  }
+  .tbl tr.exec-total td {
+    background: #f8fafc;
+    font-weight: 600;
+    color: var(--text);
+    border-top: none;
+  }
+  .tbl tr.exec-total {
+    background-color: #f8fafc;
+    background-image: linear-gradient(to right, transparent 14px, var(--border) 14px, var(--border) calc(100% - 14px), transparent calc(100% - 14px));
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+    background-position: left top;
+  }
+  .tbl tr.exec-total .num-hl { font-weight: 700; }
+
+  @media (max-width: 800px) {
+    body { padding: 16px 12px 32px; }
+    .pair-grid { grid-template-columns: 1fr; }
+    .header { padding: 22px 18px 18px; }
+    section { padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>一加营销策略规划</h1>
+  <div class="config">
+    <div class="kv"><span class="k">竞店</span><span class="v">IQOO京东自营旗舰店</span></div>
+    <div class="kv"><span class="k">节点</span><span class="v">大促节点</span></div>
+    <div class="kv"><span class="k">目标</span><span class="v">促转70% + 拉新30%</span></div>
+    <div class="kv"><span class="k">总预算</span><span class="v">5万元</span></div>
+    <div class="kv"><span class="k">刊例价</span><span class="v">0.23元/条</span></div>
+  </div>
+</div>
+
+<!-- ============ 01 预算规划及收益预估 ============ -->
+<section>
+  <h2><span class="num">01</span> 预算规划及收益预估</h2>
+  <p class="desc">按投放目标分配预算，预估转化人数</p>
+  <table class="tbl tbl-overview">
+    <thead>
+      <tr>
+        <th>一级目标</th>
+        <th>预算</th>
+        <th>预估投放人数</th>
+        <th>预估转化率</th>
+        <th>预估转化人数</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="tag tag-goal">促转</span></td>
+        <td>35,000 元</td>
+        <td>152,173</td>
+        <td>2.8%</td>
+        <td>4,278</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-goal">拉新</span></td>
+        <td>15,000 元</td>
+        <td>65,217</td>
+        <td>1.64%</td>
+        <td>1,069</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 02 人群投放建议 ============ -->
+<section>
+  <h2><span class="num">02</span> 人群投放建议</h2>
+  <p class="desc">围绕投放目标，基于本店历史投放表现，进行店铺诊断，同时参考行业竞品投放表现，推荐人群投放方向</p>
+  <div style="overflow-x:auto;">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>一级目标</th>
+        <th>投放人群</th>
+        <th>本店平均转化率</th>
+        <th>本店历史投放占比</th>
+        <th>竞店平均转化率</th>
+        <th>分析结果</th>
+        <th class="col-action">推荐动作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="goal-cell" rowspan="4"><span class="tag tag-goal">促转</span></td>
+        <td class="crowd-name">促转-店铺高潜-加购用户</td>
+        <td class="num-hl">1.90%</td>
+        <td>17.16%</td>
+        <td>1.53%</td>
+        <td class="col-analysis">本店转化优于竞店，且属本店历史最优促转人群，<span class="num-hl">投放优势显著</span></td>
+        <td class="col-action"><span class="tag tag-keep">保持投放</span></td>
+      </tr>
+      <tr>
+        <td class="crowd-name">促转-店铺高潜-浏览用户</td>
+        <td>1.24%</td>
+        <td class="num-hl">41.07%</td>
+        <td>0.93%</td>
+        <td class="col-analysis">本店转化优于竞店，且<span class="num-hl">历史预算投入高</span></td>
+        <td class="col-action"><span class="tag tag-keep">保持投放</span></td>
+      </tr>
+      <tr>
+        <td class="crowd-name">促转-店铺高潜-实时浏览</td>
+        <td>-</td>
+        <td>-</td>
+        <td class="num-hl">3.62%</td>
+        <td class="col-analysis">竞品已有落地投放，成效突出，人群存在<span class="num-hl">增量空间</span></td>
+        <td class="col-action"><span class="tag tag-fill">补齐投放</span></td>
+      </tr>
+      <tr>
+        <td class="crowd-name">促转-品牌高潜-浏览用户</td>
+        <td>-</td>
+        <td>-</td>
+        <td>0.25%</td>
+        <td class="col-analysis">竞品已落地投放，人群具备测试价值</td>
+        <td class="col-action"><span class="tag tag-test">测试投放</span></td>
+      </tr>
+      <tr class="pool-split-row"><td colspan="7"><div class="pool-split-line"></div></td></tr>
+      <tr>
+        <td class="goal-cell" rowspan="4"><span class="tag tag-goal">拉新</span></td>
+        <td class="crowd-name">拉新-品类摇摆-加购用户</td>
+        <td class="num-hl">1.58%</td>
+        <td class="num-hl">38.70%</td>
+        <td>0.32%</td>
+        <td class="col-analysis">本店转化优于竞店，且属本店历史最优拉新人群，<span class="num-hl">投放优势显著</span></td>
+        <td class="col-action"><span class="tag tag-keep">保持投放</span></td>
+      </tr>
+      <tr>
+        <td class="crowd-name">拉新-竞品摇摆-浏览用户</td>
+        <td>0.45%</td>
+        <td>3.06%</td>
+        <td>0.13%</td>
+        <td class="col-analysis">本店转化优于竞店</td>
+        <td class="col-action"><span class="tag tag-keep">保持投放</span></td>
+      </tr>
+      <tr>
+        <td class="crowd-name">拉新-竞品摇摆-实时加购</td>
+        <td>-</td>
+        <td>-</td>
+        <td class="num-hl">0.34%</td>
+        <td class="col-analysis">竞品已有落地投放，人群具备测试价值</td>
+        <td class="col-action"><span class="tag tag-test">测试投放</span></td>
+      </tr>
+      <tr>
+        <td class="crowd-name">拉新-竞品摇摆-实时浏览</td>
+        <td>-</td>
+        <td>-</td>
+        <td>0.31%</td>
+        <td class="col-analysis">竞品已有落地投放，人群具备测试价值</td>
+        <td class="col-action"><span class="tag tag-test">测试投放</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="summary">
+    <div class="sum-label">结合上表分析，可针对以下人群类型开展投放：</div>
+    <div class="sum-grid">
+      <div class="sum-block">
+        <div class="sum-head">促转人群策略：</div>
+        <ul class="sum-list">
+          <li><span class="sum-act">保持投放</span><span>促转-店铺高潜-加购用户、促转-店铺高潜-浏览用户</span></li>
+          <li><span class="sum-act">补齐投放</span><span>促转-店铺高潜-实时浏览</span></li>
+          <li><span class="sum-act">测试投放</span><span>促转-品牌高潜-浏览用户</span></li>
+        </ul>
+      </div>
+      <div class="sum-block">
+        <div class="sum-head">拉新人群策略：</div>
+        <ul class="sum-list">
+          <li><span class="sum-act">保持投放</span><span>拉新-品类摇摆-加购用户、拉新-竞品摇摆-浏览用户</span></li>
+          <li><span class="sum-act">测试投放</span><span>拉新-竞品摇摆-实时加购、拉新-竞品摇摆-实时浏览</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 人群策略规划 ============ -->
+<section>
+  <h2><span class="num">03</span> 人群策略规划</h2>
+  <p class="desc">结合本次推广目标、预算额度，各策略历史转化效果与预估消耗，编排策略包，输出可落地的投放执行方案</p>
+  <div style="overflow-x:auto;">
+  <table class="tbl tbl-strat">
+    <colgroup>
+      <col class="col-goal">
+      <col class="col-crowd">
+      <col class="col-strat">
+      <col class="col-num">
+      <col class="col-num">
+      <col class="col-num">
+      <col class="col-num">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>一级目标</th>
+        <th>人群</th>
+        <th>策略结构</th>
+        <th>预估投放人数</th>
+        <th>预计成功人数</th>
+        <th>预算投入</th>
+        <th>投入占比</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="goal-cell" rowspan="4"><span class="tag tag-goal">促转</span></td>
+        <td class="crowd-name">
+          <div class="crowd-name-main">促转-店铺高潜-实时浏览</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-rival">来源：竞店</span><span class="tag tag-fill">人有我无 补齐投放</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>当日对主推商品有实时浏览的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近 360 天已买过手机、近 1 天已被咚咚/外呼/短信触达、当日触达频次已达上限的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群属于人有我无，竞品已落地投放，且竞店投放转化率较高，本店暂未布局，补齐投放；</li>
+                <li>该策略为竞店在此人群下的最优策略。</li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">114,110</td>
+        <td class="plan-num">34,233</td>
+        <td class="plan-num">7,875</td>
+        <td class="plan-num">15.75%</td>
+      </tr>
+      <tr>
+        <td class="crowd-name">
+          <div class="crowd-name-main">促转-店铺高潜-加购用户</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-own">来源：本店</span><span class="tag tag-keep">人有我优 保持投放</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>近 15 天对主推商品加购 或 对主推商品实时加购的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近期已买过手机、已是本店/品牌会员、近 30 天已被外呼触达的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群属于人有我优，保持投放。</li>
+                <li>本店在此人群下最优策略历史转化率达 2.54%，可直接沿用该策略。</li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">357,608</td>
+        <td class="plan-num">107,282</td>
+        <td class="plan-num">24,675</td>
+        <td class="plan-num">49.35%</td>
+      </tr>
+      <tr>
+        <td class="crowd-name">
+          <div class="crowd-name-main">促转-店铺高潜-浏览用户</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-own">来源：本店</span><span class="tag tag-keep">人有我优 保持投放</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>近 7 天对主推商品实时浏览 ≥ 2 次 或 商品浏览 ≥ 2 次 的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近 7 天已加购同批商品、近 180 天已买过手机、已是本店/品牌会员、近 30 天已被外呼触达的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群属于人有我优，保持投放。</li>
+                <li>本店在此人群下最优策略历史转化率达 2.25%，可直接沿用该策略。</li>
+                <li>该投放人群可触达人数为 168,473，受预算约束，实际仅可投放 25,362；若要实现更多人群覆盖，需追加预算。</li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">25,362</td>
+        <td class="plan-num">7,608</td>
+        <td class="plan-num">1,750</td>
+        <td class="plan-num">3.5%</td>
+      </tr>
+      <tr>
+        <td class="crowd-name">
+          <div class="crowd-name-main">促转-品牌高潜-浏览用户</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-rival">来源：竞店</span><span class="tag tag-test">人有我无 测试投放</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>持机为本店品牌手机，且近 30 天浏览过本店品牌手机的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近 180 天已买过手机、近 7 天已被外呼/咚咚/短信触达、当日触达频次已达上限的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群属于人有我无，竞品已落地投放，本店暂未布局，可投放测试效果；</li>
+                <li>该策略为竞店在此人群下的最优策略。</li>
+                <li>若测试效果较佳，可投入更高预算，扩大该人群投放规模。</li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">10,144</td>
+        <td class="plan-num">3,043</td>
+        <td class="plan-num">700</td>
+        <td class="plan-num">1.4%</td>
+      </tr>
+      <tr class="pool-split-row"><td colspan="7"><div class="pool-split-line"></div></td></tr>
+      <tr>
+        <td class="goal-cell" rowspan="3"><span class="tag tag-goal">拉新</span></td>
+        <td class="crowd-name">
+          <div class="crowd-name-main">拉新-品类摇摆-加购用户</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-own">来源：本店</span><span class="tag tag-keep">人有我优 保持投放</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>近 3 天浏览品类手机 ≥ 2 次、均价 ≥ 3000，且加购过手机；同时近 7 天浏览过一加品牌的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近 7 天已买过手机、已在本店加购、已是本店/品牌会员、近 15 天已被外呼/咚咚/短信触达的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群属于人有我优，保持投放。</li>
+                <li>本店在此人群下最优策略历史转化率达 1.64%，可直接沿用该策略。</li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">195,652</td>
+        <td class="plan-num">58,696</td>
+        <td class="plan-num">13,500</td>
+        <td class="plan-num">27%</td>
+      </tr>
+      <tr>
+        <td class="crowd-name">
+          <div class="crowd-name-main">拉新-竞品摇摆-实时加购</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-rival">来源：竞店</span><span class="tag tag-test">人有我无 测试投放</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>当日对竞品主推商品实时加购 ≥ 1 的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近 360 天已买过手机、近 1 天已被咚咚/外呼/短信触达、当日触达频次已达上限的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群属于人有我无，竞品已落地投放，本店暂未布局，可投放测试效果；</li>
+                <li>该策略为竞店在此人群下的最优策略。</li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">10,866</td>
+        <td class="plan-num">3,260</td>
+        <td class="plan-num">750</td>
+        <td class="plan-num">1.5%</td>
+      </tr>
+      <tr>
+        <td class="crowd-name">
+          <div class="crowd-name-main">拉新-竞品摇摆-实时浏览</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-rival">来源：竞店</span><span class="tag tag-test">人有我无 测试投放</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>当日对竞品主推商品实时浏览 ≥ 1 的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近 360 天已买过手机、近 1 天已被咚咚/外呼/短信触达、当日触达频次已达上限的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群属于人有我无，竞品已落地投放，本店暂未布局，可投放测试效果；</li>
+                <li>该策略为竞店在此人群下的最优策略。</li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">10,866</td>
+        <td class="plan-num">3,260</td>
+        <td class="plan-num">750</td>
+        <td class="plan-num">1.5%</td>
+      </tr>
+      <tr class="plan-total">
+        <td colspan="3">合计</td>
+        <td class="plan-num">724,608</td>
+        <td class="plan-num">217,373</td>
+        <td class="plan-num">50,000</td>
+        <td class="plan-num">100%</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 04 其他策略建议 ============ -->
+<section>
+  <h2><span class="num">04</span> 其他策略建议</h2>
+  <p class="desc">受预算限制，部分人群未参与投放；同时，人有我优人群存在竞店优质策略可供参考。若需要扩大投放覆盖范围，可追加预算，实现更多人群投放。</p>
+  <div style="overflow-x:auto;">
+  <table class="tbl tbl-strat-extra">
+    <colgroup>
+      <col class="col-goal">
+      <col class="col-crowd">
+      <col class="col-strat">
+      <col class="col-reach">
+      <col class="col-rate">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>目标</th>
+        <th>建议人群</th>
+        <th>推荐策略</th>
+        <th>预估可触达人数</th>
+        <th>预估转化率</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="goal-cell" rowspan="2"><span class="tag tag-goal">促转</span></td>
+        <td class="crowd-name">
+          <div class="crowd-name-main">促转-店铺高潜-加购用户</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-rival">来源：竞店</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>近 30 天对本店主推商品加购 ≥ 1 的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近 360 天已买过手机、近 1 天已被咚咚/外呼/短信触达、当日触达频次已达上限的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群方向本店整体转化率高于竞店，但<strong>竞店存在高转化率策略</strong>，与本店最优策略具备差异化，可覆盖更多潜在客户，予以推荐。</li>
+                <li><strong>差异化说明：</strong>本店对应人群最优策略选取主推商品实时加购、15 日加购人群，剔除店铺会员及品牌会员用户；<strong>竞店高转化率策略选取商品 30 日加购人群，剔除近 360 天有手机购买记录的用户。</strong></li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">114,110</td>
+        <td class="plan-num">3.2%</td>
+      </tr>
+      <tr>
+        <td class="crowd-name">
+          <div class="crowd-name-main">促转-店铺高潜-浏览用户</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-rival">来源：竞店</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>近 7 天对本店主推商品浏览 ≥ 2 次，且为京东 PLUS 会员的用户</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>近 360 天已买过手机、近 7 天已被咚咚/外呼/短信触达、当日触达频次已达上限的用户</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该人群方向本店整体转化率高于竞店，但<strong>竞店存在高转化率策略</strong>，与本店最优策略具备差异化，可覆盖更多潜在客户，予以推荐。</li>
+                <li><strong>差异化说明：</strong>本店对应人群最优策略选取主推商品实时浏览或 7 日浏览用户；<strong>竞店高转化率策略选取 7 日浏览用户，且取京东 PLUS 会员交集人群。</strong></li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">523,840</td>
+        <td class="plan-num">2.4%</td>
+      </tr>
+      <tr class="pool-split-row"><td colspan="5"><div class="pool-split-line"></div></td></tr>
+      <tr>
+        <td class="goal-cell"><span class="tag tag-goal">拉新</span></td>
+        <td class="crowd-name">
+          <div class="crowd-name-main">拉新-竞品摇摆-浏览用户</div>
+          <div class="crowd-src-meta"><span class="tag tag-src-own">来源：本店</span></div>
+        </td>
+        <td>
+          <div class="strat-struct">
+            <div class="ss-line"><span class="ss-k">圈选：</span>竞品主推产品15日浏览大于等于2，且所在城市级别为三、四、五线城市；</div>
+            <div class="ss-line"><span class="ss-k">排除：</span>180日手机品类付款；画像营销已经触达</div>
+            <details class="reason-fold">
+              <summary>选择理由</summary>
+              <ul>
+                <li>该策略本店平均转化率高于竞店，但由于本次预算限制，暂不覆盖该人群的投放。<strong>若要实现该人群覆盖，可追加预算投入</strong></li>
+                <li>该人群下，本店最优策略历史投转化率为：1.54%</li>
+              </ul>
+            </details>
+          </div>
+        </td>
+        <td class="plan-num">380,360</td>
+        <td class="plan-num">0.45%</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<script>
+  (function () {
+    function send() {
+      try {
+        var h = Math.max(
+          document.documentElement.scrollHeight || 0,
+          document.body && document.body.scrollHeight || 0
+        );
+        window.parent && window.parent.postMessage({ type: 'wb-report-height', height: h }, '*');
+      } catch (e) {}
+    }
+    if (document.readyState === 'complete') send();
+    else window.addEventListener('load', send);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(send).observe(document.body);
+    }
+    setTimeout(send, 200);
+    setTimeout(send, 800);
+  })();
+</script>
+
+</body>
+</html>

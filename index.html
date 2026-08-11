@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>超级营销数字员工 · 营销策略规划</title>
+<title>营销数字员工 · 营销策略规划</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <style>
@@ -33,6 +33,8 @@
     --shadow: 0 4px 12px rgba(15,23,42,.08);
     --radius: 10px;
     --radius-sm: 6px;
+    --landing-tint: rgba(199, 210, 254, .45);
+    --landing-tint-soft: rgba(199, 210, 254, .28);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -52,6 +54,10 @@
     border-right: 1px solid var(--border);
     padding: 18px 14px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    min-height: 100vh;
   }
   .brand {
     display: flex; align-items: center; gap: 10px;
@@ -93,37 +99,491 @@
   .nav-subitem.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 500; }
   .nav-subitem .nav-icon { width: 14px; height: 14px; }
 
-  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .topbar {
-    height: 56px; background: var(--panel);
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 100vh; overflow: hidden; }
+  .main > .content:not(.dialog-docked) {
+    background:
+      radial-gradient(ellipse 110% 80% at 50% -10%, rgba(196, 181, 253, .16) 0%, transparent 52%),
+      radial-gradient(ellipse 70% 55% at 100% 30%, rgba(147, 197, 253, .1) 0%, transparent 48%),
+      linear-gradient(180deg, #f8f7ff 0%, #f5f7fb 45%, #faf8f5 100%);
+  }
+  .main.report-split { flex-direction: row; }
+  .main.report-split {
+    --chat-split-width: 640px;
+  }
+  .main.report-split > .content {
+    flex: 0 0 var(--chat-split-width);
+    width: var(--chat-split-width);
+    min-width: 300px;
+    max-width: 640px;
+    border-right: 1px solid var(--border);
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .split-resizer {
+    display: none;
+    flex: 0 0 6px;
+    cursor: col-resize;
+    background: transparent;
+    position: relative;
+    z-index: 6;
+  }
+  .split-resizer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 2px;
+    background: var(--border);
+    transition: background .15s;
+  }
+  .split-resizer:hover::after,
+  .split-resizer.active::after {
+    background: var(--primary);
+  }
+  .main.report-split .split-resizer { display: block; }
+  .main.report-split > .content .session-body {
+    padding: 16px 16px 0;
+  }
+  .main.report-split > .content.dialog-docked .landing-block {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .main.report-split > .content.dialog-docked .content-inner {
+    max-width: none;
+    width: 100%;
+  }
+  .main.report-split > .content.dialog-docked .dialog-dock {
+    margin-top: auto;
+    padding: 12px 0 12px;
+    background: linear-gradient(to top, var(--bg) 85%, transparent);
+  }
+  .main.report-split > .content.dialog-docked .dialog-section,
+  .main.report-split > .content.dialog-docked .super-input {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* 内嵌报告分栏 */
+  .report-pane {
+    display: none;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    background: var(--bg);
+    height: 100vh;
+    position: relative;
+    z-index: 2;
+  }
+  .main.report-split .report-pane { display: flex; }
+  .report-pane-head {
+    flex-shrink: 0;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 18px;
+    background: var(--panel);
     border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 24px;
+    position: relative;
+    z-index: 3;
   }
-  .topbar-title { font-size: 14px; color: var(--text-soft); display: flex; align-items: center; gap: 8px; }
-  .topbar-actions { display: flex; align-items: center; gap: 12px; }
-  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-soft); }
-  .user-avatar { width: 28px; height: 28px; border-radius: 50%; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
-
-  .content { flex: 1; padding: 28px 32px; overflow-y: auto; }
-  .content-inner { max-width: 1180px; margin: 0 auto; }
-
-  /* hero */
-  .hero { text-align: center; padding: 4px 0 18px; }
-  .hero h1 {
-    font-size: 22px; font-weight: 600; margin: 0 0 4px;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    letter-spacing: .01em;
+  .report-pane-actions .btn {
+    position: relative;
+    z-index: 4;
+    pointer-events: auto;
+    cursor: pointer;
   }
-  .hero .slogan {
-    font-size: 28px; font-weight: 700; margin: 8px 0 2px;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed, #ec4899);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    letter-spacing: .005em;
+  .report-pane-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .report-pane-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .report-pane-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 16px 20px 24px;
+    background: #eef1f6;
+  }
+  .report-pane-frame-wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .report-pane-frame-wrap iframe {
+    width: 100%;
+    min-height: 640px;
+    height: 640px;
+    border: none;
+    display: block;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .report-pane-frame-wrap .pdf-report {
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar-user {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px;
+    border-top: 1px solid var(--border);
+    margin-left: -14px;
+    margin-right: -14px;
+    margin-bottom: -18px;
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-bottom: 18px;
+  }
+  .sidebar-user .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #4f46e5; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; flex-shrink: 0;
+  }
+  .sidebar-user .user-name {
+    font-size: 13px; font-weight: 600; color: var(--text);
     line-height: 1.3;
   }
-  .hero p { margin: 0; color: var(--text-mute); font-size: 13px; }
+  .sidebar-user .user-role {
+    font-size: 11px; color: var(--text-mute);
+    line-height: 1.3;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+  .session-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 28px 32px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 72px;
+  }
+  .content:not(.dialog-docked) .landing-block {
+    flex-shrink: 0;
+    width: 100%;
+  }
+  /* 首页 Hero：保持原有结构，不做卡片化 */
+  .content:not(.dialog-docked) .landing-head {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0 0 4px;
+    box-shadow: none;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+  .content:not(.dialog-docked) .landing-head .landing-anchor {
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+  .content-inner { max-width: 820px; margin: 0 auto; width: 100%; }
+  .dialog-dock {
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .content.dialog-docked {
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+  }
+  .content.dialog-docked .session-body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 32px 0;
+    justify-content: flex-start;
+  }
+  .content.dialog-docked .home-view {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .content.dialog-docked .content-inner {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .content.dialog-docked .landing-block {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .content.dialog-docked .chat-stream.show {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0 12px;
+  }
+  .content.dialog-docked .dialog-dock {
+    flex-shrink: 0;
+    margin-top: auto;
+    width: 100%;
+    z-index: 5;
+    padding: 12px 0 16px;
+    background: linear-gradient(to top, var(--bg) 85%, transparent);
+  }
+  .content.dialog-docked .dialog-section {
+    width: 100%;
+    max-width: none;
+  }
+  .content.dialog-docked .super-input {
+    margin-bottom: 0;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, .1), 0 1px 3px rgba(15, 23, 42, .06);
+  }
+  .content.dialog-docked .input-toolbar .left-tools .loaded-file,
+  .content.dialog-docked .input-toolbar .left-tools .preset-chip,
+  .content.dialog-docked .input-toolbar .left-tools .config-chip {
+    display: none !important;
+  }
+  .content.dialog-docked .landing-anchor {
+    display: none;
+  }
+  .content.dialog-docked .landing-head,
+  .content.dialog-docked .learn-mode-bar,
+  .content.dialog-docked .guide-float,
+  .content.dialog-docked .learn-history,
+  .content.dialog-docked .landing-only {
+    display: none !important;
+  }
+
+  .landing-anchor {
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .hero { text-align: center; padding: 8px 0 20px; flex-shrink: 0; }
+  .hero-avatar {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-avatar-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(147, 197, 253, .55) 0%, transparent 52%),
+      radial-gradient(circle at 70% 65%, rgba(196, 181, 253, .5) 0%, transparent 48%),
+      radial-gradient(circle at 50% 85%, rgba(253, 230, 180, .45) 0%, transparent 42%),
+      linear-gradient(145deg, rgba(224, 231, 255, .9), rgba(237, 233, 254, .75));
+    box-shadow: 0 8px 24px rgba(99, 102, 241, .12);
+  }
+  .hero-avatar-face {
+    position: relative;
+    z-index: 1;
+    width: 34px;
+    height: 22px;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .18);
+  }
+  .hero-avatar-face::before,
+  .hero-avatar-face::after {
+    content: "";
+    width: 4px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .92);
+  }
+  .hero-greeting {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: .01em;
+    line-height: 1.4;
+  }
+  /* dialog section */
+  .dialog-section { margin-top: 0; }
+  .learn-mode-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .content:not(.dialog-docked) .learn-mode-bar {
+    justify-content: flex-start;
+  }
+  .learn-mode-bar .tool-btn {
+    padding: 7px 14px;
+    border: 1px solid var(--landing-tint-soft);
+    background: var(--panel);
+    border-radius: 20px;
+    font-size: 13px;
+  }
+  .learn-mode-bar .tool-btn:hover {
+    border-color: #c7d2fe;
+    background: var(--primary-soft);
+  }
+  .learn-mode-bar .tool-btn.learn-active {
+    border-color: #c7d2fe;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-weight: 500;
+  }
+
+  /* 竞品学习模式：句首内联标签（与文字同行） */
+  .learn-mode-tag {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px 3px 5px;
+    background: #374151;
+    color: #fff;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .learn-sentence.show .learn-mode-tag { display: inline-flex; }
+  .learn-mode-tag { white-space: nowrap; }
+  .learn-mode-tag .tag-ico {
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .learn-mode-tag .tag-ico svg { width: 13px; height: 13px; }
+  .learn-mode-tag .tag-close {
+    border: none; background: transparent; color: rgba(255,255,255,.7);
+    cursor: pointer; font-size: 16px; line-height: 1; padding: 0 1px;
+    margin-left: 2px; display: flex; align-items: center;
+  }
+  .learn-mode-tag .tag-close:hover { color: #fff; }
+
+  .guide-float.learn-hidden { display: none; }
+
+  /* 试试问问 / 最近填写 */
+  .landing-extra {
+    margin-top: 12px;
+    flex-shrink: 0;
+  }
+  .landing-extra .guide-float {
+    margin-top: 0;
+  }
+
+  /* 竞品学习 · 历史填写 */
+  .learn-history {
+    display: none;
+    margin-top: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+  }
+  .learn-history.show { display: block; }
+  .learn-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .learn-history-head .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+  .learn-history-head .hint {
+    font-size: 12px;
+    color: var(--text-mute);
+  }
+  .learn-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .learn-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+  }
+  .learn-history-item:hover {
+    border-color: var(--landing-tint);
+    background: var(--primary-soft);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, .06);
+  }
+  .learn-history-item .item-body { flex: 1; min-width: 0; }
+  .learn-history-item .item-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .learn-history-item .item-meta {
+    font-size: 12px;
+    color: var(--text-mute);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+  .learn-history-item .item-action {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(79, 70, 229, .08);
+  }
+  .learn-history-empty {
+    font-size: 12px;
+    color: var(--text-mute);
+    text-align: center;
+    padding: 16px 8px;
+  }
 
   /* tags */
   .tags { display: flex; gap: 6px; justify-content: center; margin: 14px 0 18px; flex-wrap: wrap; }
@@ -136,31 +596,474 @@
   .tag:hover { color: var(--primary); }
   .tag.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 600; }
 
-  /* guide-float */
+  /* guide-float — 垂直布局，长问题完整展示 */
   .guide-float {
-    display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
-    flex-wrap: nowrap; overflow-x: auto; padding: 2px 0;
-    scrollbar-width: thin;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    max-width: 100%;
   }
-  .guide-float::-webkit-scrollbar { height: 4px; }
-  .guide-float::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-  .guide-hint { font-size: 12px; color: var(--text-mute); flex-shrink: 0; }
+  .guide-hint {
+    font-size: 12px;
+    color: var(--text-mute);
+  }
+  .guide-chips {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
   .guide-chip {
-    font-size: 12.5px; color: var(--text-soft); background: var(--panel);
-    border: 1px solid var(--border); padding: 5px 12px; border-radius: 16px;
-    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.45;
+    font-family: inherit;
     transition: all .15s;
   }
-  .guide-chip:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+  .guide-chip:hover {
+    color: var(--primary-dark);
+    border-color: var(--landing-tint);
+    background: var(--primary-soft);
+    box-shadow: none;
+  }
 
   /* super input */
   .super-input {
     background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
     box-shadow: 0 2px 8px rgba(15,23,42,.04);
     padding: 14px 16px; margin-bottom: 4px; position: relative;
-    transition: border-color .15s, box-shadow .15s;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+    min-height: 132px;
+    display: flex;
+    flex-direction: column;
+  }
+  .super-input .super-textarea {
+    flex: 1;
+    min-height: 72px;
+  }
+  .super-input .input-toolbar {
+    margin-top: auto;
+    flex-shrink: 0;
   }
   .super-input:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.08); }
+  .super-input.learn-active {
+    border-color: #c7d2fe;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+    overflow: visible;
+  }
+  .super-input.learn-active .super-textarea {
+    display: block;
+    min-height: 44px;
+    margin-top: 2px;
+    padding-top: 8px;
+  }
+  .super-input.learn-active .learn-sentence {
+    min-height: auto;
+    padding-bottom: 0;
+  }
+  .learn-sentence {
+    display: none;
+    font-size: 15px; line-height: 2.2; color: var(--text);
+    padding: 4px 0; min-height: 80px;
+    overflow: visible;
+    position: relative;
+    z-index: 80; /* 高于 input-toolbar，避免下拉被遮挡 */
+  }
+  .learn-sentence.show { display: block; }
+  .learn-sentence-text {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+    overflow: visible;
+    position: relative;
+  }
+  /* 竞品学习 · 统一填空/选择槽样式 */
+  .learn-sentence .learn-blank,
+  .learn-sentence .learn-slot-empty,
+  .learn-sentence .learn-combobox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    box-sizing: border-box;
+    min-height: 34px;
+    padding: 6px 10px;
+    margin: 0;
+    border: 1px solid rgba(199, 210, 254, .65);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--primary-dark);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.3;
+    outline: none;
+    max-width: 100%;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .learn-sentence select.learn-blank {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    justify-content: flex-start;
+    text-align: left;
+    text-align-last: left;
+    padding: 6px 28px 6px 10px;
+    background-color: rgba(255, 255, 255, .78);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%234f46e5'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+  .learn-sentence select.learn-blank:disabled {
+    opacity: .72;
+    cursor: not-allowed;
+  }
+  .learn-sentence select.learn-blank:has(option[value=""]:checked) {
+    color: var(--text-mute);
+  }
+  .learn-sentence input.learn-blank {
+    text-align: center;
+  }
+  .learn-sentence input.learn-blank::placeholder {
+    color: var(--text-mute);
+    opacity: 1;
+  }
+  .learn-sentence .learn-blank:focus,
+  .learn-sentence .learn-combobox:focus-within {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .1);
+  }
+  .learn-sentence .learn-blank-num {
+    width: auto;
+    min-width: 4.5em;
+    max-width: 10em;
+    field-sizing: content;
+    -moz-appearance: textfield;
+  }
+  .learn-sentence .learn-blank-num::-webkit-outer-spin-button,
+  .learn-sentence .learn-blank-num::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .learn-sentence .learn-inline-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px 8px;
+    max-width: 100%;
+  }
+  .learn-sentence .learn-combobox {
+    position: relative;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 0;
+    min-width: 0;
+    max-width: 260px;
+    width: max-content;
+    z-index: 1;
+  }
+  .learn-sentence .learn-combobox .learn-combobox-input {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 2.5em;
+    max-width: 220px;
+    field-sizing: content;
+    padding-right: 2px;
+  }
+  .learn-sentence .learn-combobox.is-open {
+    z-index: 100;
+  }
+  .learn-sentence .learn-combobox-input {
+    border: none;
+    background: transparent;
+    padding: 6px 4px 6px 10px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--primary-dark);
+    outline: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .learn-sentence .learn-combobox-input:not([readonly]) {
+    cursor: text;
+  }
+  .learn-sentence .learn-combobox-input::placeholder { color: var(--text-mute); }
+  .learn-sentence .learn-combobox-input:disabled {
+    opacity: .72;
+    cursor: not-allowed;
+  }
+  .learn-sentence .learn-combobox-trigger {
+    flex-shrink: 0;
+    width: 28px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    color: var(--primary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%234f46e5'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    font-size: 0;
+    line-height: 0;
+  }
+  .learn-sentence .learn-combobox-trigger:hover { opacity: .85; }
+  .learn-sentence .learn-combobox-trigger:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+  .learn-sentence .learn-combobox-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: 240px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .16);
+    z-index: 120;
+    padding: 4px 0;
+  }
+  .learn-sentence .learn-combobox-menu[hidden] { display: none !important; }
+  .learn-combobox-menu-portal {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .16);
+    padding: 4px 0;
+    max-height: 220px;
+    overflow-y: auto;
+    width: max-content;
+    max-width: 240px;
+  }
+  .learn-combobox-menu-portal .learn-combobox-option {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .learn-combobox-menu-portal .learn-combobox-option:hover,
+  .learn-combobox-menu-portal .learn-combobox-option.active {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .learn-combobox-menu-portal .learn-combobox-hint {
+    padding: 6px 12px 8px;
+    font-size: 12px;
+    color: var(--text-mute);
+    border-top: 1px dashed var(--border);
+    margin-top: 2px;
+  }
+  .learn-sentence .learn-combobox-option {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .learn-sentence .learn-combobox-option:hover,
+  .learn-sentence .learn-combobox-option.active {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .learn-sentence .learn-combobox-hint {
+    padding: 6px 12px 8px;
+    font-size: 12px;
+    color: var(--text-mute);
+    border-top: 1px dashed var(--border);
+    margin-top: 2px;
+  }
+  .learn-sentence .learn-timing-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    vertical-align: middle;
+  }
+  .learn-sentence .learn-timing-range[hidden] { display: none !important; }
+  .learn-sentence .learn-blank-date {
+    width: 132px;
+    min-width: 132px;
+  }
+  .learn-sentence .learn-date-sep {
+    color: var(--text-mute);
+    font-size: 13px;
+    user-select: none;
+  }
+  .learn-sentence .learn-slot-empty {
+    color: var(--text-mute);
+    cursor: default;
+    user-select: none;
+  }
+  .learn-sentence .learn-comp-inline {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    vertical-align: middle;
+  }
+  .learn-sentence .learn-comp-inline .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 34px;
+    padding: 5px 10px;
+    background: rgba(255, 255, 255, .78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--primary-dark);
+    border: 1px solid rgba(199, 210, 254, .65);
+    border-radius: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .learn-sentence .learn-comp-inline .chip button {
+    border: none; background: none; color: var(--primary); cursor: pointer; padding: 0; font-size: 14px; line-height: 1;
+  }
+  .learn-sentence .learn-comp-inline select.learn-blank {
+    min-width: 120px; max-width: 180px;
+  }
+  .learn-sentence .learn-pools-inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    vertical-align: middle;
+    overflow: visible;
+    position: relative;
+  }
+  .learn-sentence .learn-pool-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    vertical-align: middle;
+    min-height: 34px;
+    padding: 0 6px 0 2px;
+    border: 1px solid rgba(199, 210, 254, .65);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .78);
+    overflow: visible;
+    position: relative;
+  }
+  .learn-sentence .learn-pool-item .learn-combobox {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    min-height: 30px;
+    max-width: none;
+  }
+  .learn-sentence .learn-pool-item .learn-combobox:focus-within {
+    box-shadow: none;
+  }
+  .learn-sentence .learn-pool-item .learn-combobox-input {
+    padding-left: 8px;
+  }
+  .learn-sentence .learn-pool-join {
+    color: var(--text-soft);
+    font-size: 14px;
+    user-select: none;
+  }
+  .learn-sentence .learn-comp-inline {
+    overflow: visible;
+    position: relative;
+  }
+  .learn-sentence .learn-blank-pool-ratio {
+    width: auto;
+    min-width: 2.4em;
+    max-width: 4.5em;
+    text-align: center;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-height: 28px;
+    padding: 2px 2px;
+    field-sizing: content;
+    color: var(--primary-dark);
+  }
+  .learn-sentence .learn-blank-pool-ratio:focus {
+    box-shadow: none !important;
+  }
+  .learn-sentence .learn-blank-pool-ratio::placeholder {
+    color: var(--text-mute);
+  }
+  .learn-sentence .pool-pct-suffix {
+    color: var(--text-soft);
+    font-size: 13px;
+    user-select: none;
+    margin-right: 2px;
+  }
+  .learn-sentence .learn-pool-item .learn-pool-remove {
+    width: 18px;
+    height: 18px;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--primary);
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    flex-shrink: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s;
+  }
+  .learn-sentence .learn-pool-item:hover .learn-pool-remove,
+  .learn-sentence .learn-pool-item:focus-within .learn-pool-remove {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .learn-sentence .learn-pool-item .learn-pool-remove:hover {
+    color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .learn-sentence .learn-add-pool-inline {
+    width: 26px;
+    height: 26px;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--primary);
+    background: none;
+    border: 1px dashed var(--primary);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    flex-shrink: 0;
+    padding: 0;
+    vertical-align: middle;
+  }
+  .learn-sentence .learn-add-pool-inline:hover:not(:disabled) { background: var(--primary-soft); }
+  .learn-sentence .learn-add-pool-inline:disabled { opacity: .4; cursor: not-allowed; }
+  .tool-btn.learn-active {
+    background: var(--primary-soft); color: var(--primary-dark); font-weight: 500;
+  }
   .super-textarea {
     width: 100%; min-height: 80px; padding: 4px 0; border: none; background: transparent;
     font: inherit; outline: none; color: var(--text); resize: vertical; line-height: 1.6;
@@ -170,6 +1073,7 @@
     display: flex; align-items: center; justify-content: space-between;
     padding-top: 10px; border-top: 1px solid var(--border);
     margin-top: 8px; gap: 10px;
+    position: relative; z-index: 70; /* 高于智能补全浮层，避免遮挡点击 */
   }
   .left-tools { display: flex; align-items: center; gap: 6px; flex: 1; flex-wrap: wrap; min-width: 0; }
   .right-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -191,17 +1095,42 @@
   .send-btn:hover:not(:disabled) { background: var(--primary-dark); }
   .send-btn:disabled { opacity: .55; cursor: not-allowed; }
 
-  /* icon-only button */
-  .icon-btn {
-    width: 34px; height: 34px; border: 1px solid var(--border); background: var(--panel);
-    border-radius: 8px; color: var(--text-soft); cursor: pointer;
+  /* attach (+) 菜单 */
+  .attach-wrap { position: relative; display: inline-flex; }
+  .attach-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--panel);
+    color: var(--text-soft); cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
-    transition: all .15s; flex-shrink: 0;
+    transition: all .15s; flex-shrink: 0; padding: 0;
   }
-  .icon-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
-  .icon-btn svg { width: 16px; height: 16px; }
+  .attach-btn:hover, .attach-btn.open {
+    border-color: var(--primary); color: var(--primary); background: var(--primary-soft);
+  }
+  .attach-btn svg { width: 16px; height: 16px; }
+  .attach-menu {
+    position: absolute; left: 0; bottom: calc(100% + 8px);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(15,23,42,.12);
+    min-width: 220px; padding: 6px; z-index: 80;
+    display: none;
+  }
+  .attach-menu.show { display: block; }
+  .attach-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; color: var(--text); user-select: none;
+  }
+  .attach-item:hover { background: var(--gray-soft); }
+  .attach-item .ico {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--gray-soft); color: var(--text-soft);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .attach-item .ico svg { width: 15px; height: 15px; }
+  .attach-item .label { flex: 1; line-height: 1.3; }
 
-  /* data source dropdown wrapper */
+  /* data source dropdown wrapper (legacy menus) */
   .dropdown-wrap { position: relative; display: inline-block; }
   .dropdown-menu {
     position: absolute; top: calc(100% + 6px); left: 0;
@@ -226,6 +1155,7 @@
     border-radius: 12px; box-shadow: 0 12px 32px rgba(79,70,229,.18);
     padding: 12px 14px; width: 380px; max-width: calc(100vw - 32px); z-index: 60;
     display: none; animation: popIn .15s ease-out;
+    max-height: min(280px, 42vh); overflow-y: auto;
   }
   .autocomplete-popup.show { display: block; }
   @keyframes popIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
@@ -252,6 +1182,11 @@
   }
 
   /* loaded file chip */
+  .chip-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    color: currentColor; flex-shrink: 0;
+  }
+  .chip-ico svg { width: 13px; height: 13px; }
   .loaded-file {
     display: inline-flex; align-items: center; gap: 5px;
     background: var(--success-soft); border: 1px solid #a7f3d0;
@@ -265,20 +1200,6 @@
     padding: 0 0 0 2px; font-size: 14px; line-height: 1; opacity: .7;
   }
   .loaded-file .file-clear:hover { opacity: 1; }
-
-  /* 数据源下拉 */
-  .data-source-select {
-    padding: 5px 10px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: var(--panel);
-    font-size: 12.5px;
-    color: var(--text-soft);
-    cursor: pointer;
-    outline: none;
-    font-family: inherit;
-  }
-  .data-source-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
 
   /* 预设数据集 chip */
   .preset-chip {
@@ -334,8 +1255,9 @@
   .modal-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
   .modal-title .ico {
     width: 28px; height: 28px; border-radius: 7px; background: var(--primary-soft);
-    color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+    color: var(--primary); display: inline-flex; align-items: center; justify-content: center;
   }
+  .modal-title .ico svg { width: 15px; height: 15px; }
   .modal-close {
     width: 28px; height: 28px; border-radius: 7px; border: none; background: transparent;
     color: var(--text-mute); cursor: pointer; font-size: 18px; line-height: 1;
@@ -370,37 +1292,86 @@
   .tpl-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
   .tpl-desc { font-size: 12px; color: var(--text-mute); line-height: 1.45; }
 
-  /* ===================== 营销专家团 ===================== */
-  .experts-section { margin-top: 24px; }
-  .experts-title { font-size: 14px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-  .experts-grid {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+  /* ===================== 专家角色区（侧边栏） ===================== */
+  .sidebar-experts {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-experts .experts-hint { display: none; }
+  .expert-card.coming-soon { display: none; }
+  .experts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
   .expert-card {
     position: relative;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 18px 14px 14px; text-align: center; cursor: pointer;
-    transition: all .2s; overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all .15s;
+    overflow: hidden;
   }
   .expert-card::before {
-    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, #4f46e5, #818cf8);
-    opacity: 0; transition: opacity .2s;
+    content: "";
+    position: absolute;
+    top: 6px; bottom: 6px; left: 0;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: linear-gradient(180deg, #4f46e5, #818cf8);
+    opacity: 0;
+    transition: opacity .15s;
   }
-  .expert-card:hover {
-    border-color: #c7d2fe;
-    transform: translateY(-3px);
-    box-shadow: 0 10px 28px rgba(79, 70, 229, 0.14);
+  .expert-card:not(.coming-soon):hover {
+    background: var(--gray-soft);
+    border-color: var(--border);
   }
-  .expert-card:hover::before { opacity: 1; }
+  .expert-card:not(.coming-soon):hover::before { opacity: 1; }
   .expert-card.active {
-    border-color: var(--primary);
-    background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 60%);
+    background: var(--primary-soft);
+    border-color: #c7d2fe;
+  }
+  .expert-card.active::before { opacity: 1; }
+  .expert-card.coming-soon {
+    cursor: default;
+    opacity: .72;
+  }
+  .expert-card.coming-soon:hover {
+    background: transparent;
+    border-color: transparent;
+  }
+  .expert-card.coming-soon .expert-avatar {
+    background: #e5e7eb !important;
+    color: #9ca3af;
+    font-size: 14px;
+  }
+  .expert-card.coming-soon .expert-name { color: var(--text-mute); font-weight: 600; }
+  .expert-body { flex: 1; min-width: 0; }
+  .expert-badge {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--gray-soft);
+    color: var(--text-mute);
+  }
+  .expert-badge.live {
+    background: rgba(79, 70, 229, .12);
+    color: var(--primary-dark);
   }
   .expert-avatar {
-    width: 64px; height: 64px; border-radius: 50%;
-    margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;
-    font-size: 28px; color: #fff;
+    width: 32px; height: 32px; border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff;
     background: linear-gradient(135deg, #c7d2fe, #e0e7ff);
   }
   .expert-avatar.a1 { background: linear-gradient(135deg, #4f46e5, #818cf8); }
@@ -408,27 +1379,10 @@
   .expert-avatar.a3 { background: linear-gradient(135deg, #f97316, #fb923c); }
   .expert-avatar.a4 { background: linear-gradient(135deg, #10b981, #34d399); }
   .expert-avatar.a5 { background: linear-gradient(135deg, #ec4899, #f472b6); }
-  .expert-name { font-size: 14px; font-weight: 700; color: var(--text); }
-  .expert-role {
-    display: inline-block; margin-top: 4px; padding: 2px 10px;
-    background: var(--primary-soft); color: var(--primary-dark);
-    border-radius: 10px; font-size: 11px; font-weight: 500;
-  }
-  .expert-desc {
-    margin-top: 8px; font-size: 12px; color: var(--text-soft); line-height: 1.5;
-    min-height: 48px;
-  }
-  .expert-summon {
-    margin-top: 10px; padding: 7px 14px; border: none; border-radius: 8px;
-    background: var(--primary); color: #fff; font-size: 12.5px; font-weight: 500;
-    cursor: pointer; width: 100%;
-    opacity: 0; transform: translateY(8px);
-    transition: all .2s;
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  }
-  .expert-card:hover .expert-summon { opacity: 1; transform: translateY(0); }
-  .expert-summon:hover { background: var(--primary-dark); }
-  .expert-summon svg { width: 12px; height: 12px; }
+  .expert-name { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .expert-card.active .expert-name { color: var(--primary-dark); }
+  .expert-desc,
+  .expert-summon { display: none; }
 
   /* structured form */
   .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; margin-bottom: 12px; }
@@ -474,6 +1428,33 @@
   .ratio-hint { font-size: 12px; color: var(--text-mute); }
   .ratio-hint.warn { color: var(--warning); }
   .ratio-hint.ok { color: var(--success); }
+  .learn-section-h {
+    font-size: 12px; font-weight: 600; color: var(--text-soft);
+    margin: 0 0 10px; letter-spacing: .02em;
+  }
+  .pool-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .pool-head label { margin: 0; }
+  .ratio-recommend {
+    border: none; background: transparent; color: var(--primary);
+    font-size: 12px; cursor: pointer; padding: 0; font-family: inherit;
+  }
+  .ratio-recommend:hover { text-decoration: underline; }
+  .ratio-bar {
+    height: 6px; border-radius: 3px; background: var(--gray-soft);
+    overflow: hidden; margin: 0 0 10px;
+  }
+  .ratio-bar > span {
+    display: block; height: 100%; width: 0%;
+    background: var(--warning); border-radius: 3px;
+    transition: width .2s ease, background .2s ease;
+  }
+  .ratio-bar.ok > span { background: var(--success); }
+  .btn:disabled {
+    opacity: .55; cursor: not-allowed;
+  }
 
   /* ===================== 资产库 modal ===================== */
   .assets-modal { width: 880px; max-width: calc(100vw - 32px); }
@@ -519,7 +1500,8 @@
   .asset-item:hover { border-color: var(--primary); background: var(--primary-soft); }
   .asset-icon {
     width: 36px; height: 36px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff;
     flex-shrink: 0;
   }
   .asset-icon.kb { background: linear-gradient(135deg, #4f46e5, #818cf8); }
@@ -538,26 +1520,26 @@
   .assets-empty {
     text-align: center; padding: 60px 20px; color: var(--text-mute);
   }
-  .assets-empty .emoji { font-size: 36px; opacity: .4; margin-bottom: 8px; }
+  .assets-empty-icon {
+    width: 40px; height: 40px; margin: 0 auto 10px;
+    color: var(--text-mute); opacity: .45;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .assets-empty-icon svg { width: 32px; height: 32px; }
 
   /* ===================== 任务执行对话 ===================== */
-  .chat-view {
-    display: none;
-    max-width: 980px; margin: 0 auto;
+  .home-view {
+    width: 100%;
   }
-  .chat-view.show { display: block; }
   .home-view.hide { display: none; }
-  .chat-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
-  }
-  .chat-header .title {
-    font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px;
-  }
-  .chat-header .actions { display: flex; gap: 8px; }
   .chat-stream {
-    display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px;
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 8px;
+    width: 100%;
   }
+  .chat-stream.show { display: flex; }
   .msg {
     display: flex; gap: 10px; max-width: 92%;
     animation: msgIn .25s ease-out;
@@ -566,7 +1548,8 @@
   .msg.user { align-self: flex-end; flex-direction: row-reverse; }
   .msg .avatar {
     width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff;
   }
   .msg.user .avatar { background: linear-gradient(135deg, #6b7280, #9ca3af); }
   .msg.bot .avatar { background: linear-gradient(135deg, #4f46e5, #818cf8); }
@@ -585,7 +1568,8 @@
   .status-block .avatar {
     width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
     background: linear-gradient(135deg, #4f46e5, #818cf8);
-    display: flex; align-items: center; justify-content: center; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff;
   }
   .status-block .panel {
     flex: 1; padding: 12px 16px; background: var(--panel);
@@ -614,33 +1598,117 @@
 
   /* clarification popup inline */
   .clarify-card {
-    align-self: flex-start; max-width: 92%;
+    align-self: flex-start; max-width: min(820px, 100%);
     display: flex; gap: 10px; margin-top: 4px;
   }
   .clarify-card .avatar {
     width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
     background: linear-gradient(135deg, #4f46e5, #818cf8);
-    display: flex; align-items: center; justify-content: center; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff;
   }
   .clarify-card .panel {
-    flex: 1; padding: 12px 16px; background: var(--panel);
+    flex: 1; min-width: 0; padding: 12px 16px; background: var(--panel);
     border: 1px solid #fbbf24; border-radius: 12px;
   }
   .clarify-q { font-size: 13.5px; color: var(--text); margin-bottom: 10px; line-height: 1.5; }
   .clarify-q b { color: var(--primary-dark); }
-  .clarify-options { display: flex; flex-direction: column; gap: 6px; }
+  .clarify-options {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .clarify-opt {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 12px; background: var(--panel-soft); border: 1px solid var(--border);
-    border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text-soft);
-    transition: all .15s;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; background: var(--panel-soft); border: 1px solid var(--border);
+    border-radius: 999px; cursor: pointer; font-size: 13px; color: var(--text-soft);
+    transition: all .15s; flex: 0 1 auto; max-width: 100%;
   }
   .clarify-opt:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-soft); }
-  .clarify-opt .opt-tag {
-    display: inline-block; padding: 1px 7px; background: #fff; border: 1px solid var(--border);
-    border-radius: 6px; font-size: 11px; color: var(--text-mute); flex-shrink: 0;
+  .clarify-opt.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-weight: 500;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, .12);
   }
-  .clarify-opt .opt-name { flex: 1; }
+  .clarify-opt.waiting-manual {
+    border-style: dashed;
+    border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+  .clarify-opt.manual-opt {
+    border-style: dashed;
+    background: #fff;
+  }
+  .clarify-opt .opt-tag {
+    display: inline-block; padding: 0 6px; background: #fff; border: 1px solid var(--border);
+    border-radius: 999px; font-size: 11px; color: var(--text-mute); flex-shrink: 0; line-height: 1.5;
+  }
+  .clarify-opt.selected .opt-tag {
+    border-color: #c7d2fe;
+    color: var(--primary-dark);
+  }
+  .clarify-opt .opt-name { flex: 0 1 auto; white-space: nowrap; }
+  .clarify-wait-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--primary-dark);
+    line-height: 1.5;
+  }
+  .clarify-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+    padding: 10px 12px;
+    background: var(--primary-soft);
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+  }
+  .clarify-result[hidden] { display: none !important; }
+  .clarify-result-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .clarify-result-k {
+    font-size: 12px;
+    color: var(--text-mute);
+    flex-shrink: 0;
+  }
+  .clarify-result-v {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    word-break: break-all;
+  }
+  .clarify-reselect-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-soft);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .clarify-reselect-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    background: #fff;
+  }
+  .clarify-selected-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-mute);
+    line-height: 1.5;
+  }
 
   /* 产物卡片 */
   .product-card {
@@ -650,7 +1718,8 @@
   .product-card .avatar {
     width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
     background: linear-gradient(135deg, #4f46e5, #818cf8);
-    display: flex; align-items: center; justify-content: center; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff;
   }
   .product-card .panel {
     flex: 1; padding: 14px 16px; background: var(--panel);
@@ -670,6 +1739,7 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 14px; flex-shrink: 0;
   }
+  .product-row .ico svg { width: 14px; height: 14px; }
   .product-row .name { flex: 1; font-size: 13px; font-weight: 500; color: var(--primary-dark); }
   .product-row .actions { display: flex; gap: 4px; }
   .product-row .act-btn {
@@ -681,6 +1751,12 @@
   .product-row .act-btn svg { width: 14px; height: 14px; }
   .product-link { margin-top: 8px; font-size: 12px; color: var(--primary); cursor: pointer; }
   .product-link:hover { text-decoration: underline; }
+
+  .analysis-insight-card .analysis-insight-body { font-size: 13px; line-height: 1.65; color: var(--text-soft); }
+  .analysis-insight-summary { margin: 0 0 10px; color: var(--text); font-weight: 500; }
+  .analysis-insight-list { margin: 0; padding-left: 18px; }
+  .analysis-insight-list li { margin-bottom: 6px; }
+  .analysis-insight-list li:last-child { margin-bottom: 0; }
 
   /* 分屏查看 overlay */
   .split-overlay {
@@ -835,39 +1911,16 @@
     background: var(--text); color: #fff; border-radius: 8px; font-size: 13px;
     box-shadow: var(--shadow); z-index: 999; opacity: 0; transform: translateY(-8px);
     transition: all .2s;
+    pointer-events: none;
   }
-  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
   .toast.success { background: var(--success); }
   .toast.error { background: var(--danger); }
-
-  /* 我的技能弹窗 */
-  .skill-list { display: flex; flex-direction: column; gap: 8px; }
-  .skill-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
-    background: var(--panel-soft);
-  }
-  .skill-item .ico { font-size: 20px; }
-  .skill-item .info { flex: 1; }
-  .skill-item .name { font-size: 13px; font-weight: 600; }
-  .skill-item .desc { font-size: 11.5px; color: var(--text-mute); margin-top: 2px; }
-  .skill-item .toggle {
-    width: 36px; height: 20px; border-radius: 12px; background: var(--primary);
-    position: relative; cursor: pointer; transition: background .15s;
-  }
-  .skill-item .toggle.off { background: var(--border-strong); }
-  .skill-item .toggle::after {
-    content: ""; position: absolute; top: 2px; left: 2px;
-    width: 16px; height: 16px; border-radius: 50%; background: #fff;
-    transition: left .15s;
-  }
-  .skill-item .toggle.off::after { left: 18px; }
 
   /* responsive */
   @media (max-width: 1024px) {
     .sidebar { display: none; }
     .template-grid { grid-template-columns: repeat(2, 1fr); }
-    .experts-grid { grid-template-columns: repeat(2, 1fr); }
     .form-grid { grid-template-columns: 1fr; }
     .kpi-row { grid-template-columns: repeat(2, 1fr); }
     .pool-grid { grid-template-columns: 1fr; }
@@ -883,10 +1936,25 @@
     <div class="brand">
       <div class="brand-mark">营销</div>
       <div>
-        <div class="brand-name">超级营销员工</div>
+        <div class="brand-name">营销数字员工</div>
         <div class="brand-sub">Marketing AI Agent</div>
       </div>
     </div>
+
+    <!-- 专家角色 -->
+    <div class="sidebar-experts">
+      <div class="nav-title" style="padding-top:0">专家角色</div>
+      <div class="experts-list">
+        <div class="expert-card active" data-expert="strategy">
+          <div class="expert-avatar a2">策</div>
+          <div class="expert-body">
+            <div class="expert-name">营销策略专家</div>
+            <div class="expert-badge live">当前可用</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="nav-title">我的任务</div>
     <div class="nav-item active" data-page="home">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg>
@@ -928,299 +1996,187 @@
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       最近使用
     </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">林</div>
+      <div>
+        <div class="user-name">林同学</div>
+        <div class="user-role">营销运营</div>
+      </div>
+    </div>
   </aside>
 
   <!-- 主区 -->
-  <main class="main">
-    <div class="topbar">
-      <div class="topbar-title">
-        <span>营销策略规划工作台</span>
-        <span style="color:var(--text-mute); font-size:12px">/ 一期四品牌 Demo</span>
-      </div>
-      <div class="topbar-actions">
-        <div class="user-chip">
-          <div class="user-avatar">林</div>
-          <span>营销运营 · 林同学</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="content">
-      <!-- 主页视图 -->
-      <div class="home-view" id="homeView">
-        <div class="content-inner">
-          <!-- Hero -->
-          <div class="hero">
-            <h1>超级营销数字员工</h1>
-            <div class="slogan">懂数据、懂业务、懂策略的营销增长专家</div>
-            <p>从投前分析、营销策略、营销执行到投后复盘的全流程智能辅助</p>
-          </div>
-
-          <!-- 引导提问 -->
-          <div class="guide-float" id="guideFloat">
-            <span class="guide-hint">💡 试试问问</span>
-            <span class="guide-chip" data-q="大促期间参考竞店表现，我应该如何设计投放策略？">大促期间参考竞店表现，我应该如何设计投放策略？</span>
-            <span class="guide-chip" data-q="我的店铺对比行业的GMV增长趋势如何？">我的店铺对比行业的GMV增长趋势如何？</span>
-            <span class="guide-chip" data-q="店铺对比竞对的用户转化漏斗分析表现如何？">店铺对比竞对的用户转化漏斗分析表现如何？</span>
-          </div>
-
-          <!-- 超级输入框 -->
-          <div class="super-input" id="superInput">
-            <textarea class="super-textarea" id="nlInput" placeholder="在这里问任何营销相关的问题…"></textarea>
-            <div class="input-toolbar">
-              <div class="left-tools">
-                <div class="dropdown-wrap">
-                  <select class="data-source-select" id="dataSourceSelect" title="选择数据源">
-                    <option value="local">📂 上传本地文件</option>
-                    <option value="fotile">🏠 方太 VS 老板</option>
-                    <option value="iqoo">📱 一加 VS IQOO</option>
-                  </select>
+  <main class="main" id="mainRoot">
+    <div class="content" id="mainContent">
+      <div class="session-body" id="sessionBody">
+        <div class="home-view" id="homeView">
+          <div class="content-inner">
+            <div class="landing-block">
+            <div class="landing-head landing-only" id="landingHead">
+            <div class="landing-anchor" id="landingAnchor">
+              <div class="hero" id="homeHero">
+                <div class="hero-avatar" aria-hidden="true">
+                  <div class="hero-avatar-glow"></div>
+                  <div class="hero-avatar-face"></div>
                 </div>
-                <div class="dropdown-wrap">
-                  <button class="tool-btn primary-text" id="uploadDropdownBtn" title="上传本地文件，唤起本地文件管理器">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    上传本地文件
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11" style="vertical-align:-1px;margin-left:2px"><path d="M6 9l6 6 6-6"/></svg>
-                  </button>
-                  <div class="dropdown-menu" id="uploadDropdownMenu">
-                    <div class="dropdown-item" data-upload-action="local">
-                      <span class="ico">📂</span> 唤起本地文件管理器
-                    </div>
-                    <div class="dropdown-item" data-upload-action="recent">
-                      <span class="ico">🕐</span> 从最近上传选择
-                    </div>
-                    <div class="dropdown-item" data-upload-action="assets">
-                      <span class="ico">💼</span> 从素材库选择
+                <p class="hero-greeting">你好，欢迎使用AI营销助手</p>
+              </div>
+            </div>
+            </div>
+
+            <div class="chat-stream" id="chatStream"></div>
+
+            <div class="dialog-dock" id="dialogDock">
+              <div class="dialog-section">
+            <div class="learn-mode-bar" id="learnModeBar">
+              <button class="tool-btn primary-text" id="learnBtn" title="竞品学习模式 · 配置目标店铺 / 竞店 / 时机 / 预算">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                竞品学习模式
+              </button>
+            </div>
+            <div class="super-input" id="superInput">
+              <!-- 竞品学习：一句话填空 -->
+              <div class="learn-sentence" id="learnSentencePanel">
+                <div class="learn-sentence-text">
+                  <span class="learn-mode-tag" id="learnModeTag">
+                    <span class="tag-ico">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </span>
+                    <span>竞品学习模式</span>
+                    <button type="button" class="tag-close" id="learnTagClose" title="退出竞品学习模式">×</button>
+                  </span>
+                  <span>请帮我制定营销策略：我的店铺是</span>
+                  <span class="learn-combobox learn-blank-target" id="fTargetWrap">
+                    <input type="text" id="fTarget" class="learn-combobox-input" placeholder="选择或输入店铺" title="目标店铺" autocomplete="off">
+                    <button type="button" class="learn-combobox-trigger" id="fTargetTrigger" tabindex="-1" aria-label="展开店铺列表">▾</button>
+                    <div class="learn-combobox-menu" id="fTargetMenu" hidden></div>
+                  </span>
+                  <span class="learn-inline-group">
+                    <span>，需要在</span>
+                    <span class="learn-combobox learn-blank-timing" id="fTimingWrap">
+                      <input type="text" id="fTiming" class="learn-combobox-input" placeholder="选择节点" title="投放时机" readonly autocomplete="off" size="4">
+                      <button type="button" class="learn-combobox-trigger" id="fTimingTrigger" tabindex="-1" aria-label="展开节点列表">▾</button>
+                      <div class="learn-combobox-menu" id="fTimingMenu" hidden></div>
+                    </span>
+                  </span>
+                  <span class="learn-timing-range" id="fTimingRange" hidden>
+                    <input type="date" id="fTimingStart" class="learn-blank learn-blank-date" title="开始日期">
+                    <span class="learn-date-sep">-</span>
+                    <input type="date" id="fTimingEnd" class="learn-blank learn-blank-date" title="结束日期">
+                  </span>
+                  <span id="fTimingSuffix">节点投放，</span>
+                  <span class="learn-inline-group">
+                    <span>参考核心竞店</span>
+                    <span class="learn-comp-inline" id="fCompetitors"></span>
+                  </span>
+                  <span class="learn-inline-group">
+                    <span>，预算总共</span>
+                    <input type="number" id="fBudget" class="learn-blank learn-blank-num" min="1" step="1000" placeholder="金额" title="总预算（元）">
+                    <span>元，其中</span>
+                  </span>
+                  <span class="learn-pools-inline" id="fPools"></span>
+                  <span>。</span>
+                </div>
+              </div>
+              <textarea class="super-textarea" id="nlInput" placeholder="描述你的店铺、节点、预算与目标，例如：请帮我制定大促营销策略…"></textarea>
+              <div class="input-toolbar">
+                <div class="left-tools">
+                  <div class="attach-wrap" id="attachWrap">
+                    <button type="button" class="attach-btn" id="attachBtn" title="添加附件或数据" aria-haspopup="menu" aria-expanded="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <div class="attach-menu" id="attachMenu" role="menu">
+                      <div class="attach-item" data-attach-action="local" role="menuitem">
+                        <span class="ico">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        </span>
+                        <span class="label">上传本地文件</span>
+                      </div>
+                      <div class="attach-item" data-attach-action="assets" role="menuitem">
+                        <span class="ico">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </span>
+                        <span class="label">从素材库选择</span>
+                      </div>
                     </div>
                   </div>
+                  <span class="loaded-file" id="loadedFile" style="display:none">
+                    <span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+                    <span class="file-name"></span>
+                    <span class="file-meta"></span>
+                    <button class="file-clear" title="清除">×</button>
+                  </span>
+                  <span class="preset-chip" id="presetChip" style="display:none">
+                    <span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="13" width="4" height="8"/><rect x="10" y="8" width="4" height="13"/><rect x="17" y="4" width="4" height="17"/></svg></span>
+                    <span class="name"></span>
+                    <button class="clear" title="清除">×</button>
+                  </span>
+                  <span class="config-chip" id="configChip" style="display:none">
+                    <span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></span>
+                    <span class="label">已配置：</span>
+                    <span class="summary"></span>
+                    <button class="edit" title="修改">编辑</button>
+                  </span>
                 </div>
-                <button class="tool-btn primary-text" id="learnBtn" title="竞品学习模式 · 配置目标店铺 / 竞店 / 时机 / 预算 / 策略池">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                  竞品学习模式
-                </button>
-                <span class="loaded-file" id="loadedFile" style="display:none">
-                  <span>📄</span>
-                  <span class="file-name"></span>
-                  <span class="file-meta"></span>
-                  <button class="file-clear" title="清除">×</button>
-                </span>
-                <span class="preset-chip" id="presetChip" style="display:none">
-                  <span>📊</span>
-                  <span class="name"></span>
-                  <button class="clear" title="清除">×</button>
-                </span>
-                <span class="config-chip" id="configChip" style="display:none">
-                  <span>📋</span>
-                  <span class="label">已配置：</span>
-                  <span class="summary"></span>
-                  <button class="edit" title="修改">编辑</button>
-                </span>
+                <div class="right-tools">
+                  <button class="send-btn" id="sendBtn">
+                    <span>发送</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </button>
+                </div>
               </div>
-              <div class="right-tools">
-                <button class="icon-btn" id="skillsBtn" title="我的技能">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 3 2.5 5 5.5.8-4 3.9.9 5.5L12 15.8 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
-                </button>
-                <button class="send-btn" id="sendBtn">
-                  <span>发送</span>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2"/></svg>
-                </button>
+              <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" />
+            </div>
               </div>
             </div>
-            <!-- 自动补全浮窗 -->
-            <div class="autocomplete-popup" id="autoCompletePopup">
-              <div class="ac-header">
-                <div class="ac-label">✨ 智能补全</div>
-                <button class="ac-close" id="acClose">×</button>
-              </div>
-              <div class="ac-list">
-                <div class="ac-item" data-ac="我的店铺是一加京东自营旗舰店，我需要在「大促」节点，预算总共「50000元」以「促转70%+拉新30%」为目标，请你帮我制定营销策略">
-                  我的店铺是一加京东自营旗舰店，我需要在「大促」节点，预算总共「50000元」以「促转70%+拉新30%」为目标，请你帮我制定营销策略
-                </div>
-                <div class="ac-item" data-ac="我的店铺是方太京东自营旗舰店，我需要在「非大促」节点，预算总共「20000元」以「促转」为目标，请你帮我制定营销策略">
-                  我的店铺是方太京东自营旗舰店，我需要在「非大促」节点，预算总共「20000元」以「促转」为目标，请你帮我制定营销策略
-                </div>
-                <div class="ac-item" data-ac="我的店铺是OPPO京东自营旗舰店，我需要在「大促」节点，预算总共「500000元」以「促转70%+拉新30%」为目标，请你帮我制定营销策略">
-                  我的店铺是OPPO京东自营旗舰店，我需要在「大促」节点，预算总共「500000元」以「促转70%+拉新30%」为目标，请你帮我制定营销策略
-                </div>
-              </div>
             </div>
-            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" />
-          </div>
 
-          <!-- 营销专家团 -->
-          <div class="experts-section">
-            <div class="experts-title">营销专家团 <small style="color:var(--text-mute); font-weight:400">· 召唤专家，一句话即可生成</small></div>
-            <div class="experts-grid">
-              <div class="expert-card" data-expert="forecast">
-                <div class="expert-avatar a1">🧭</div>
-                <div class="expert-name">投前分析专家</div>
-                <div class="expert-desc">擅长转化瓶颈诊断｜竞对爆款监控｜客源流失排查</div>
-                <button class="expert-summon" data-summon="forecast">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                  立即召唤
-                </button>
+            <div class="landing-extra landing-only">
+            <div class="learn-history landing-only" id="learnHistoryPanel">
+              <div class="learn-history-head">
+                <span class="label">最近填写</span>
+                <span class="hint">点击快速填入</span>
               </div>
-              <div class="expert-card active" data-expert="strategy">
-                <div class="expert-avatar a2">🎯</div>
-                <div class="expert-name">营销策略专家</div>
-                <div class="expert-desc">结合本店、竞店和行业数据发现机会，帮你制定营销策略</div>
-                <button class="expert-summon" data-summon="strategy">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                  立即召唤
-                </button>
-              </div>
-              <div class="expert-card" data-expert="execute">
-                <div class="expert-avatar a3">⚡</div>
-                <div class="expert-name">营销执行专家</div>
-                <div class="expert-desc">自动执行交给系统，精力留给策略</div>
-                <button class="expert-summon" data-summon="execute">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                  立即召唤
-                </button>
-              </div>
-              <div class="expert-card" data-expert="review">
-                <div class="expert-avatar a4">📊</div>
-                <div class="expert-name">投后复盘专家</div>
-                <div class="expert-desc">搞定数据提取、处理、分析，为您提供专业、准确的复盘报告</div>
-                <button class="expert-summon" data-summon="review">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                  立即召唤
-                </button>
-              </div>
-              <div class="expert-card" data-expert="content">
-                <div class="expert-avatar a5">✍️</div>
-                <div class="expert-name">内容生成专家</div>
-                <div class="expert-desc">帮你生成符合品牌调性、合规的文案，一键即用</div>
-                <button class="expert-summon" data-summon="content">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                  立即召唤
-                </button>
+              <div class="learn-history-list" id="learnHistoryList"></div>
+            </div>
+
+            <div class="guide-float landing-only" id="guideFloat">
+              <span class="guide-hint">试试问问</span>
+              <div class="guide-chips">
+                <button type="button" class="guide-chip" data-q="大促期间参考竞店表现，我应该如何设计投放策略？">大促期间参考竞店表现，我应该如何设计投放策略？</button>
+                <button type="button" class="guide-chip" data-q="我的店铺对比行业的GMV增长趋势如何？">我的店铺对比行业的GMV增长趋势如何？</button>
+                <button type="button" class="guide-chip" data-q="店铺对比竞对的用户转化漏斗分析表现如何？">店铺对比竞对的用户转化漏斗分析表现如何？</button>
               </div>
             </div>
-          </div>
-
-          <!-- 报告灵感 -->
-          <div class="template-section">
-            <div class="section-title">报告灵感 <small>· 点选带入到输入框</small></div>
-            <div class="template-grid">
-              <div class="tpl-card" data-tpl="budget">
-                <div class="tpl-icon t1">💰</div>
-                <div>
-                  <div class="tpl-name">预算不知如何分配</div>
-                  <div class="tpl-desc">店铺增长趋势分析、店铺转化漏斗分析、流入流出分析帮你挖掘增长点</div>
-                </div>
-              </div>
-              <div class="tpl-card" data-tpl="new">
-                <div class="tpl-icon t4">🚀</div>
-                <div>
-                  <div class="tpl-name">新品启航</div>
-                  <div class="tpl-desc">帮你分析品类品牌相关度，挖掘新品类</div>
-                </div>
-              </div>
-              <div class="tpl-card" data-tpl="comp">
-                <div class="tpl-icon t2">🔍</div>
-                <div>
-                  <div class="tpl-name">知己知彼</div>
-                  <div class="tpl-desc">竞对新品态势、流入流出分析</div>
-                </div>
-              </div>
-              <div class="tpl-card" data-tpl="content">
-                <div class="tpl-icon t5">✍️</div>
-                <div>
-                  <div class="tpl-name">内容生成</div>
-                  <div class="tpl-desc">批量生成复核品牌调性、品类特征的文案</div>
-                </div>
-              </div>
-              <div class="tpl-card" data-tpl="daily">
-                <div class="tpl-icon t3">📈</div>
-                <div>
-                  <div class="tpl-name">日常复盘</div>
-                  <div class="tpl-desc">寻求营销策略优化</div>
-                </div>
-              </div>
-              <div class="tpl-card" data-tpl="bigpromo">
-                <div class="tpl-icon t6">🎯</div>
-                <div>
-                  <div class="tpl-name">大促多波次复盘</div>
-                  <div class="tpl-desc">识别异常波动、智能归因</div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- 任务对话视图 -->
-      <div class="chat-view" id="chatView">
-        <div class="chat-header">
-          <div class="title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span id="chatTitle">营销策略规划</span>
-          </div>
-          <div class="actions">
-            <button class="btn" id="newChatBtn">新建任务</button>
-          </div>
-        </div>
-        <div class="chat-stream" id="chatStream"></div>
       </div>
     </div>
+
+    <div class="split-resizer" id="splitResizer" title="拖动调整对话区宽度" aria-hidden="true"></div>
+
+    <aside class="report-pane" id="reportPane" aria-label="营销策略报告">
+      <div class="report-pane-head">
+        <div class="report-pane-title" id="inlineReportTitle">营销策略规划报告</div>
+        <div class="report-pane-actions">
+          <button type="button" class="btn ghost" id="inlineReportCloseBtn">收起报告</button>
+          <button type="button" class="btn" id="inlineReportFullscreenBtn" title="全屏查看">全屏</button>
+        </div>
+      </div>
+      <div class="report-pane-body" id="inlineReportBody"></div>
+    </aside>
   </main>
 </div>
 
-<!-- 竞品学习模式 弹窗 -->
-<div class="modal-overlay" id="learnModal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">
-        <span class="ico">⚡</span>
-        <span>竞品学习模式</span>
-        <span style="font-size:12px; color:var(--text-mute); font-weight:400">· 配置目标店铺 / 竞店 / 时机 / 预算 / 策略池</span>
-      </div>
-      <button class="modal-close" id="modalClose">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-grid">
-        <div class="form-field">
-          <label>目标店铺 <span class="req">*</span></label>
-          <select id="fTarget"></select>
-        </div>
-        <div class="form-field">
-          <label>投放时机 <span class="req">*</span></label>
-          <select id="fTiming">
-            <option value="">-- 请选择 --</option>
-            <option value="大促节点">大促节点</option>
-            <option value="非大促节点">非大促节点</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label>核心竞店 <span class="req">*</span>（可多选）</label>
-          <div class="multi" id="fCompetitors"></div>
-        </div>
-        <div class="form-field">
-          <label>总预算（元）<span class="req">*</span></label>
-          <input type="number" id="fBudget" value="" min="1" step="1000" placeholder="请输入预算" />
-        </div>
-      </div>
-
-      <div class="form-field" style="margin-top:14px">
-        <label>目标策略池 <span class="req">*</span> <span class="ratio-hint" id="ratioHint">占比合计 0%</span></label>
-        <div class="pool-list" id="poolList"></div>
-        <button class="add-pool" id="addPoolBtn" style="margin-top:6px">+ 添加策略池</button>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn ghost" id="resetBtn">重置</button>
-      <button class="btn primary" id="applyConfigBtn">应用配置</button>
-    </div>
-  </div>
-</div>
-
+<!-- 竞品学习模式：对话框内一句话填空 #learnSentencePanel -->
 <!-- 店铺资产库 弹窗 -->
 <div class="modal-overlay" id="assetsModal">
   <div class="modal assets-modal">
     <div class="modal-header">
       <div class="modal-title">
-        <span class="ico">🗂️</span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></span>
         <span>店铺资产库</span>
       </div>
       <button class="modal-close" id="assetsModalClose">×</button>
@@ -1244,79 +2200,6 @@
       </button>
     </div>
     <div class="assets-list" id="assetsList"></div>
-  </div>
-</div>
-
-<!-- 我的技能 弹窗 -->
-<div class="modal-overlay" id="skillsModal">
-  <div class="modal" style="width:520px">
-    <div class="modal-header">
-      <div class="modal-title">
-        <span class="ico">⭐</span>
-        <span>我的技能</span>
-      </div>
-      <button class="modal-close" id="skillsModalClose">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="skill-list" id="skillList">
-        <div class="skill-item">
-          <div class="ico">📊</div>
-          <div class="info">
-            <div class="name">店铺增长趋势分析</div>
-            <div class="desc">对比本店、竞店、行业三方的 GMV / 流量 / 转化趋势</div>
-          </div>
-          <div class="toggle" data-on="true"></div>
-        </div>
-        <div class="skill-item">
-          <div class="ico">🔍</div>
-          <div class="info">
-            <div class="name">竞品爆款监控</div>
-            <div class="desc">实时监控竞店 TOP SKU / 内容 / 营销动作</div>
-          </div>
-          <div class="toggle" data-on="true"></div>
-        </div>
-        <div class="skill-item">
-          <div class="ico">🧠</div>
-          <div class="info">
-            <div class="name">策略指纹去重</div>
-            <div class="desc">同一人群结构只保留 1 条，避免重复投放</div>
-          </div>
-          <div class="toggle" data-on="true"></div>
-        </div>
-        <div class="skill-item">
-          <div class="ico">📈</div>
-          <div class="info">
-            <div class="name">大促多波次复盘</div>
-            <div class="desc">识别异常波动、智能归因</div>
-          </div>
-          <div class="toggle" data-on="true"></div>
-        </div>
-        <div class="skill-item">
-          <div class="ico">✍️</div>
-          <div class="info">
-            <div class="name">品牌调性文案生成</div>
-            <div class="desc">符合品牌调性 + 品类特征 + 合规审核</div>
-          </div>
-          <div class="toggle" data-on="true"></div>
-        </div>
-        <div class="skill-item">
-          <div class="ico">🛒</div>
-          <div class="info">
-            <div class="name">流失客源排查</div>
-            <div class="desc">定位流失人群、识别原因、推荐触达策略</div>
-          </div>
-          <div class="toggle" data-on="true"></div>
-        </div>
-        <div class="skill-item">
-          <div class="ico">📦</div>
-          <div class="info">
-            <div class="name">新品冷启动</div>
-            <div class="desc">品类品牌相关度分析、种子人群挖掘</div>
-          </div>
-          <div class="toggle" data-on="true"></div>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -1347,8 +2230,7 @@
   <div class="fullscreen-topbar">
     <div class="title" id="fullscreenTitle">营销策略规划报告</div>
     <div class="actions">
-      <button class="btn" id="fullscreenCloseBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="vertical-align:-2px;margin-right:4px"><path d="M9 3v4H5M21 9h-4V5M3 15h4v4M15 21v-4h4"/></svg>
+      <button class="btn" id="fullscreenCloseBtn" type="button">
         退出全屏
       </button>
     </div>
