@@ -1544,15 +1544,6 @@
       const html = buildReportHtml(res);
       $('#splitRight').innerHTML = html;
       $('#fullscreenBody').innerHTML = html;
-      // 渲染图表
-      setTimeout(() => {
-        renderBudgetChart(res, '#splitRight');
-        renderBudgetChart(res, '#fullscreenBody');
-        res.pools.forEach((p, i) => {
-          renderCompareChart(p, i, '#splitRight');
-          renderCompareChart(p, i, '#fullscreenBody');
-        });
-      }, 60);
     }
 
     if (fullscreen) {
@@ -1562,234 +1553,504 @@
     }
   }
 
-  function buildReportHtml(res) {
-    const usedPeople = res.pools.reduce((s, p) => s + p.coveredPeople, 0);
-    const usedBudget = res.pools.reduce((s, p) => s + p.usedBudget, 0);
-    const totalGap = res.pools.reduce((s, p) => s + p.gap, 0);
+  // 报告样式（与 reports/*.html 同一套：主页风格 + PDF 信息结构）
+  const PDF_REPORT_CSS = `
+    .pdf-report { color:#111827; font-size:13.5px; line-height:1.65; padding:4px 2px 20px; max-width:1180px; }
+    .pdf-report .header { position:relative; isolation:isolate; overflow:hidden; background:radial-gradient(ellipse 90% 80% at 8% 0%,rgba(196,181,253,.42) 0%,transparent 55%),radial-gradient(ellipse 70% 70% at 92% 10%,rgba(147,197,253,.38) 0%,transparent 50%),radial-gradient(ellipse 60% 50% at 70% 100%,rgba(253,230,210,.35) 0%,transparent 55%),radial-gradient(ellipse 50% 45% at 40% 60%,rgba(255,255,255,.7) 0%,transparent 60%),linear-gradient(165deg,#f8f7ff 0%,#f5f9ff 42%,#faf8f5 100%); color:#111827; padding:24px 26px 22px; border-radius:16px; margin-bottom:16px; border:1px solid rgba(199,210,254,.45); box-shadow:0 1px 2px rgba(15,23,42,.03); }
+    .pdf-report .header h1 { margin:0 0 6px; font-size:22px; font-weight:700; color:#0f172a; letter-spacing:.2px; }
+    .pdf-report .header .desc { margin:0 0 14px; font-size:13px; line-height:1.7; font-weight:400; color:#475569; }
+    .pdf-report .header .config { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:8px; }
+    .pdf-report .header .config .kv { background:rgba(255,255,255,.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.85); border-radius:10px; padding:8px 12px; display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .pdf-report .header .config .kv .k { font-size:11px; font-weight:400; color:#64748b; line-height:1.4; }
+    .pdf-report .header .config .kv .v { font-size:13px; font-weight:600; color:#0f172a; line-height:1.4; word-break:break-all; }
+    .pdf-report section { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:18px 22px; margin-bottom:14px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+    .pdf-report section h2 { margin:0 0 6px; font-size:22px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .pdf-report section h2 .num { background:#4f46e5; color:#fff; border-radius:6px; padding:2px 8px; font-size:13px; font-weight:600; }
+    .pdf-report .desc { margin:0 0 12px; font-size:13px; line-height:1.7; font-weight:400; color:#6b7280; }
+    .pdf-report .desc.desc-lead { border-left:3px solid #e5e7eb; padding-left:12px; }
+    .pdf-report .tbl { width:100%; border-collapse:separate; border-spacing:0; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; font-size:12.5px; background:#fff; }
+    .pdf-report .tbl thead { background-color:#eef2ff; background-image:linear-gradient(to right, transparent 14px, #e5e7eb 14px, #e5e7eb calc(100% - 14px), transparent calc(100% - 14px)); background-size:100% 1px; background-repeat:no-repeat; background-position:left bottom; }
+    .pdf-report .tbl th { background:transparent; color:#3730a3; font-weight:600; text-align:left; padding:10px 12px; border-bottom:none; white-space:nowrap; }
+    .pdf-report .tbl td { padding:10px 12px; border-top:none; vertical-align:top; text-align:left; background:transparent; }
+    .pdf-report .tbl tbody tr { background-image:linear-gradient(to right, transparent 14px, #e5e7eb 14px, #e5e7eb calc(100% - 14px), transparent calc(100% - 14px)); background-size:100% 1px; background-repeat:no-repeat; background-position:left top; }
+    .pdf-report .tbl tbody tr:first-child { background-image:none; }
+    .pdf-report .tbl tr.pool-split-row { background-image:none; background-color:transparent; }
+    .pdf-report .tbl tr.pool-split-row td { padding:8px 14px; border-top:none; background:transparent !important; }
+    .pdf-report .tbl tr.pool-split-row .pool-split-line { height:0; background:transparent; border-top:1.7px solid #d1d5db; }
+    .pdf-report .tbl tr.pool-split-row + tr { background-image:none; }
+    .pdf-report .tbl tr.exec-total { background-color:#f8fafc; background-image:linear-gradient(to right, transparent 14px, #e5e7eb 14px, #e5e7eb calc(100% - 14px), transparent calc(100% - 14px)); background-size:100% 1px; background-repeat:no-repeat; background-position:left top; }
+    .pdf-report .tbl tr.exec-total td { background:#f8fafc; font-weight:600; color:#111827; border-top:none; }
+    .pdf-report .num-hl,
+    .pdf-report .hl-red { color:#4f46e5; font-weight:700; }
+    .pdf-report .goal-cell { vertical-align:middle; text-align:left; white-space:nowrap; background:transparent !important; }
+    .pdf-report .col-action { white-space:nowrap; width:1%; }
+    .pdf-report .col-analysis { min-width:180px; max-width:300px; }
+    .pdf-report .tag { display:inline-flex; align-items:center; padding:2px 9px; border-radius:10px; font-size:11.5px; font-weight:600; line-height:1.55; white-space:nowrap; }
+    .pdf-report .tag-keep { background:#ecfdf5; color:#047857; }
+    .pdf-report .tag-fill { background:#fff7ed; color:#c2410c; }
+    .pdf-report .tag-test { background:#e0f2fe; color:#0369a1; }
+    .pdf-report .tag-skip { background:#f3f4f6; color:#374151; font-weight:500; }
+    .pdf-report .tag-purple { background:#eef2ff; color:#3730a3; }
+    .pdf-report .tag-blue { background:#eff6ff; color:#1e40af; }
+    .pdf-report .tag-goal { background:#eef2ff; color:#3730a3; }
+    .pdf-report .goal-cell .tag-goal { display:inline; background:transparent; color:#0f172a; font-size:15px; font-weight:700; padding:0; border-radius:0; line-height:1.4; }
+    .pdf-report .tbl-overview .tag-goal { display:inline; background:transparent; color:inherit; font-size:inherit; font-weight:inherit; padding:0; border-radius:0; line-height:inherit; }
+    .pdf-report .tag-orange { background:#fffbeb; color:#92400e; }
+    .pdf-report .tag-src-own { background:#eef2ff; color:#4338ca; }
+    .pdf-report .tag-src-rival { background:#fdf2f8; color:#9d174d; }
+    .pdf-report .summary { margin-top:12px; font-size:13px; line-height:1.75; color:#111827; }
+    .pdf-report .sum-label { font-weight:400; margin-bottom:8px; }
+    .pdf-report .sum-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .pdf-report .sum-block { margin:0; padding:12px 14px; background:#f8fafc; border:1px solid #eef2f7; border-radius:10px; }
+    .pdf-report .sum-head { font-size:15px; font-weight:700; color:#4f46e5; margin-bottom:6px; line-height:1.4; }
+    .pdf-report .sum-list { margin:0; padding-left:1.15em; color:#111827; }
+    .pdf-report .sum-list li { margin:3px 0; display:grid; grid-template-columns:4.5em 1fr; column-gap:6px; align-items:start; }
+    .pdf-report .sum-list .sum-act { font-weight:700; color:#111827; margin-right:0; white-space:nowrap; }
+    @media (max-width:800px) { .pdf-report .sum-grid { grid-template-columns:1fr; } }
+    .pdf-report .sum-line { display:flex; align-items:baseline; gap:0; margin:2px 0; }
+    .pdf-report .sum-crowd { color:#4f46e5; font-weight:400; }
+    .pdf-report .tbl-strat { table-layout:fixed; width:100%; }
+    .pdf-report .tbl-strat col.col-goal { width:64px; }
+    .pdf-report .tbl-strat col.col-crowd { width:210px; }
+    .pdf-report .tbl-strat col.col-strat { width:auto; min-width:280px; }
+    .pdf-report .tbl-strat col.col-num { width:90px; }
+    .pdf-report .tbl-strat .goal-cell { white-space:nowrap; }
+    .pdf-report .tbl-strat .crowd-name { max-width:none; min-width:0; white-space:normal; }
+    .pdf-report .crowd-name-main { white-space:nowrap; word-break:keep-all; font-size:12.5px; font-weight:500; }
+    .pdf-report .crowd-src-meta { margin-top:8px; display:flex; flex-direction:column; flex-wrap:nowrap; gap:5px; align-items:flex-start; }
+    .pdf-report .crowd-src-meta .tag { font-size:11px; font-weight:600; padding:2px 8px; border-radius:6px; }
+    .pdf-report .crowd-src-meta .tag-src-own,
+    .pdf-report .crowd-src-meta .tag-src-rival { font-weight:500; }
+    .pdf-report .tbl-strat-extra { table-layout:auto; width:auto; max-width:100%; }
+    .pdf-report .tbl-strat-extra col.col-goal { width:64px; }
+    .pdf-report .tbl-strat-extra col.col-crowd { width:210px; }
+    .pdf-report .tbl-strat-extra col.col-reach { width:120px; }
+    .pdf-report .tbl-strat-extra col.col-rate { width:90px; }
+    .pdf-report .tbl-strat-extra .goal-cell { white-space:nowrap; }
+    .pdf-report .tbl-strat-extra .crowd-name { max-width:none; min-width:0; white-space:normal; }
+    .pdf-report .strat-struct { font-size:12.5px; line-height:1.7; color:#4b5563; width:100%; min-width:0; max-width:none; }
+    .pdf-report .strat-struct .ss-line { display:grid; grid-template-columns:2.75em 1fr; column-gap:4px; align-items:start; margin:0 0 4px; }
+    .pdf-report .strat-struct .ss-k { font-weight:600; color:#0f172a; white-space:nowrap; }
+    .pdf-report .reason-fold { margin-top:6px; font-size:12px; color:#6b7280; }
+    .pdf-report .reason-fold > summary { cursor:pointer; list-style:none; color:#3730a3; font-weight:500; user-select:none; }
+    .pdf-report .reason-fold > summary::-webkit-details-marker { display:none; }
+    .pdf-report .reason-fold > summary::before { content:'▸ '; color:#4f46e5; }
+    .pdf-report .reason-fold[open] > summary::before { content:'▾ '; }
+    .pdf-report .reason-fold ul { margin:6px 0 0; padding-left:1.15em; color:#4b5563; line-height:1.7; }
+    .pdf-report .reason-fold .reason-em { color:#991b1b; font-weight:600; }
+    .pdf-report .reason-fold strong { font-weight:700; color:#4f46e5; }
+    .pdf-report .plan-num,
+    .pdf-report .exec-num,
+    .pdf-report .col-action { text-align:left; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .pdf-report .col-action { font-variant-numeric:normal; }
+    .pdf-report .tbl tr.plan-total td { font-weight:600; background:#f8fafc; }
+    .pdf-report .pool-h { margin:18px 0 8px; font-size:18px; font-weight:600; color:#0f172a; letter-spacing:.02em; display:flex; align-items:center; gap:8px; }
+    .pdf-report .pool-h::before { content:''; width:3px; height:17px; background:#4f46e5; border-radius:2px; }
+    .pdf-report .pool-main { margin:0 0 12px; font-size:13px; line-height:1.7; color:#6b7280; }
+    .pdf-report .crowd-card { border:1px solid #e5e7eb; border-radius:12px; padding:14px 16px; margin-bottom:12px; background:#fff; }
+    .pdf-report .crowd-h { margin:0 0 12px; padding-bottom:10px; border-bottom:1px solid #f1f5f9; font-size:14px; font-weight:500; color:#0f172a; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .pdf-report .crowd-meta { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; color:#64748b; line-height:1.4; }
+    .pdf-report .crowd-meta::before { content:''; width:1px; height:12px; background:#cbd5e1; flex-shrink:0; }
+    .pdf-report .crowd-meta .meta-act { font-weight:600; color:#0f172a; }
+    .pdf-report .crowd-meta.meta-keep .meta-act { color:#065f46; }
+    .pdf-report .crowd-meta.meta-fill .meta-act { color:#92400e; }
+    .pdf-report .crowd-meta .meta-sep { color:#cbd5e1; font-weight:400; }
+    .pdf-report .crowd-meta .meta-rate { color:#64748b; font-weight:400; }
+    .pdf-report .note-plain { margin:0 0 12px; font-size:12.5px; color:#64748b; line-height:1.7; font-weight:400; }
+    .pdf-report .note-plain .note-title { font-weight:600; font-size:12.5px; color:#475569; margin-bottom:4px; }
+    .pdf-report .note-plain ul { margin:0; padding-left:18px; }
+    .pdf-report .note-plain .em { color:#4f46e5; font-weight:700; }
+    .pdf-report .pair-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .pdf-report .pair-grid.single { grid-template-columns:1fr; }
+    .pdf-report .pair-card { border:none; border-radius:10px; overflow:hidden; background:#F1F5F9; }
+    .pdf-report .pair-h { padding:8px 12px 0; font-size:13px; font-weight:600; color:#111827; display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:none; background:transparent; }
+    .pdf-report .pair-body { padding:6px 12px 10px; }
+    .pdf-report .metric-row { margin-bottom:6px; font-size:12.5px; font-weight:400; line-height:1.65; color:#4b5563; }
+    .pdf-report .metric-row .metric-label { font-weight:400; color:#6b7280; }
+    .pdf-report .metric-row .metric-val { font-size:18px; font-weight:700; color:#4f46e5; line-height:1.1; }
+    .pdf-report .metric-row .metric-sep { font-weight:400; color:#4b5563; }
+    .pdf-report .crowd-block { margin-top:8px; padding:10px 12px; background:#fff; border-radius:8px; }
+    .pdf-report .crowd-logic { font-size:12px; line-height:1.75; color:#6b7280; font-weight:400; }
+    .pdf-report .crowd-logic b, .pdf-report .crowd-logic strong { font-weight:400; color:inherit; }
+    .pdf-report .exec-src { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+    .pdf-report .exec-num { white-space:nowrap; font-weight:400; color:#111827; }
+    .pdf-report .tbl tr.exec-total .num-hl { font-weight:700; }
+    .pdf-report .empty { color:#6b7280; padding:12px; background:#f9fafb; border:1px dashed #e5e7eb; border-radius:8px; }
+    .pdf-report .sum-pool-h { margin:18px 0 8px; font-size:18px; font-weight:600; color:#0f172a; letter-spacing:.02em; display:flex; align-items:center; gap:8px; }
+    .pdf-report .sum-pool-h::before { content:''; width:3px; height:17px; background:#f59e0b; border-radius:2px; }
+    .pdf-report .tbl .crowd-cell { min-width:260px; max-width:440px; }
+    .pdf-report .tbl .crowd-cell .crowd-logic { font-size:12px; line-height:1.7; color:#4b5563; font-weight:400; }
+    @media (max-width:800px) { .pdf-report .pair-grid { grid-template-columns:1fr; } }
+  `;
 
-    let html = '';
-    html += `<h1 class="report-h1">${escapeHtml(res.cfg.target)} · ${escapeHtml(res.cfg.timing)} 营销策略规划</h1>
-      <div class="report-subtitle">基于「${escapeHtml((res.fileMeta && res.fileMeta.name) || '示例数据')}」共 ${res.dataStats.raw} 行历史策略，标签完整 ${res.dataStats.complete} 行，手机品类 ${res.dataStats.phone} 行，命中基础过滤 ${res.dataStats.base} 行</div>`;
+  function pdfRecAction(cat, cConv) {
+    if (cat === '人有我优' || cat === '人无我有' || cat === '基本持平') return '保持投放';
+    if (cat === '人有我弱') return '补齐投放';
+    if (cat === '人有我无') {
+      if (cConv !== null && cConv >= 0.01) return '补齐投放';
+      if (cConv !== null && cConv > 0) return '测试投放';
+      return '不予投放';
+    }
+    return '不予投放';
+  }
 
-    html += `
-      <h2 class="report-h2"><span class="num">01</span> 整体执行策略</h2>
-      <div class="kpi-row">
-        <div class="kpi accent">
-          <div class="label">总预算</div>
-          <div class="val">${fmtMoney(res.cfg.budget)}</div>
-        </div>
-        <div class="kpi">
-          <div class="label">目标发送人数</div>
-          <div class="val">${fmtInt(res.totalSent)}<span class="unit">人</span></div>
-        </div>
-        <div class="kpi">
-          <div class="label">已覆盖人数</div>
-          <div class="val">${fmtInt(usedPeople)}<span class="unit">人</span></div>
-        </div>
-        <div class="kpi">
-          <div class="label">已使用预算</div>
-          <div class="val">${fmtMoney(usedBudget)}</div>
-        </div>
-      </div>`;
+  function pdfActionTag(act) {
+    if (act === '保持投放') return '<span class="tag tag-keep">保持投放</span>';
+    if (act === '补齐投放') return '<span class="tag tag-fill">补齐投放</span>';
+    if (act === '测试投放') return '<span class="tag tag-test">测试投放</span>';
+    return '<span class="tag tag-skip">' + escapeHtml(act) + '</span>';
+  }
 
-    html += `<div class="chart-card">
-        <div class="chart-title">各策略池预算分配</div>
-        <div class="chart" data-chart="budget"></div>
-      </div>`;
+  function pdfAnalysisText(m) {
+    const act = pdfRecAction(m.category, m.cConv);
+    if (m.category === '人有我优') {
+      return `本店转化优于竞店（${pct(m.tConv)} vs ${pct(m.cConv)}），<span class="num-hl">投放优势显著</span>`;
+    }
+    if (m.category === '人有我弱') {
+      return `本店转化弱于竞店（${pct(m.tConv)} vs ${pct(m.cConv)}），存在<span class="num-hl">借鉴补齐空间</span>`;
+    }
+    if (m.category === '人无我有') {
+      return `竞店无对应数据，属本店<span class="num-hl">独家资产</span>`;
+    }
+    if (m.category === '人有我无') {
+      if (act === '补齐投放') return `竞品已有落地投放，成效突出，人群存在<span class="num-hl">增量空间</span>`;
+      if (act === '测试投放') return `竞品已落地投放，人群具备测试价值`;
+      return `竞品已有落地投放，但效果不佳`;
+    }
+    return `本店与竞店整体转化率基本持平`;
+  }
 
-    res.pools.forEach((p, i) => {
-      html += `<h2 class="report-h2"><span class="num">${String(i + 2).padStart(2, '0')}</span> ${escapeHtml(p.pool.type)} 策略池（${p.pool.ratio}%）</h2>`;
-      html += `<div class="pool-summary">
-        <div class="pool-head">
-          <div class="name">${escapeHtml(p.pool.type)}</div>
-          <div class="ratio">目标 <b>${fmtInt(p.targetCount)}</b> 人 · 预算 <b>${fmtMoney(p.targetBudget)}</b></div>
-        </div>
-        <div class="pool-grid">
-          <div class="item">
-            <div class="lbl">已覆盖人数</div>
-            <div class="num">${fmtInt(p.coveredPeople)}<span class="unit">人</span></div>
-          </div>
-          <div class="item">
-            <div class="lbl">已使用预算</div>
-            <div class="num">${fmtMoney(p.usedBudget)}</div>
-          </div>
-          <div class="item">
-            <div class="lbl">剩余缺口</div>
-            <div class="num" style="color:${p.gap > 0 ? 'var(--danger)' : 'var(--success)'}">${fmtInt(p.gap)}<span class="unit">人</span></div>
-          </div>
-        </div>
-      </div>`;
+  function crowdLogicHtml(crowdId, crowdDesc) {
+    const id = escapeHtml(String(crowdId || '—'));
+    const raw = String(crowdDesc || '').trim();
+    if (!raw || raw === '无规则描述') {
+      return `<div class="crowd-logic"><div>人群包 ${id}</div></div>`;
+    }
+    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const head = lines[0].startsWith('人群包')
+      ? escapeHtml(lines[0])
+      : `人群包 ${id}：${escapeHtml(lines[0])}`;
+    const rest = lines.slice(1).map(l => `<div>${escapeHtml(l)}</div>`).join('');
+    return `<div class="crowd-logic"><div>${head}</div>${rest}</div>`;
+  }
 
-      if (!p.modules.length) {
-        html += `<div class="empty">本策略池下未找到任何可执行的三级策略模块</div>`;
-        return;
-      }
-
-      const cats = {};
-      p.modules.forEach(m => {
-        if (!cats[m.category]) cats[m.category] = [];
-        cats[m.category].push(m);
-      });
-      const catOrder = ['人有我优', '人无我有', '基本持平', '人有我弱', '人有我无'];
-      const catBadge = {
-        '人有我优': 'green', '人无我有': 'blue', '基本持平': 'gray',
-        '人有我弱': 'red', '人有我无': 'orange'
-      };
-
-      catOrder.forEach(cat => {
-        if (!cats[cat]) return;
-        const list = cats[cat];
-        html += `<h3 class="report-h3">
-          <span class="badge badge-${catBadge[cat]}">${cat}</span>
-          ${actionExplain(cat)}（${list.length} 个三级策略 / 共 ${list.reduce((s, m) => s + m.execSide.length, 0)} 条执行候选）
-        </h3>`;
-        list.forEach((m) => {
-          const realIdx = p.modules.indexOf(m);
-          html += renderModule(m, p, realIdx);
-        });
-      });
-
-      html += `<div class="chart-card">
-          <div class="chart-title">本池三级策略 · 本店 vs 竞店 整体转化率</div>
-          <div class="chart" data-chart="comp_${i}"></div>
-        </div>`;
-    });
-
-    html += `<h2 class="report-h2"><span class="num">${String(res.pools.length + 2).padStart(2, '0')}</span> 为什么是这些策略</h2>
-      <div class="explain-grid">
-        <div class="explain-card green">
-          <div class="ttl">巩固 · 人有我优</div>
-          本店在该三级策略上整体转化率高于竞店，应继续使用本店侧表现最好的具体策略。执行侧只选本店。
-        </div>
-        <div class="explain-card red">
-          <div class="ttl">优化 · 人有我弱</div>
-          本店整体落后于竞店。本店侧只展示较差的策略用于解释原因，执行侧改用竞店侧的优秀策略来补齐。
-        </div>
-        <div class="explain-card blue">
-          <div class="ttl">巩固 · 人无我有</div>
-          本店有但竞店没有。本店侧的优秀策略是独家资产，应继续执行。
-        </div>
-        <div class="explain-card orange">
-          <div class="ttl">补齐 · 人有我无</div>
-          竞店有但本店没有。竞店侧的优秀策略建议作为参考补齐，执行侧为竞店。
-        </div>
-        <div class="explain-card gray">
-          <div class="ttl">巩固 · 基本持平</div>
-          双方差距在 0.02 个百分点以内，差异不显著。本店侧作为执行侧继续巩固。
-        </div>
-        <div class="explain-card" style="background:var(--primary-soft); color:var(--primary-dark); border-color:#c7d2fe">
-          <div class="ttl">策略指纹去重</div>
-          同一人群结构只保留 1 条（即使 task_id 不同），避免同一思路被重复投放。
+  function pdfStrategyCard(s, side, opts) {
+    opts = opts || {};
+    const abValid = isFiniteNum(s.exp_sent) && s.exp_sent >= EXP_MIN && isFiniteNum(s.ctrl_size) && s.ctrl_size >= CTRL_MIN && isFiniteNum(s.inc_conv);
+    const conv = pct(s.exp_conv);
+    let metricLine = `<span class="metric-label">转化率</span> <span class="metric-val">${conv}</span>`;
+    if (abValid) {
+      metricLine += `；有效AB：是；增量转化率${pct(s.inc_conv)}`;
+    }
+    if (isFiniteNum(s.exp_sent)) {
+      metricLine += `<span class="metric-sep">｜</span>预估覆盖人群数：${fmtInt(s.exp_sent).replace(/,/g, '')}`;
+    }
+    let actTag = '';
+    if (side === 'own') {
+      actTag = ' <span class="tag tag-keep">可选择沿用</span>';
+    } else if (!opts.hideRivalTag) {
+      actTag = ' <span class="tag tag-fill">推荐参考</span>';
+    }
+    const title = side === 'rival' ? '竞店策略' : '本店最优策略';
+    return `<div class="pair-card">
+      <div class="pair-h">${title}${actTag}</div>
+      <div class="pair-body">
+        <div class="metric-row">${metricLine}</div>
+        <div class="crowd-block">
+          ${crowdLogicHtml(s.crowd_id, s.crowd_desc)}
         </div>
       </div>
-      <div class="legend-bar">
-        <span><span class="dot" style="background:#10b981"></span> 巩固-人有我优</span>
-        <span><span class="dot" style="background:#ef4444"></span> 优化-人有我弱</span>
-        <span><span class="dot" style="background:#3b82f6"></span> 巩固-人无我有</span>
-        <span><span class="dot" style="background:#f59e0b"></span> 补齐-人有我无</span>
-        <span><span class="dot" style="background:#6b7280"></span> 巩固-基本持平</span>
-      </div>`;
-    return html;
-  }
-
-  function actionExplain(cat) {
-    return {
-      '人有我优': '巩固-人有我优',
-      '人有我弱': '优化-人有我弱',
-      '人无我有': '巩固-人无我有',
-      '人有我无': '补齐-人有我无',
-      '基本持平': '巩固-基本持平'
-    }[cat] || cat;
-  }
-
-  function renderModule(m, pool, mi) {
-    const catBadge = {
-      '人有我优': 'green', '人无我有': 'blue', '基本持平': 'gray',
-      '人有我弱': 'red', '人有我无': 'orange'
-    }[m.category];
-    let html = `<div class="strat-card">
-      <div class="strat-head">
-        <div class="strat-name">
-          <span class="badge badge-${catBadge}">${m.category}</span>
-          <span>${escapeHtml(m.tag3)}</span>
-        </div>
-        <div class="strat-meta">
-          <span>本店整体转化率 <b>${pct(m.tConv)}</b></span>
-          <span>竞店整体 <b>${pct(m.cConv)}</b></span>
-          ${m.compRange ? `<span>竞店范围 <b>${pct(m.compRange[0])} ~ ${pct(m.compRange[1])}</b></span>` : ''}
-          <span>建议动作 <b style="color:var(--primary)">${m.action}</b></span>
-        </div>
-      </div>`;
-
-    if (m.execSide.length) {
-      html += `<div style="margin-top:10px; font-size:12px; color:var(--text-mute); font-weight:500">✅ 执行侧（${m.execSide.length} 条）</div>`;
-      m.execSide.forEach((s, si) => {
-        const candidate = pool.candidates.find(c => c.strategy === s && c.moduleIdx === mi);
-        const people = candidate ? candidate.finalPeople : 0;
-        const budget = people * SMS_PRICE;
-        const abValid = isFiniteNum(s.exp_sent) && s.exp_sent >= EXP_MIN && isFiniteNum(s.ctrl_size) && s.ctrl_size >= CTRL_MIN && isFiniteNum(s.inc_conv);
-        html += `<div style="margin-top:8px; padding:10px 12px; background:var(--primary-soft); border:1px dashed #c7d2fe; border-radius:8px">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-            <div style="font-size:13px; font-weight:600">#${si + 1} ${escapeHtml(s.shop_name)} · ${escapeHtml(s.task_id || '—')}</div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
-              <span class="badge ${abValid ? 'badge-green' : 'badge-gray'}">${abValid ? '有效AB' : '无有效AB'}</span>
-              <span class="badge badge-purple">候选分 ${s.candidateScore.toFixed(0)}</span>
-              <span class="badge badge-blue">${fmtInt(people)} 人 · ${fmtMoney(budget)}</span>
-            </div>
-          </div>
-          <div class="strat-detail">
-            <div class="col">
-              <div class="lbl">人群包 ID</div>
-              <div class="val">${escapeHtml(String(s.crowd_id || '—'))}</div>
-            </div>
-            <div class="col">
-              <div class="lbl">转化率 / 增量转化率</div>
-              <div class="val">${pct(s.exp_conv)} / ${abValid ? pct(s.inc_conv) : '/'}</div>
-            </div>
-            <div class="col">
-              <div class="lbl">实验发送 / 对照</div>
-              <div class="val">${fmtInt(s.exp_sent)} / ${isFiniteNum(s.ctrl_size) ? fmtInt(s.ctrl_size) : '—'}</div>
-            </div>
-          </div>
-          <div style="margin-top:6px">
-            <div class="lbl" style="font-size:11px; color:var(--text-mute); margin-bottom:2px">人群规则</div>
-            <div class="crowd-rule">${escapeHtml(s.crowd_desc || '无规则描述')}</div>
-          </div>
-        </div>`;
-      });
-    }
-
-    if (m.explSide.length) {
-      html += `<div style="margin-top:10px; font-size:12px; color:var(--text-mute); font-weight:500">ℹ️ 解释侧（${m.explSide.length} 条）</div>`;
-      m.explSide.forEach(s => {
-        const abValid = isFiniteNum(s.exp_sent) && s.exp_sent >= EXP_MIN && isFiniteNum(s.ctrl_size) && s.ctrl_size >= CTRL_MIN && isFiniteNum(s.inc_conv);
-        html += `<div style="margin-top:6px; padding:8px 12px; background:var(--gray-soft); border-radius:8px; font-size:12px; color:var(--text-soft)">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px">
-            <div>${escapeHtml(s.shop_name)} · ${escapeHtml(s.task_id || '—')} · 人群包 ${escapeHtml(String(s.crowd_id || '—'))}</div>
-            <div>
-              <span class="badge ${abValid ? 'badge-green' : 'badge-gray'}">${abValid ? '有效AB' : '无有效AB'}</span>
-              转化率 ${pct(s.exp_conv)} / 增量 ${abValid ? pct(s.inc_conv) : '/'} · 发送 ${fmtInt(s.exp_sent)}
-            </div>
-          </div>
-          <div class="crowd-rule" style="margin-top:4px">${escapeHtml(s.crowd_desc || '无规则描述')}</div>
-        </div>`;
-      });
-    }
-
-    html += `<div class="strat-explain">
-      <b>为什么是这条：</b>${whyExplain(m)}
     </div>`;
-    html += `</div>`;
+  }
+
+  function buildReportHtml(res) {
+    const cfg = res.cfg;
+    const competitors = (cfg.competitors || []).join('、') || '—';
+    const poolGoal = (cfg.pools || []).map(p => `${p.type}${p.ratio}%`).join(' + ');
+    const brandShort = (cfg.target || '').replace(/京东自营旗舰店/g, '').replace(/旗舰店/g, '') || '营销';
+
+    let html = `<style>${PDF_REPORT_CSS}</style><div class="pdf-report">`;
+    html += `<div class="header">
+      <h1>${escapeHtml(brandShort)}营销策略规划</h1>
+      <div class="config">
+        <div class="kv"><span class="k">竞店</span><span class="v">${escapeHtml(competitors)}</span></div>
+        <div class="kv"><span class="k">节点</span><span class="v">${escapeHtml(cfg.timing || '—')}</span></div>
+        <div class="kv"><span class="k">目标</span><span class="v">${escapeHtml(poolGoal)}</span></div>
+        <div class="kv"><span class="k">总预算</span><span class="v">${fmtMoney(cfg.budget)}</span></div>
+        <div class="kv"><span class="k">刊例价</span><span class="v">${SMS_PRICE} 元/条</span></div>
+      </div>
+    </div>`;
+
+    // 01 预算规划及收益预估
+    html += `<section>
+      <h2><span class="num">01</span> 预算规划及收益预估</h2>
+      <p class="desc">按投放目标分配预算，预估转化人数</p>
+      <table class="tbl tbl-overview"><thead><tr>
+        <th>一级目标</th><th>预算</th><th>预估投放人数</th><th>预估转化率</th><th>预估转化人数</th>
+      </tr></thead><tbody>`;
+    res.pools.forEach(p => {
+      let wSent = 0, wPaid = 0;
+      p.candidates.filter(c => c.selected && c.finalPeople > 0).forEach(c => {
+        const s = c.strategy;
+        if (isFiniteNum(s.exp_conv) && c.finalPeople > 0) {
+          wSent += c.finalPeople;
+          wPaid += c.finalPeople * s.exp_conv;
+        }
+      });
+      const estConv = wSent > 0 ? wPaid / wSent : null;
+      const estPeople = estConv !== null ? Math.round(p.coveredPeople * estConv) : '—';
+      html += `<tr>
+        <td><span class="tag tag-goal">${escapeHtml(p.pool.type)}</span></td>
+        <td>${fmtMoney(p.targetBudget)}</td>
+        <td>${fmtInt(p.coveredPeople || p.targetCount)}</td>
+        <td>${estConv !== null ? pct(estConv) : '—'}</td>
+        <td>${estPeople}</td>
+      </tr>`;
+    });
+    html += `</tbody></table>
+    </section>`;
+
+    // 02 人群投放建议
+    html += `<section>
+      <h2><span class="num">02</span> 人群投放建议</h2>
+      <p class="desc">围绕投放目标，基于本店历史投放表现，进行店铺诊断，同时参考行业竞品投放表现，推荐人群投放方向</p>`;
+
+    const diagRows = [];
+    const summaryBuckets = {};
+    res.pools.forEach(p => {
+      summaryBuckets[p.pool.type] = { '保持投放': [], '补齐投放': [], '测试投放': [] };
+      p.modules.forEach(m => {
+        const act = pdfRecAction(m.category, m.cConv);
+        diagRows.push({
+          pool: p.pool.type,
+          tag3: m.tag3,
+          tConv: m.tConv,
+          cConv: m.cConv,
+          analysis: pdfAnalysisText(m),
+          action: act,
+          category: m.category
+        });
+        if (summaryBuckets[p.pool.type][act]) {
+          summaryBuckets[p.pool.type][act].push(m.tag3);
+        }
+      });
+    });
+
+    if (!diagRows.length) {
+      html += `<div class="empty">暂无诊断数据</div>`;
+    } else {
+      html += `<div style="overflow-x:auto;"><table class="tbl"><thead><tr>
+        <th>一级目标</th><th>投放人群</th><th>本店平均转化率</th><th>本店历史投放占比</th><th>竞店平均转化率</th><th>分析结果</th><th class="col-action">推荐动作</th>
+      </tr></thead><tbody>`;
+      const byPool = {};
+      diagRows.forEach(r => {
+        if (!byPool[r.pool]) byPool[r.pool] = [];
+        byPool[r.pool].push(r);
+      });
+      Object.keys(byPool).forEach((poolName, poolIdx) => {
+        const rows = byPool[poolName];
+        const maxT = rows.reduce((m, r) => (r.tConv !== null && (m === null || r.tConv > m) ? r.tConv : m), null);
+        const maxC = rows.reduce((m, r) => (r.cConv !== null && (m === null || r.cConv > m) ? r.cConv : m), null);
+        if (poolIdx > 0) {
+          html += `<tr class="pool-split-row"><td colspan="7"><div class="pool-split-line"></div></td></tr>`;
+        }
+        rows.forEach((r, i) => {
+          const tHtml = r.tConv !== null
+            ? (maxT !== null && r.tConv === maxT ? `<td class="num-hl">${pct(r.tConv)}</td>` : `<td>${pct(r.tConv)}</td>`)
+            : `<td>-</td>`;
+          const cHtml = r.cConv !== null
+            ? (maxC !== null && r.cConv === maxC ? `<td class="num-hl">${pct(r.cConv)}</td>` : `<td>${pct(r.cConv)}</td>`)
+            : `<td>-</td>`;
+          html += `<tr>`;
+          if (i === 0) html += `<td class="goal-cell" rowspan="${rows.length}"><span class="tag tag-goal">${escapeHtml(poolName)}</span></td>`;
+          html += `<td>${escapeHtml(r.tag3)}</td>`;
+          html += tHtml;
+          html += `<td>-</td>`;
+          html += cHtml;
+          html += `<td class="col-analysis">${r.analysis}</td>`;
+          html += `<td class="col-action">${pdfActionTag(r.action)}</td>`;
+          html += `</tr>`;
+        });
+      });
+      html += `</tbody></table></div>`;
+    }
+
+    const sumBlocks = [];
+    Object.keys(summaryBuckets).forEach(poolName => {
+      const bucket = summaryBuckets[poolName];
+      const lines = [];
+      ['保持投放', '补齐投放', '测试投放'].forEach(act => {
+        const list = bucket[act] || [];
+        if (!list.length) return;
+        lines.push(`<li><span class="sum-act">${escapeHtml(act)}</span><span>${escapeHtml(list.join('、'))}</span></li>`);
+      });
+      if (!lines.length) return;
+      sumBlocks.push(`<div class="sum-block"><div class="sum-head">${escapeHtml(poolName)}人群策略：</div><ul class="sum-list">${lines.join('')}</ul></div>`);
+    });
+    if (sumBlocks.length) {
+      html += `<div class="summary"><div class="sum-label">结合上表分析，可针对以下人群类型开展投放：</div><div class="sum-grid">${sumBlocks.join('')}</div></div>`;
+    } else {
+      html += `<div class="summary">暂无推荐投放人群</div>`;
+    }
+    html += `</section>`;
+
+    // 03 人群策略规划
+    html += `<section>
+      <h2><span class="num">03</span> 人群策略规划</h2>
+      <p class="desc">结合本次推广目标、预算额度，各策略历史转化效果与预估消耗，编排策略包，输出可落地的投放执行方案</p>`;
+
+    const planByPool = {};
+    let planBudgetSum = 0, planPeopleSum = 0, planSuccessSum = 0;
+    res.pools.forEach(p => {
+      const rows = p.candidates.filter(c => c.selected && c.finalPeople > 0);
+      if (rows.length) planByPool[p.pool.type] = rows;
+    });
+    if (!Object.keys(planByPool).length) {
+      html += `<div class="empty">暂无策略规划</div>`;
+    } else {
+      html += `<div style="overflow-x:auto;"><table class="tbl tbl-strat"><colgroup>
+        <col class="col-goal"><col class="col-crowd"><col class="col-strat">
+        <col class="col-num"><col class="col-num"><col class="col-num"><col class="col-num">
+      </colgroup><thead><tr>
+        <th>一级目标</th><th>人群</th><th>策略结构</th><th>预估投放人数</th><th>预计成功人数</th><th>预算投入</th><th>投入占比</th>
+      </tr></thead><tbody>`;
+      Object.keys(planByPool).forEach((poolName, poolIdx) => {
+        const rows = planByPool[poolName];
+        if (poolIdx > 0) {
+          html += `<tr class="pool-split-row"><td colspan="7"><div class="pool-split-line"></div></td></tr>`;
+        }
+        rows.forEach((c, i) => {
+          const s = c.strategy;
+          const people = c.finalPeople || 0;
+          const success = Math.round(people * 0.3);
+          const cost = success * SMS_PRICE;
+          planPeopleSum += people;
+          planSuccessSum += success;
+          planBudgetSum += cost;
+          const share = cfg.budget > 0 ? ((cost / cfg.budget) * 100).toFixed(2).replace(/\.00$/, '') + '%' : '—';
+          const costStr = Number.isInteger(cost) ? fmtInt(cost) : Number(cost).toLocaleString(undefined, { maximumFractionDigits: 2 });
+          const reasonLis = buildNoteLis(c.module, s.shop_name === cfg.target ? s : null, s.shop_name !== cfg.target ? s : null);
+          html += `<tr>`;
+          if (i === 0) html += `<td class="goal-cell" rowspan="${rows.length}"><span class="tag tag-goal">${escapeHtml(poolName)}</span></td>`;
+          const srcLabel = s.shop_name === cfg.target ? '本店' : '竞店';
+          const srcCls = srcLabel === '本店' ? 'tag-src-own' : 'tag-src-rival';
+          const actLabel = pdfRecAction(c.module.category, c.module.cConv);
+          const judgeCls = actLabel === '保持投放' ? 'tag-keep' : (actLabel === '补齐投放' ? 'tag-fill' : (actLabel === '测试投放' ? 'tag-test' : 'tag-skip'));
+          html += `<td class="crowd-name"><div class="crowd-name-main">${escapeHtml(c.module.tag3)}</div><div class="crowd-src-meta"><span class="tag ${srcCls}">来源：${srcLabel}</span><span class="tag ${judgeCls}">${escapeHtml(c.module.category)} ${escapeHtml(actLabel)}</span></div></td>`;
+          html += `<td><div class="strat-struct">
+            <div class="crowd-block">${crowdLogicHtml(s.crowd_id, s.crowd_desc)}</div>
+            <details class="reason-fold"><summary>选择理由</summary><ul>${reasonLis}</ul></details>
+          </div></td>`;
+          html += `<td class="plan-num">${fmtInt(people)}</td>`;
+          html += `<td class="plan-num">${fmtInt(success)}</td>`;
+          html += `<td class="plan-num">${costStr}</td>`;
+          html += `<td class="plan-num">${share}</td>`;
+          html += `</tr>`;
+        });
+      });
+      const totalShare = cfg.budget > 0 ? ((planBudgetSum / cfg.budget) * 100).toFixed(0) + '%' : '—';
+      const totalCostStr = Number.isInteger(planBudgetSum) ? fmtInt(planBudgetSum) : Number(planBudgetSum).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      html += `<tr class="plan-total"><td colspan="3">合计</td><td class="plan-num">${fmtInt(planPeopleSum)}</td><td class="plan-num">${fmtInt(planSuccessSum)}</td><td class="plan-num">${totalCostStr}</td><td class="plan-num">${totalShare}</td></tr>`;
+      html += `</tbody></table></div>`;
+    }
+    html += `</section>`;
+
+    // 04 其他策略建议
+    html += `<section>
+      <h2><span class="num">04</span> 其他策略建议</h2>
+      <p class="desc">受预算限制，部分人群未参与投放；同时，人有我优人群存在竞店优质策略可供参考。若需要扩大投放覆盖范围，可追加预算，实现更多人群投放。</p>`;
+
+    const extraRows = [];
+    res.pools.forEach(p => {
+      p.modules.forEach(m => {
+        if (m.category !== '人有我优') return;
+        const own = (m.execSide || []).filter(s => s.shop_name === cfg.target)
+          .concat((m.explSide || []).filter(s => s.shop_name === cfg.target));
+        const rival = (m.execSide || []).filter(s => s.shop_name !== cfg.target)
+          .concat((m.explSide || []).filter(s => s.shop_name !== cfg.target));
+        const seen = new Set();
+        const uniq = list => list.filter(s => {
+          const k = String(s.crowd_id || s.task_id || Math.random());
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+        const ownU = uniq(own)[0];
+        const rivalU = uniq(rival)[0];
+        if (!ownU || !rivalU) return;
+        extraRows.push({ pool: p.pool.type, tag3: m.tag3, s: rivalU });
+      });
+    });
+
+    if (!extraRows.length) {
+      html += `<div class="empty">暂无其他策略建议</div>`;
+    } else {
+      html += `<div style="overflow-x:auto;"><table class="tbl tbl-strat-extra"><colgroup>
+        <col class="col-goal"><col class="col-crowd"><col class="col-strat"><col class="col-reach"><col class="col-rate">
+      </colgroup><thead><tr>
+        <th>目标</th><th>建议人群</th><th>推荐策略</th><th>预估可触达人数</th><th>预估转化率</th>
+      </tr></thead><tbody>`;
+      const byPool = {};
+      extraRows.forEach(r => {
+        if (!byPool[r.pool]) byPool[r.pool] = [];
+        byPool[r.pool].push(r);
+      });
+      Object.keys(byPool).forEach(poolName => {
+        const rows = byPool[poolName];
+        rows.forEach((r, i) => {
+          const reach = isFiniteNum(r.s.crowd_count) ? fmtInt(r.s.crowd_count) : (isFiniteNum(r.s.exp_sent) ? fmtInt(r.s.exp_sent) : '—');
+          html += `<tr>`;
+          if (i === 0) html += `<td class="goal-cell" rowspan="${rows.length}"><span class="tag tag-goal">${escapeHtml(poolName)}</span></td>`;
+          const extraSrc = r.s.shop_name === cfg.target ? '本店' : '竞店';
+          const extraSrcCls = extraSrc === '本店' ? 'tag-src-own' : 'tag-src-rival';
+          html += `<td class="crowd-name"><div class="crowd-name-main">${escapeHtml(r.tag3)}</div><div class="crowd-src-meta"><span class="tag ${extraSrcCls}">来源：${extraSrc}</span></div></td>`;
+          html += `<td><div class="strat-struct">
+            <div class="crowd-block">${crowdLogicHtml(r.s.crowd_id, r.s.crowd_desc)}</div>
+            <details class="reason-fold"><summary>选择理由</summary><ul>
+              <li>该人群方向本店整体转化率高于竞店，但<strong>竞店存在高转化率策略</strong>，与本店最优策略具备差异化，可覆盖更多潜在客户，予以推荐。</li>
+            </ul></details>
+          </div></td>`;
+          html += `<td class="plan-num">${reach}</td>`;
+          html += `<td class="plan-num">${pct(r.s.exp_conv)}</td>`;
+          html += `</tr>`;
+        });
+      });
+      html += `</tbody></table></div>`;
+    }
+    html += `</section></div>`;
     return html;
+  }
+
+  function buildNoteLis(m, ownS, rivalS) {
+    const lines = [];
+    if (ownS && rivalS) {
+      lines.push(`该人群下本店最优策略转化率为 <span class="em">${pct(ownS.exp_conv)}</span>，可选择沿用该策略；`);
+      lines.push(`竞店存在转化率 <span class="em">${pct(rivalS.exp_conv)}</span> 的高转化策略，与本店最优策略具备差异化，可覆盖更多潜在客户，予以推荐。`);
+    } else if (ownS) {
+      const abValid = isFiniteNum(ownS.exp_sent) && ownS.exp_sent >= EXP_MIN && isFiniteNum(ownS.ctrl_size) && ownS.ctrl_size >= CTRL_MIN && isFiniteNum(ownS.inc_conv);
+      if (abValid) {
+        lines.push(`该人群下本店最优策略转化率为 <span class="em">${pct(ownS.exp_conv)}</span>（有效AB，增量转化率 ${pct(ownS.inc_conv)}），可选择沿用该策略。`);
+      } else {
+        lines.push(`该人群下本店最优策略转化率为 <span class="em">${pct(ownS.exp_conv)}</span>，可选择沿用该策略。`);
+      }
+    } else if (rivalS || m.category === '人有我无') {
+      const cRate = rivalS ? pct(rivalS.exp_conv) : pct(m.cConv);
+      lines.push(`本店暂无该人群历史投放记录，可参考竞店投放经验；竞店历史最优策略转化率为 <span class="em">${cRate}</span>。`);
+    } else if (m.category === '人有我弱') {
+      lines.push(`该人群下本店基准转化率为 <span class="em">${pct(m.tConv)}</span>，竞店转化率 <span class="em">${pct(m.cConv)}</span>，建议参考竞店高转化策略补齐；`);
+    } else {
+      lines.push(escapeHtml(whyExplain(m)));
+    }
+    return lines.map(t => `<li>${t}</li>`).join('');
   }
 
   function whyExplain(m) {
     const d = m.tConv !== null && m.cConv !== null ? m.tConv - m.cConv : null;
     const dp = d !== null ? (d * 100).toFixed(2) : '—';
-    if (m.category === '人有我优') return `本店整体转化率（${pct(m.tConv)}）高于竞店（${pct(m.cConv)}）${dp} 个百分点，属于本店优势区，沿用本店侧表现更好的具体策略。`;
-    if (m.category === '人有我弱') return `本店整体转化率（${pct(m.tConv)}）低于竞店（${pct(m.cConv)}）${Math.abs(d * 100).toFixed(2)} 个百分点，需要借鉴竞店侧的具体规则。`;
-    if (m.category === '人无我有') return `竞店没有使用过「${m.tag3}」，这是本店的独家资产，应继续执行。`;
-    if (m.category === '人有我无') return `本店没有使用过「${m.tag3}」，但竞店整体转化率达到 ${pct(m.cConv)}，建议补齐这条策略。`;
+    if (m.category === '人有我优') return `该人群下本店最优策略转化率为 ${pct(m.tConv)}，可选择沿用该策略。`;
+    if (m.category === '人有我弱') return `该人群下本店基准转化率为 ${pct(m.tConv)}，竞店转化率 ${pct(m.cConv)}，建议参考竞店高转化策略补齐；`;
+    if (m.category === '人无我有') return `该人群下本店最优策略转化率为 ${pct(m.tConv)}，可选择沿用该策略。`;
+    if (m.category === '人有我无') return `本店暂无该人群历史投放记录，可参考竞店投放经验；竞店历史最优策略转化率为 ${pct(m.cConv)}。`;
     return `本店与竞店整体转化率差距在 0.02 个百分点以内（实际差 ${dp} pp），双方基本持平，本店侧继续巩固。`;
   }
 

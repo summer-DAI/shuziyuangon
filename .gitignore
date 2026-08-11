@@ -4,3 +4,14 @@
 node_modules/
 .env
 dist/
+
+# Office 临时锁文件
+~$*
+**/~$*
+
+# PDF 拆页/对照图（本地迭代用，体积大）
+screenshots/pdf_*_pages/
+screenshots/pdf_ref/
+screenshots/pdf_yijia_pages/
+screenshots/*_extract.txt
+screenshots/iqoo_web_text.txt
