@@ -1,0 +1,38 @@
+Google AI Studio Apps 上传说明
+
+一、上传文件
+请按以下顺序用“+”逐个添加，不要上传 zip，也不要上传 prepare_ai_studio.py：
+
+1. index.html
+2. app.js
+3. reports/dafeixin.html
+4. reports/dafeixin-review.html
+
+如果 AI Studio 不保留目录层级，请明确告诉它：
+- dafeixin.html 的目标路径是 reports/dafeixin.html
+- dafeixin-review.html 的目标路径是 reports/dafeixin-review.html
+
+二、建议直接使用的提示词
+
+请严格按照我上传的文件复现这个“营销数字员工”静态前端 Demo：
+
+1. 入口文件为 index.html，交互逻辑为 app.js。
+2. 两份报告必须分别放在 reports/dafeixin.html 和 reports/dafeixin-review.html。
+3. 保持原有 HTML、CSS、JavaScript 技术栈，不要改写为 React，不要重新设计 UI。
+4. 保持中文文案、布局尺寸、颜色、交互状态和演示数据。
+5. 保留完整链路：首页 → 营销策略专家 → 配置表单 → ROI 澄清 → 报告分栏 → 一键投放二次确认 → 对话区投放结果。
+6. 技能和连接器的管理页选择状态要与首页超级对话框标签双向同步。
+7. 超级对话框底部标签区只显示技能和连接器；营销策略专家使用独立的专家上下文标签。
+8. 竞店多选结果显示在竞店输入框内部。
+9. 不要恢复文件上传功能。
+10. 优先直接运行现有代码；只有遇到平台路径限制时才做最小改动。
+
+三、体积说明
+- 已移除内嵌 XLSX、ECharts 和报告 Base64，避免单文件过大导致 Invalid argument。
+- ECharts 通过 CDN 加载。
+- 当前 Demo 已取消 Excel 上传，因此不需要 XLSX。
+
+四、重新生成上传包
+主 Demo 更新后，在项目根目录运行：
+
+python3 prepare_ai_studio.py

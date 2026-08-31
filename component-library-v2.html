@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>营销数字员工组件库 v2</title>
+<style>
+  :root { --text:#111827; --muted:#6b7280; --border:#e5e7eb; --bg:#f8fafc; --primary:#4f46e5; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; color: var(--text); background: var(--bg); margin: 0; padding: 24px 20px 80px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px 40px; box-shadow: 0 4px 24px rgba(15,23,42,.06); }
+  h1 { font-size: 1.75rem; margin: 0 0 1rem; border-bottom: 2px solid var(--primary); padding-bottom: .5rem; }
+  h2 { font-size: 1.35rem; margin: 2rem 0 .75rem; color: #1e293b; }
+  h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+  h4 { font-size: 1rem; margin: 1.25rem 0 .4rem; color: #334155; }
+  p { margin: .5rem 0; }
+  blockquote { margin: .75rem 0; padding: 10px 14px; background: #f1f5f9; border-left: 3px solid var(--primary); color: #334155; }
+  a { color: var(--primary); }
+  code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: .9em; }
+  pre.code { background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafafa; }
+  figure { margin: 16px 0 24px; }
+  figure img { max-width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+  figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+  .banner { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="banner">本地阅读版 · 若 Markdown 预览异常，请用浏览器打开本 HTML。JoySpace：<a href="https://joyspace.jd.com/pages/V1aFmOLVrid3a0fcfAja">组件库 v2</a></div>
+<h1>【营销数字员工】组件库 v2 · 长任务 Demo 实证版</h1>
+
+<blockquote><strong>版本</strong>：v0.2  </blockquote>
+<blockquote><strong>日期</strong>：2026-08-26  </blockquote>
+<blockquote><strong>JoySpace</strong>：<a href="https://joyspace.jd.com/pages/V1aFmOLVrid3a0fcfAja" target="_blank" rel="noopener">【营销数字员工】组件库 v2 · 长任务 Demo 实证版</a>（<code>01智能营销-数字员工</code> 目录）  </blockquote>
+<blockquote><strong>实证来源</strong>：<code>种子客户-达霏欣_副本/demo</code>（达霏欣营销策略规划长任务 demo）  </blockquote>
+<blockquote><strong>延续文档</strong>：<a href="https://joyspace.jd.com/pages/QpHnvr3AKzQc6gNxHDG5" target="_blank" rel="noopener">组件库梳理 v1</a> · <a href="https://joyspace.jd.com/pages/rHcqR6zuB7vN4QwMagek" target="_blank" rel="noopener">对话公共 & 策略报告 PRD</a></blockquote>
+
+<hr>
+
+<h2>1. 目的与适用范围</h2>
+
+<h3>1.1 目的</h3>
+
+<p>建立一套营销数字员工可复用的<strong>产品组件</strong>与<strong>页面模版</strong>，满足 MVP 版本需求；后期新场景通过<strong>组合已有组件或模版</strong>快速上线。</p>
+
+<p>v2 在 v1 四层分类不变的前提下，用<strong>已跑通的长任务 demo</strong> 填充组件清单、样式变体与复用路径，避免「只有分类、没有实例」。</p>
+
+<h3>1.2 用户路线 1：生成营销策略并执行</h3>
+
+<table>
+<thead><tr><th>步骤</th><th>用户动作</th><th>页面/组件</th><th>Demo 锚点</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>进入首页</td><td>欢迎区 + 对话框 + 专家区 + 案例区</td><td><code>#homeView</code>、<code>#homeHero</code></td></tr>
+<tr><td>2</td><td>用户登录</td><td>登录弹窗</td><td><code>#loginModal</code></td></tr>
+<tr><td>3</td><td>选择营销策略专家</td><td>专家卡片 / 填空标签</td><td><code>#expertModules</code></td></tr>
+<tr><td>4</td><td>输入店铺、投放节点</td><td>对话框</td><td><code>#fTarget</code>、<code>#fTiming</code></td></tr>
+<tr><td>5</td><td>点击发送</td><td>发送按钮</td><td><code>#sendBtn</code></td></tr>
+<tr><td>6</td><td>表格补充策略与内容信息</td><td>策略配置卡</td><td><code>.strategy-config-card</code></td></tr>
+<tr><td>7</td><td>确认并生成策略</td><td>确认按钮</td><td><code>.strategy-config-submit</code></td></tr>
+<tr><td>8</td><td>ROI 澄清</td><td>ROI 澄清卡（条件触发）</td><td><code>showRoiClarifyCard()</code></td></tr>
+<tr><td>9</td><td>查看报告</td><td>报告卡片 + 右栏</td><td><code>#reportPane</code></td></tr>
+<tr><td>10</td><td>点击一键投放</td><td>报告底栏按钮</td><td><code>data-report-action="launch"</code></td></tr>
+<tr><td>11</td><td>弹出确认投放弹窗</td><td>投放确认 Modal</td><td><code>#launchConfirmModal</code></td></tr>
+<tr><td>12</td><td>二次确认</td><td>「确认创建」</td><td><code>#launchConfirmSubmitBtn</code></td></tr>
+<tr><td>13</td><td>返回投放完成结果</td><td>成功态</td><td><code>#launchConfirmSuccess</code></td></tr>
+</tbody></table>
+
+<pre class="code">
+进入首页 → 登录 → 选营销策略专家 → 填店铺/节点 → 发送
+  → 补配置表格 → 确认并生成 → [ROI 澄清] → 查看报告
+  → 一键投放 → 确认弹窗 → 二次确认 → 投放完成结果
+</pre>
+
+<h3>1.3 MVP 核心链路（组件视角）</h3>
+
+<pre class="code">
+用户输入需求
+  → 登录鉴权
+  → 信息补充表格（策略 + 内容字段）
+  → 思考过程呈现
+  → ROI 可达性澄清（条件触发）
+  → 结果呈现（报告 + 一键投放）
+  → 投放确认弹窗 → 完成结果
+  → 多轮对话 / 投后预告（可选）
+</pre>
+
+<h3>1.4 本次 demo 额外跑通的能力</h3>
+
+<table>
+<thead><tr><th>能力</th><th>说明</th></tr></thead><tbody>
+<tr><td>ROI 可达性澄清闸口</td><td>执行中暂停，展示本店/竞店/行业 ROI，支持调整目标或仍要生成</td></tr>
+<tr><td>内嵌分栏报告预览</td><td>对话左栏 + 报告右栏，可拖拽调整宽度</td></tr>
+<tr><td>一键投放</td><td>短信文案生成 → 编辑确认 → 自动执行 → 完成态折叠</td></tr>
+<tr><td>投后复盘预告</td><td>投放完成后 bot 提示「3 天后可复盘」；侧栏专家仍为 coming-soon</td></tr>
+</tbody></table>
+
+<h3>1.5 代码锚点</h3>
+
+<table>
+<thead><tr><th>类型</th><th>路径</th></tr></thead><tbody>
+<tr><td>样式全集</td><td><code>demo/index.html</code>（<code>:root</code> + 13 个 CSS 分区）</td></tr>
+<tr><td>交互逻辑</td><td><code>demo/app.js</code>（<code>CLARIFY_PROFILES</code>、<code>EXEC_STEP_DEFS</code>、<code>renderLaunchPanelHtml</code>）</td></tr>
+<tr><td>报告样例</td><td><code>demo/reports/dafeixin.html</code></td></tr>
+<tr><td>流程规则</td><td><code>营销策略规划_完整流程与规则汇编.md</code></td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>2. 分类体系与判定规则</h2>
+
+<h3>2.1 四层组件 + 页面模版（沿用 v1）</h3>
+
+<table>
+<thead><tr><th>层级</th><th>定义</th><th>v2 填充原则</th></tr></thead><tbody>
+<tr><td><strong>基础交互组件</strong></td><td>基础展示与用户操作</td><td>chip / badge / button / modal 等原子件</td></tr>
+<tr><td><strong>全局工作台框架组件</strong></td><td>固定结构与全局导航</td><td>sidebar、分栏、overlay 等壳层</td></tr>
+<tr><td><strong>AI 任务工作区组件</strong></td><td>任务提出 → 澄清 → 执行 → 继续操作</td><td>按执行前 / 中 / 后组织</td></tr>
+<tr><td><strong>营销策略报告组件</strong></td><td>营销专业信息与决策动作</td><td>对齐 01–04 报告骨架与表格语义</td></tr>
+<tr><td><strong>页面模版</strong></td><td>组合前四层、规定页面结构</td><td>长任务 / 短任务 / 纯报告阅读</td></tr>
+</tbody></table>
+
+<h3>2.2 组件判定规则</h3>
+
+<table>
+<thead><tr><th>问题</th><th>归入</th></tr></thead><tbody>
+<tr><td>是否跨所有专家/场景出现？</td><td>基础交互 或 全局框架</td></tr>
+<tr><td>是否表达「任务进行状态」或「人机协同」？</td><td>AI 任务工作区</td></tr>
+<tr><td>是否表达营销策略专业结论（人群/预算/ROI）？</td><td>营销策略报告</td></tr>
+<tr><td>是否规定整页信息结构与跳转？</td><td>页面模版</td></tr>
+<tr><td>是否与 exec-panel 同族（可折叠过程/状态）？</td><td>工作区组件，标注 <strong>FoldablePanel 族</strong></td></tr>
+<tr><td>是否仅为某 Skill 一次性文案？</td><td><strong>不进组件库</strong>，放 Skill 配置</td></tr>
+</tbody></table>
+
+<h3>2.3 组件族（v2 新增）</h3>
+
+<table>
+<thead><tr><th>组件族</th><th>成员</th><th>行为模式</th></tr></thead><tbody>
+<tr><td><strong>FoldablePanel 族</strong></td><td><code>exec-panel</code>、<code>status-fold</code></td><td>运行中全展 → 完成后胶囊收起 → 可展开明细</td></tr>
+<tr><td><strong>Clarify 族</strong></td><td>参数澄清卡、ROI 闸口卡</td><td>问题 + 选项 pills + 手动输入 + 确认态</td></tr>
+<tr><td><strong>Deliverable 族</strong></td><td><code>product-row</code> + <code>launch-slot</code></td><td>成果入口与后续执行动作嵌套</td></tr>
+<tr><td><strong>Tag 语义族</strong></td><td>动作/来源/一级目标标签</td><td>总览纯文本 vs <code>goal-cell</code> 加粗 rowspan</td></tr>
+<tr><td><strong>ModeSwitch 族</strong></td><td><code>learn-mode-bar</code> + <code>tool-btn</code></td><td>专家子模式切换；可复用于其他专家工作区</td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>3. 组件清单总表</h2>
+
+<p>图例：<strong>状态</strong> = 已实现 / 部分 / 待开发</p>
+
+<h3>3.1 基础交互组件</h3>
+
+<table>
+<thead><tr><th>组件</th><th>样式 / 状态变体</th><th>CSS / 函数锚点</th><th>状态</th></tr></thead><tbody>
+<tr><td><strong>Button 按钮</strong></td><td><code>primary</code> / <code>ghost</code> / <code>launch-mini-btn</code> / <code>act-btn</code> / <code>tool-btn</code> / <code>mode-disabled</code></td><td><code>.launch-btn</code>、<code>.learn-mode-bar .tool-btn</code></td><td>已实现</td></tr>
+<tr><td><strong>Badge 标签</strong></td><td><code>badge-green/red/blue/orange/gray/purple</code></td><td><code>.badge-*</code></td><td>已实现</td></tr>
+<tr><td><strong>报告 Tag</strong></td><td><code>tag-goal</code> / <code>tag-fill</code> / <code>tag-keep</code> / 来源标签</td><td><code>reports/dafeixin.html</code></td><td>已实现</td></tr>
+<tr><td><strong>Chip 信息条</strong></td><td><code>loaded-file</code> / <code>preset-chip</code> / <code>config-chip</code> / <code>clarify-result</code></td><td><code>renderLoadedFileChip</code> 等</td><td>已实现</td></tr>
+<tr><td><strong>选项 Pill</strong></td><td>默认 / <code>selected</code> / <code>manual-opt</code> / <code>waiting-manual</code></td><td><code>.clarify-opt</code></td><td>已实现</td></tr>
+<tr><td><strong>Toast</strong></td><td>default / <code>success</code> / <code>error</code></td><td><code>#toast</code></td><td>已实现</td></tr>
+<tr><td><strong>Modal 壳</strong></td><td>遮罩 + tabs（知识库/记忆库/指标库）</td><td><code>#assetsModal</code></td><td>已实现</td></tr>
+<tr><td><strong>表单控件</strong></td><td>多行输入、URL 输入、combobox、<code>.learn-blank</code></td><td><code>.super-textarea</code>、<code>launch-sms-editor</code></td><td>已实现</td></tr>
+</tbody></table>
+
+<p><strong>视觉原则（报告 Tag）</strong>：语义色仅表状态/动作；一级目标在 01 总览表无底色，02/04 用 <code>goal-cell</code> 加粗无胶囊。</p>
+
+<h3>3.2 全局工作台框架组件</h3>
+
+<table>
+<thead><tr><th>组件</th><th>样式变体</th><th>锚点</th><th>状态</th></tr></thead><tbody>
+<tr><td><strong>App Shell</strong></td><td>sidebar 248px + main</td><td><code>.app</code></td><td>已实现</td></tr>
+<tr><td><strong>Brand 品牌区</strong></td><td><code>brand-mark</code> 渐变 + 双行标题</td><td>sidebar 顶部</td><td>已实现</td></tr>
+<tr><td><strong>Nav 导航</strong></td><td><code>nav-item</code> active / <code>nav-subitem</code></td><td>侧栏</td><td>已实现</td></tr>
+<tr><td><strong>RecentTasks 任务历史</strong></td><td><code>recent-task-item</code></td><td>达霏欣侧栏</td><td>已实现</td></tr>
+<tr><td><strong>ExpertCard 专家入口</strong></td><td><code>active</code> / <code>coming-soon</code></td><td>5 专家槽位</td><td>已实现</td></tr>
+<tr><td><strong>主内容布局</strong></td><td>Landing / <code>dialog-docked</code> / <code>report-split</code></td><td><code>#mainContent</code></td><td>已实现</td></tr>
+<tr><td><strong>ReportPane 报告分栏</strong></td><td>iframe + <code>#splitResizer</code></td><td><code>openInlineReport</code></td><td>已实现</td></tr>
+<tr><td><strong>Overlay</strong></td><td><code>split-overlay</code> / <code>fullscreen-overlay</code></td><td>分屏/全屏</td><td>已实现</td></tr>
+<tr><td><strong>Topbar</strong></td><td>workbuddy 版顶栏</td><td><code>workbuddy-web-demo1</code></td><td>部分</td></tr>
+</tbody></table>
+
+<p><strong>框架变体说明（达霏欣 vs workbuddy）</strong>：</p>
+
+<ul><li>专家：主区卡片网格 → 侧栏紧凑列表</li><li>竞品学习：Modal 表单 → 输入框内联 sentence</li><li>报告：仅 overlay → <strong>内嵌右栏为主</strong></li></ul>
+
+<h3>3.3 AI 任务工作区组件</h3>
+
+<h4>执行前 · 输入</h4>
+
+<table>
+<thead><tr><th>组件</th><th>样式变体</th><th>锚点</th><th>状态</th></tr></thead><tbody>
+<tr><td><strong>Hero 欢迎区</strong></td><td>轻 hero + <code>guide-float</code></td><td><code>#homeHero</code></td><td>已实现</td></tr>
+<tr><td><strong>SuperInput 超级输入框</strong></td><td>多行 + <code>input-toolbar</code></td><td><code>.super-input</code></td><td>已实现</td></tr>
+<tr><td><strong>模式切换条</strong></td><td><code>learn-active</code> / <code>mode-disabled</code></td><td>竞品学习等 4 模式</td><td>已实现</td></tr>
+<tr><td><strong>LearnSentence 模板句</strong></td><td><code>learn-mode-tag</code> + blank/combobox</td><td><code>renderLearnSentence</code></td><td>已实现</td></tr>
+<tr><td><strong>TemplateCard 灵感卡</strong></td><td>可点击 / <code>tpl-disabled</code></td><td><code>.tpl-card</code></td><td>已实现</td></tr>
+<tr><td><strong>AttachMenu 附件</strong></td><td>弹出菜单</td><td><code>.attach-menu</code></td><td>已实现</td></tr>
+<tr><td><strong>LearnHistory 学习历史</strong></td><td><code>learn-history-item</code></td><td>最近填写回放</td><td>已实现</td></tr>
+</tbody></table>
+
+<h4>执行前/中 · 需求澄清</h4>
+
+<table>
+<thead><tr><th>组件</th><th>样式变体</th><th>锚点</th><th>状态</th></tr></thead><tbody>
+<tr><td><strong>ClarifyCard 澄清卡</strong></td><td>Q + pills；<code>clarify-title</code></td><td><code>CLARIFY_PROFILES</code></td><td>已实现</td></tr>
+<tr><td><strong>ROI 澄清卡</strong></td><td><code>clarify-roi-facts</code> 三列 + 双 CTA</td><td><code>showRoiClarifyCard</code></td><td>已实现</td></tr>
+<tr><td><strong>澄清状态机</strong></td><td>choosing → waiting-manual → confirmed</td><td><code>handleClarifyOptionClick</code></td><td>已实现</td></tr>
+<tr><td><strong>AnalysisInsight 洞察卡</strong></td><td>摘要 + bullet list</td><td><code>appendAnalysisInsightCard</code></td><td>部分</td></tr>
+</tbody></table>
+
+<p><strong>澄清 Profile</strong>：</p>
+
+<table>
+<thead><tr><th>Profile</th><th>意图关键词</th><th>步骤</th></tr></thead><tbody>
+<tr><td><code>strategy</code></td><td>投放策略、达霏欣、营销策略</td><td>target → timing → competitor → budget → pools → targetRoi</td></tr>
+<tr><td><code>gmv_trend</code></td><td>GMV、增长趋势</td><td>target → period → benchmark</td></tr>
+<tr><td><code>funnel</code></td><td>转化漏斗</td><td>target → competitor → funnelScope → period</td></tr>
+</tbody></table>
+
+<h4>执行中 · 过程呈现</h4>
+
+<table>
+<thead><tr><th>组件</th><th>样式变体</th><th>锚点</th><th>状态</th></tr></thead><tbody>
+<tr><td><strong>AgentReply 回答壳</strong></td><td>head（品牌）+ body</td><td><code>.agent-reply</code></td><td>已实现</td></tr>
+<tr><td><strong>ExecPanel 思考面板</strong></td><td>running / done-collapsed / expanded</td><td><code>appendExecPanel</code></td><td>已实现</td></tr>
+<tr><td><strong>ExecStep 步骤</strong></td><td>hidden → active（脉冲）→ done</td><td><code>EXEC_STEP_DEFS</code> 7 步</td><td>已实现</td></tr>
+<tr><td><strong>StatusFold 状态折叠</strong></td><td>generating / draft / launching / done</td><td><code>buildStatusFoldHtml</code></td><td>已实现</td></tr>
+<tr><td><strong>Msg 气泡</strong></td><td><code>msg.user</code> / <code>msg.bot</code></td><td><code>appendUserMsg</code></td><td>已实现</td></tr>
+<tr><td><strong>TaskPause 暂停</strong></td><td>PRD P0</td><td>—</td><td><strong>待开发</strong></td></tr>
+</tbody></table>
+
+<p><strong>执行步骤（营销策略长任务）</strong>：</p>
+
+<p>1. 分析理解营销目标与投放约束</p>
+<p>2. <strong>诊断 ROI 可达性</strong>（<code>pauseOnRoi: true</code>，可暂停澄清）</p>
+<p>3. 三级策略分组</p>
+<p>4. 竞争格局矩阵（人有我优/弱/无/有/基本持平）</p>
+<p>5. 策略指纹挑选</p>
+<p>6. 预算分配与预估 ROI</p>
+<p>7. 生成可视化报告</p>
+
+<h4>执行后 · 成果与继续操作</h4>
+
+<table>
+<thead><tr><th>组件</th><th>样式变体</th><th>锚点</th><th>状态</th></tr></thead><tbody>
+<tr><td><strong>ReplySummary 成果摘要</strong></td><td>段落说明</td><td><code>.agent-reply-summary</code></td><td>已实现</td></tr>
+<tr><td><strong>ProductRow 交付物卡</strong></td><td>文件图标 + open-split</td><td><code>appendProductCard</code></td><td>已实现</td></tr>
+<tr><td><strong>DeliverableStack</strong></td><td>报告卡 + <code>launch-slot</code></td><td><code>.deliverable-stack</code></td><td>已实现</td></tr>
+<tr><td><strong>LaunchMiniBtn</strong></td><td>idle 一键投放</td><td><code>launch-mini-btn</code></td><td>已实现</td></tr>
+<tr><td><strong>SmsEditor 短信编辑</strong></td><td>字数 + 链接插入</td><td><code>launch-sms-editor</code></td><td>已实现</td></tr>
+<tr><td><strong>ReviewTeaser 复盘预告</strong></td><td>bot 文本</td><td><code>launchPhase: done</code></td><td>已实现</td></tr>
+</tbody></table>
+
+<p><strong>投放 Phase（StatusFold）</strong>：</p>
+
+<table>
+<thead><tr><th>Phase</th><th>摘要文案</th><th>交互</th></tr></thead><tbody>
+<tr><td><code>idle</code></td><td>—</td><td>显示「一键投放」按钮</td></tr>
+<tr><td><code>generating</code></td><td>正在生成文案</td><td>加载态</td></tr>
+<tr><td><code>draft</code></td><td>文案待确认</td><td>编辑短信 + 确认/重生成</td></tr>
+<tr><td><code>launching</code></td><td>正在投放</td><td>加载态</td></tr>
+<tr><td><code>done</code></td><td>投放已完成</td><td>折叠 + 复盘预告</td></tr>
+</tbody></table>
+
+<h3>3.4 营销策略报告组件</h3>
+
+<table>
+<thead><tr><th>组件</th><th>样式变体</th><th>章节</th><th>状态</th></tr></thead><tbody>
+<tr><td><strong>ReportHeader</strong></td><td><code>kv</code> 键值网格</td><td>页眉</td><td>已实现</td></tr>
+<tr><td><strong>Section 章节</strong></td><td><code>h2</code> + <code>.num</code> + <code>.desc</code></td><td>01–04</td><td>已实现</td></tr>
+<tr><td><strong>总览表</strong></td><td><code>tbl-overview</code> + <code>tag-goal</code></td><td>01 预算规划</td><td>已实现</td></tr>
+<tr><td><strong>诊断表</strong></td><td><code>goal-cell</code> rowspan、<code>num-hl</code>、<code>col-action</code></td><td>02 人群投放建议</td><td>已实现</td></tr>
+<tr><td><strong>策略池表</strong></td><td>圈选/排除折叠、<code>crowd-name</code></td><td>03</td><td>已实现</td></tr>
+<tr><td><strong>差异化表</strong></td><td>人有我优等竞争标签</td><td>04</td><td>已实现</td></tr>
+<tr><td><strong>KPI 行</strong></td><td>4 列 / <code>accent</code></td><td>内嵌预览</td><td>已实现</td></tr>
+<tr><td><strong>StratCard 策略卡</strong></td><td>meta + <code>strat-detail</code> + <code>crowd-rule</code></td><td>旧卡片式预览</td><td>已实现</td></tr>
+<tr><td><strong>ChartCard 图表</strong></td><td>ECharts <code>.chart</code></td><td>预算/对比</td><td>已实现</td></tr>
+<tr><td><strong>ExplainGrid 说明卡</strong></td><td>green/red/blue/orange/gray</td><td>竞争格局</td><td>已实现</td></tr>
+<tr><td><strong>RoiModal 阻断</strong></td><td>modal + cancelled 态</td><td>standalone 报告路径</td><td>已实现</td></tr>
+<tr><td><strong>Export 导出</strong></td><td>Word/PDF</td><td>—</td><td><strong>待开发</strong></td></tr>
+</tbody></table>
+
+<p><strong>报告展示容器变体</strong>：</p>
+
+<p>1. 对话内嵌 KPI/卡片</p>
+<p>2. 右栏 iframe（主路径）</p>
+<p>3. 分屏 overlay</p>
+<p>4. 全屏 overlay</p>
+<p>5. standalone <code>reports/*.html</code></p>
+
+<p><strong>报告骨架（v2 默认）</strong>：</p>
+
+<pre class="code">
+Header（竞店/节点/目标/预算/刊例价）
+01 预算规划及收益预估
+02 人群投放建议（本店 vs 竞店 + 动作）
+03 人群策略规划（圈选/排除 + 预算表）
+04 其他策略建议（人有我优差异化）
+</pre>
+
+<h3>3.5 页面模版</h3>
+
+<table>
+<thead><tr><th>模版</th><th>组合组件</th><th>状态</th></tr></thead><tbody>
+<tr><td><strong>长任务 · 营销策略规划</strong></td><td>learn 输入 → 澄清 → exec-panel → ROI 闸口 → product-row + report-pane + launch</td><td><strong>已跑通</strong></td></tr>
+<tr><td><strong>短任务 · 投前分析</strong></td><td>输入 → 澄清 → exec-panel → analysis-insight</td><td>部分（GMV/漏斗）</td></tr>
+<tr><td><strong>纯报告阅读</strong></td><td>report-pane / overlay / standalone</td><td>已跑通</td></tr>
+<tr><td><strong>竞品学习入口</strong></td><td>learn-sentence 预填 + 历史</td><td>已跑通</td></tr>
+<tr><td><strong>投后复盘</strong></td><td>insight + 报告 + 效果 KPI</td><td>预告 only</td></tr>
+<tr><td><strong>多品牌 Preset</strong></td><td>同壳 + <code>PRESET_REPORTS</code></td><td>dafeixin（iqoo/fangtai 在 workbuddy）</td></tr>
+</tbody></table>
+
+<h3>3.6 组件形态图鉴（截图 + 复用说明）</h3>
+
+<blockquote>下图均来自达霏欣 demo 实截图。沉淀目标：<strong>看见样子就能选型</strong>；样式变体与代码锚点见上文表格，此处强调<strong>长什么样、何时复用</strong>。</blockquote>
+
+<hr>
+
+<h4>全局框架 · 专家入口 ExpertCard</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/sidebar-experts.png" alt="侧栏专家槽位"><figcaption>侧栏专家槽位</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>active</code>（当前可用）/ <code>coming-soon</code>（待补充灰态）</td></tr>
+<tr><td>锚点</td><td><code>.expert-card</code>，配置 <code>EXPERTS</code></td></tr>
+<tr><td><strong>复用</strong></td><td>任意专家 Agent 上线时只改配置位 <code>active/coming-soon</code>，不换布局。投前 / 策略 / 执行 / 复盘 / 内容 五槽位可扩展。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>全局框架 · 报告分栏 ReportPane</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/report-split.png" alt="对话左 + 报告右分栏"><figcaption>对话左 + 报告右分栏</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td>内嵌 iframe + 拖拽 <code>#splitResizer</code>；可配合全屏 overlay</td></tr>
+<tr><td>锚点</td><td><code>#mainRoot.report-split</code>、<code>openInlineReport</code></td></tr>
+<tr><td><strong>复用</strong></td><td>凡产出 HTML/PDF 类报告的长任务均可复用；短任务若仅对话内结论可不启用右栏。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行前 · Hero 欢迎区</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/hero-greeting.png" alt="首页欢迎与标题"><figcaption>首页欢迎与标题</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td>非卡片化轻 Hero，无厚重底卡</td></tr>
+<tr><td>锚点</td><td><code>#homeHero</code>、<code>.landing-head</code></td></tr>
+<tr><td><strong>复用</strong></td><td>各专家首页可替换问候语与副标题，壳层不变。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行前 · 模式切换条 ModeSwitchBar（重点复用组件）</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/mode-switch-bar-crop.png" alt="模式切换条：竞品学习 / AI大师 / 活动节奏 / 智能复盘"><figcaption>模式切换条：竞品学习 / AI大师 / 活动节奏 / 智能复盘</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>learn-active</code> 选中态 / <code>mode-disabled</code> 未开放态 / 默认 ghost</td></tr>
+<tr><td>锚点</td><td><code>.learn-mode-bar</code>、<code>.tool-btn</code></td></tr>
+<tr><td><strong>复用（重要）</strong></td><td>当前仅在<strong>营销策略专家 · 首页输入区</strong>启用，用于在同一专家下切换子工作模式（竞品学习、AI 大师、活动节奏、智能复盘）。<strong>未来需求</strong>：投前分析专家、投后复盘专家等也可能采用「专家内多子模式」——应直接复用本组件，而非重做 Tab。实现上：<code>EXPERTS[expertKey].modes[]</code> 配置模式列表 + 当前 <code>activeMode</code>，切换后联动 <code>SuperInput</code> 区（纯 NL / 结构化 sentence / 禁用态）。达霏欣现状：仅「竞品学习模式」可点，其余三枚 <code>mode-disabled</code>。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行前 · 超级输入框 SuperInput</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/super-input.png" alt="超级输入框与发送、附件"><figcaption>超级输入框与发送、附件</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td>多行 <code>.super-textarea</code> + 底栏 <code>input-toolbar</code>（附件 + 发送）</td></tr>
+<tr><td>锚点</td><td><code>.super-input</code>、<code>#sendBtn</code></td></tr>
+<tr><td><strong>复用</strong></td><td>所有专家对话入口的默认输入壳；与 <code>ModeSwitchBar</code> 组合：未开子模式时 NL 输入，开「竞品学习」时切换为 <code>LearnSentence</code>。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行前 · 引导问题 GuideChip</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/guide-chips.png" alt="试试问问引导条"><figcaption>试试问问引导条</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>.guide-chip</code> 长文案完整展示；点击填入输入框</td></tr>
+<tr><td>锚点</td><td><code>.guide-float</code>、<code>.guide-chip</code></td></tr>
+<tr><td><strong>复用</strong></td><td>按专家配置 <code>TEMPLATES</code> / 引导文案列表；策略 / 投前 / 复盘可各有一套 chips。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行前 · 结构化模板句 LearnSentence</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/learn-sentence.png" alt="竞品学习内联填空"><figcaption>竞品学习内联填空</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>.learn-mode-tag</code> 深色标签 + 行内 blank / combobox / 数字框</td></tr>
+<tr><td>锚点</td><td><code>renderLearnSentence</code>、<code>renderLearnPoolsInline</code></td></tr>
+<tr><td><strong>复用</strong></td><td><strong>ModeSwitchBar 选中「结构化模式」时的输入变体</strong>。其他专家若有「表单式一句话」需求（如复盘选周期+指标），复用同一套 inline 填空组件，只换字段配置。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行前 · 灵感卡 TemplateCard</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/template-cards.png" alt="同行都在玩模板卡"><figcaption>同行都在玩模板卡</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td>可点击 / <code>tpl-disabled</code> 灰态</td></tr>
+<tr><td>锚点</td><td><code>.tpl-card</code>、<code>.template-section</code></td></tr>
+<tr><td><strong>复用</strong></td><td>首页「能力发现」区；不同专家可换卡片标题与 <code>data-tpl</code> 映射，布局网格不变。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>澄清 · 澄清卡 ClarifyCard</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/clarify-card.png" alt="需求澄清卡"><figcaption>需求澄清卡</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td>头像 + 黄框 <code>.panel</code> + 问题文案</td></tr>
+<tr><td>锚点</td><td><code>.clarify-card</code>、<code>CLARIFY_PROFILES</code></td></tr>
+<tr><td><strong>复用</strong></td><td>所有缺参 / 关键假设确认场景；换 <code>profile</code> 即换步骤序列，UI 不换。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>澄清 · 选项 Pill ClarifyOpt</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/clarify-pills.png" alt="澄清选项胶囊"><figcaption>澄清选项胶囊</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td>默认 / <code>selected</code> / <code>manual-opt</code>（虚线）/ <code>waiting-manual</code></td></tr>
+<tr><td>锚点</td><td><code>.clarify-opt</code></td></tr>
+<tr><td><strong>复用</strong></td><td>与 ROI 闸口、未来「执行策略确认」共用同一 Pill 组件族。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>澄清 · ROI 可达性闸口卡</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/roi-clarify-card.png" alt="ROI 澄清三列指标"><figcaption>ROI 澄清三列指标</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>clarify-title</code> + <code>clarify-roi-facts</code> 三列 + 「调整预期 / 仍要生成」</td></tr>
+<tr><td>锚点</td><td><code>showRoiClarifyCard</code>、<code>pauseOnRoi</code></td></tr>
+<tr><td><strong>复用</strong></td><td>长任务<strong>执行中人工闸口</strong>范式：Exec 步骤可配置 <code>pauseOnRoi</code> 或同类 pause 标记；投后复盘「目标对比」可复用三列 facts 布局。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行中 · 思考面板 ExecPanel（运行中）</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/exec-panel-running.png" alt="思考过程展开"><figcaption>思考过程展开</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>is-running</code> 全展 + 步骤 <code>active</code> 脉冲圆点 + 底部「生成回复中」</td></tr>
+<tr><td>锚点</td><td><code>appendExecPanel</code>、<code>EXEC_STEP_DEFS</code></td></tr>
+<tr><td><strong>复用</strong></td><td>所有长/短任务进度可视化；步骤列表由配置驱动，7 步可缩减为 2–3 步（投前分析）。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行后 · 成果摘要 + 交付物卡 ProductRow</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/exec-done-product-row.png" alt="报告交付卡片与一键投放入口"><figcaption>报告交付卡片与一键投放入口</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>agent-reply-summary</code> + <code>.product-row</code>（文件图标 + 分栏预览按钮）</td></tr>
+<tr><td>锚点</td><td><code>appendProductCard</code>、<code>deliverable-stack</code></td></tr>
+<tr><td><strong>复用</strong></td><td>任意可下载/可预览成果（报告、分析结论、任务单）；右侧动作为 open-split / 下载等，由 <code>data-act</code> 扩展。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行后 · 状态折叠 StatusFold（文案确认）</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/status-fold-draft.png" alt="短信文案待确认"><figcaption>短信文案待确认</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>draft</code>：可编辑短信 + 链接插入 + 确认/重生成（与 <code>exec-panel</code> 同族折叠逻辑）</td></tr>
+<tr><td>锚点</td><td><code>buildStatusFoldHtml</code>、<code>renderLaunchPanelHtml</code></td></tr>
+<tr><td><strong>复用</strong></td><td><strong>FoldablePanel 族</strong>：执行中/后的多 phase 任务（生成中 → 待确认 → 执行中 → 完成）。投后自动巡检、投放审批均可复用 phase 配置。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h4>执行后 · 状态折叠 StatusFold（投放完成 + 复盘预告）</h4>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/components/status-fold-done.png" alt="投放已完成折叠态"><figcaption>投放已完成折叠态</figcaption></figure>
+
+<table>
+<tr><td>样式变体</td><td><code>done</code> 胶囊「投放已完成」+ 内文「3 天后投后复盘」</td></tr>
+<tr><td>锚点</td><td><code>launchPhase: done</code>、<code>status-fold.is-success</code></td></tr>
+<tr><td><strong>复用</strong></td><td>完成态统一用胶囊摘要 + 可展开详情；复盘专家上线后可接同一 slot 跳转。</td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>4. 达霏欣链路 ↔ 组件映射（附录）</h2>
+
+<table>
+<thead><tr><th>步骤</th><th>用户动作 / 系统行为</th><th>组件</th><th>截图</th></tr></thead><tbody>
+<tr><td>1</td><td>打开首页，看到引导与输入区</td><td>Hero、GuideChip、SuperInput、TemplateCard</td><td>见下图 ①</td></tr>
+<tr><td>2</td><td>开启竞品学习模式，内联填空</td><td>LearnModeBar、LearnSentence</td><td>见下图 ②</td></tr>
+<tr><td>3</td><td>发送后缺参，多轮澄清</td><td>ClarifyCard、ClarifyOpt</td><td>见下图 ③</td></tr>
+<tr><td>4</td><td>参数齐，开始执行，思考过程展开</td><td>AgentReply、ExecPanel（running）、ExecStep</td><td>见下图 ④</td></tr>
+<tr><td>5</td><td>ROI 步骤暂停，弹出可达性澄清</td><td>ClarifyCard + clarify-roi-facts</td><td>见下图 ⑤</td></tr>
+<tr><td>6</td><td>用户「仍要生成」，继续执行并收起</td><td>ExecPanel（collapsed 胶囊）</td><td>见下图 ⑥</td></tr>
+<tr><td>7</td><td>报告交付，右侧分栏预览</td><td>ProductRow、ReportPane</td><td>见下图 ⑦</td></tr>
+<tr><td>8</td><td>一键投放 → 文案确认</td><td>StatusFold（draft）、SmsEditor</td><td>见下图 ⑧</td></tr>
+<tr><td>9</td><td>投放完成，复盘预告</td><td>StatusFold（done）、ReviewTeaser</td><td>见下图 ⑨</td></tr>
+</tbody></table>
+
+<h3>截图示意</h3>
+
+<p><strong>① 首页输入区</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/01-landing-input.png" alt="首页输入区"><figcaption>首页输入区</figcaption></figure>
+
+<p><strong>② 竞品学习内联填空</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/02-learn-mode.png" alt="竞品学习模式"><figcaption>竞品学习模式</figcaption></figure>
+
+<p><strong>③ 需求澄清卡</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/03-clarify.png" alt="需求澄清"><figcaption>需求澄清</figcaption></figure>
+
+<p><strong>④ 思考过程（运行中）</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/04-exec-running.png" alt="执行中"><figcaption>执行中</figcaption></figure>
+
+<p><strong>⑤ ROI 可达性闸口</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/05-roi-gate.png" alt="ROI闸口"><figcaption>ROI闸口</figcaption></figure>
+
+<p><strong>⑥ 思考过程（收起）</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/06-exec-done.png" alt="执行完成收起"><figcaption>执行完成收起</figcaption></figure>
+
+<p><strong>⑦ 报告分栏预览</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/07-report-split.png" alt="报告分栏"><figcaption>报告分栏</figcaption></figure>
+
+<p><strong>⑧ 投放文案确认</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/08-launch-draft.png" alt="投放文案"><figcaption>投放文案</figcaption></figure>
+
+<p><strong>⑨ 投放完成</strong></p>
+
+<figure><img src="种子客户-达霏欣_副本/assets/component-library-v2/09-launch-done.png" alt="投放完成"><figcaption>投放完成</figcaption></figure>
+
+<p><strong>两条演示路径</strong>：</p>
+
+<p>1. <strong>首页引导</strong>：点「请帮达霏欣制定非大促投放策略」→ 发送 → 全链路</p>
+<p>2. <strong>竞品学习</strong>：左下「竞品学习模式」→ 预填达霏欣/蔓迪/2万/拉新80%+促转20%/ROI5 → 发送</p>
+
+<hr>
+
+<h2>5. 复用指南</h2>
+
+<h3>5.1 配置驱动复用（demo 已验证）</h3>
+
+<table>
+<thead><tr><th>配置对象</th><th>作用</th><th>扩展方式</th></tr></thead><tbody>
+<tr><td><code>CLARIFY_PROFILES</code></td><td>澄清流程与步骤</td><td>新增 profile + intent 规则</td></tr>
+<tr><td><code>EXEC_STEP_DEFS</code></td><td>执行步骤与 <code>pauseOnRoi</code> 闸口</td><td>新增 step def，标记 pause 点</td></tr>
+<tr><td><code>PRESET_REPORTS</code></td><td>品牌报告与默认 config</td><td>新增 preset key + html 文件</td></tr>
+<tr><td><code>EXPERTS</code></td><td>专家槽位 active/coming-soon</td><td>改状态即可渐进上线</td></tr>
+<tr><td><code>EXPERTS[].modes</code> / <code>ModeSwitchBar</code></td><td>专家内子模式列表与输入区联动</td><td>新增 mode key + 绑定 NL / LearnSentence / disabled</td></tr>
+<tr><td><code>TEMPLATES</code></td><td>同行都在玩引导文案</td><td>新增 template key</td></tr>
+</tbody></table>
+
+<h3>5.2 跨场景复用矩阵</h3>
+
+<table>
+<thead><tr><th>组件族</th><th>策略规划</th><th>投前分析</th><th>投放执行</th><th>投后复盘</th></tr></thead><tbody>
+<tr><td><strong>ModeSwitchBar</strong></td><td>✓（竞品学习等 4 子模式）</td><td>可扩展（如渠道/周期子模式）</td><td>—</td><td>可扩展（如复盘维度子模式）</td></tr>
+<tr><td>输入 + 澄清</td><td>✓</td><td>✓</td><td>文案确认</td><td>周期/指标选择</td></tr>
+<tr><td>ExecPanel</td><td>✓</td><td>✓</td><td>简化为 2–3 步</td><td>数据拉取步骤</td></tr>
+<tr><td>Clarify ROI</td><td>✓</td><td>—</td><td>—</td><td>目标对比</td></tr>
+<tr><td>ProductRow</td><td>报告</td><td>分析结论</td><td>任务单</td><td>复盘报告</td></tr>
+<tr><td>StatusFold</td><td>投放</td><td>—</td><td>✓</td><td>自动巡检</td></tr>
+<tr><td>报告 01–04</td><td>✓</td><td>简化版</td><td>—</td><td>效果对照版</td></tr>
+</tbody></table>
+
+<h3>5.3 工程化路径（由近到远）</h3>
+
+<p>1. <strong>设计 Token 包</strong>：<code>:root</code> CSS 变量 → 独立 <code>tokens.css</code></p>
+<p>2. <strong>CSS 模块切片</strong>：<code>framework.css</code> / <code>workspace.css</code> / <code>report.css</code></p>
+<p>3. <strong>HTML 片段库</strong>：<code>buildStatusFoldHtml</code>、<code>appendExecPanel</code> → 模板函数</p>
+<p>4. <strong>Web Components / React</strong>：FoldablePanel、ClarifyCard、ProductRow 优先</p>
+<p>5. <strong>Agent 架构解耦</strong>：对话公共层接口与报告渲染接口分离</p>
+
+<h3>5.4 待补齐 / 不复用项</h3>
+
+<table>
+<thead><tr><th>项</th><th>状态</th><th>建议</th></tr></thead><tbody>
+<tr><td>任务暂停/继续</td><td>PRD P0，demo 无</td><td>预留 <code>TaskControl</code> 组件位</td></tr>
+<tr><td>中间产物卡（竞店候选）</td><td>PRD P1</td><td>ClarifyCard 或 ProductRow 轻量变体</td></tr>
+<tr><td>报告导出 Word/PDF</td><td>PRD P1</td><td>报告层加 <code>ExportAction</code></td></tr>
+<tr><td>投后复盘专家页</td><td>coming-soon</td><td>复用 insight + 报告 + 效果 KPI</td></tr>
+<tr><td>Skill 一次性文案</td><td>—</td><td>不进组件库，放 Skill 配置</td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>6. MVP 优先级对照表</h2>
+
+<h3>P0 — 已实现（demo 实证）</h3>
+
+<ul><li>自然语言输入框、结构化填空/模板句</li><li>澄清卡（含 ROI 可达性闸口）</li><li>执行进度可视化（exec-panel）</li><li>成果卡片 + 内嵌分栏报告</li><li>短信投放 status-fold 全 phase</li></ul>
+
+<h3>P0 — 待开发</h3>
+
+<ul><li>任务暂停/继续</li><li>异常与空状态规范</li></ul>
+
+<h3>P1 — 下一批</h3>
+
+<ul><li>报告导出（Word/PDF）</li><li>中间产物卡片</li><li>全屏批注/编辑</li><li>投后复盘完整页</li><li>更多短任务 profile</li></ul>
+
+<h3>P2 — 长远</h3>
+
+<ul><li>Web Component 化</li><li>跨租户主题</li><li>非营销策略报告类型</li></ul>
+
+<hr>
+
+<h2>7. 专家槽位与 demo 状态</h2>
+
+<table>
+<thead><tr><th>Key</th><th>名称</th><th>Demo 状态</th><th>对应链路阶段</th></tr></thead><tbody>
+<tr><td><code>forecast</code></td><td>投前分析专家</td><td>coming-soon</td><td>投前短任务</td></tr>
+<tr><td><code>strategy</code></td><td>营销策略专家</td><td><strong>active</strong></td><td>输入→报告</td></tr>
+<tr><td><code>execute</code></td><td>营销执行专家</td><td>投放中模拟</td><td>一键投放</td></tr>
+<tr><td><code>review</code></td><td>投后复盘专家</td><td>coming-soon</td><td>复盘预告</td></tr>
+<tr><td><code>content</code></td><td>内容生成专家</td><td>短信生成模拟</td><td>文案 draft</td></tr>
+</tbody></table>
+
+<hr>
+
+<h2>8. 截图索引</h2>
+
+<p>截图存放：<code>种子客户-达霏欣_副本/assets/component-library-v2/</code></p>
+
+<table>
+<thead><tr><th>文件</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>01-landing-input.png</code></td><td>首页输入区</td></tr>
+<tr><td><code>02-learn-mode.png</code></td><td>竞品学习内联填空</td></tr>
+<tr><td><code>03-clarify.png</code></td><td>需求澄清卡</td></tr>
+<tr><td><code>04-exec-running.png</code></td><td>思考过程运行中</td></tr>
+<tr><td><code>05-roi-gate.png</code></td><td>ROI 可达性闸口</td></tr>
+<tr><td><code>06-exec-done.png</code></td><td>思考过程收起</td></tr>
+<tr><td><code>07-report-split.png</code></td><td>报告分栏</td></tr>
+<tr><td><code>08-launch-draft.png</code></td><td>投放文案确认</td></tr>
+<tr><td><code>09-launch-done.png</code></td><td>投放完成</td></tr>
+</tbody></table>
+
+<hr>
+
+<p>*文档维护：新增组件时同步更新本表「状态」列与附录映射；代码锚点以 <code>demo/index.html</code> + <code>demo/app.js</code> 为准。*</p>
+</div>
+</body>
+</html>

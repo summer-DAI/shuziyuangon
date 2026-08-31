@@ -1,0 +1,387 @@
+{
+  "cfg": {
+    "target": "达霏欣京东自营旗舰店",
+    "competitors": [
+      "蔓迪京东自营旗舰店",
+      "蔓迪洗护京东自营旗舰店"
+    ],
+    "timing": "非大促节点",
+    "campaign_start": "2026-08-15",
+    "campaign_end": "2026-09-16",
+    "budget": 20000.0,
+    "pools": [
+      {
+        "type": "拉新",
+        "ratio": 80,
+        "budget": 16000.0
+      },
+      {
+        "type": "促转",
+        "ratio": 20,
+        "budget": 4000.0
+      }
+    ],
+    "r_target": 15.0,
+    "allow_touch": [
+      "富媒体咚咚",
+      "文本短信",
+      "短信"
+    ],
+    "category_filter": null,
+    "industry_note": "行业包含达霏欣京东自营旗舰店、蔓迪京东自营旗舰店、蔓迪洗护京东自营旗舰店。当前数据仅覆盖本店与竞店，按本店+竞店全部可用记录、与本店/竞店同一窗口成本加权。",
+    "sku": "100027803875",
+    "aov_sku": 329.0,
+    "round1": true,
+    "user_struct_overrides": {
+      "拉新-竞品摇摆-浏览用户": {
+        "include": "近3日竞店品牌浏览≥1",
+        "exclude": "近30日脱发白发、海外皮肤用药品类付款≥1"
+      },
+      "拉新-竞品摇摆-加购用户": {
+        "include": "近7日竞店品牌加购≥1",
+        "exclude": "近30日脱发白发、海外皮肤用药品类付款≥1"
+      },
+      "拉新-品类摇摆-浏览用户": {
+        "include": "近180日本店付款≥1且≤1；近7日其他皮肤病、头皮屑、脱发白发品类加购≥1或近7日其他皮肤病、脱发白发、头皮屑品类浏览≥1",
+        "exclude": "近15日外呼/咚咚/短信已触达、近720日竞店付款≥1"
+      },
+      "拉新-搜索词-竞品词搜索": {
+        "include": "近7日搜索词(生发/脱发/米诺地尔/米诺)搜索≥5",
+        "exclude": "近7日外呼/咚咚/短信已触达、近30日脱发白发品类付款≥1"
+      },
+      "促转-品牌高潜-浏览用户": {
+        "include": "近30日关联品牌、竞店品牌浏览≥1且近30日本店品牌浏览≥1",
+        "exclude": "—"
+      },
+      "促转-店铺高潜-浏览用户": {
+        "include": "近1日主推商品(sku)加购≥1或近1日主推商品(sku)浏览≥2",
+        "exclude": "近720日本店付款≥1、近15日外呼/咚咚/短信已触达"
+      }
+    },
+    "user_people": {
+      "拉新-竞品摇摆-浏览用户": 93980,
+      "拉新-竞品摇摆-加购用户": 18890,
+      "拉新-品类摇摆-浏览用户": 63090,
+      "拉新-搜索词-竞品词搜索": 7940,
+      "促转-品牌高潜-浏览用户": 59690,
+      "促转-店铺高潜-浏览用户": 4030
+    }
+  },
+  "stats": {
+    "raw": 5790,
+    "drop_touch": 0,
+    "drop_shop": 0,
+    "drop_sent": 4679,
+    "drop_inc_neg": 205,
+    "drop_cat": 0,
+    "kept": 906
+  },
+  "roi": {
+    "r_target": 15.0,
+    "window_code": "W6",
+    "window_label": "近6个自然月",
+    "window_start": "2026-02-15",
+    "window_end": "2026-08-15",
+    "window_expanded_from": "W3",
+    "n_store_before_expand": 1,
+    "r_store": 4.857340764243689,
+    "n_store": 246,
+    "r_competitor": 5.734142192289023,
+    "n_competitor": 263,
+    "r_industry": 5.5992792933862585,
+    "n_industry": 509,
+    "aov": 204.89472782258065,
+    "aov_scope": "全店客单价",
+    "aov_paid": 992.0,
+    "reachability": "历史暂不支持",
+    "assemble_mode": "最高可实现ROI",
+    "industry_note": "行业包含达霏欣京东自营旗舰店、蔓迪京东自营旗舰店、蔓迪洗护京东自营旗舰店。当前数据仅覆盖本店与竞店，按本店+竞店全部可用记录、与本店/竞店同一窗口成本加权。"
+  },
+  "shop": {
+    "compare_label": "前推6个月",
+    "compare_start": "2026-02-15",
+    "compare_end": "2026-08-15",
+    "diag_mode": "本竞对比",
+    "cat_avg": 0.001157942621687363,
+    "modules": [
+      {
+        "pool": "拉新",
+        "tag3": "拉新-竞品摇摆-浏览用户",
+        "category": "人有我弱",
+        "display_category": "人有我弱",
+        "action": "优化投放",
+        "tConv": 0.0005885382182005444,
+        "cConv": 0.0016355731892621981,
+        "own_share": 0.5929076158073803,
+        "analysis": "本店转化弱于竞店，存在借鉴补齐空间"
+      },
+      {
+        "pool": "拉新",
+        "tag3": "拉新-竞品摇摆-加购用户",
+        "category": "人有我无",
+        "display_category": "人有我无",
+        "action": "补齐投放",
+        "tConv": null,
+        "cConv": 0.007407407407407408,
+        "own_share": null,
+        "analysis": "竞店转化率 0.74% 高于类目均值 0.12%，成效突出，人群存在增量空间"
+      },
+      {
+        "pool": "拉新",
+        "tag3": "拉新-搜索词-竞品词搜索",
+        "category": "人有我无",
+        "display_category": "人有我无",
+        "action": "测试投放",
+        "tConv": null,
+        "cConv": 0.0003197953309881676,
+        "own_share": null,
+        "analysis": "竞品已落地投放，人群具备测试价值（竞店转化率 0.03% 低于类目均值 0.12%）"
+      },
+      {
+        "pool": "拉新",
+        "tag3": "拉新-品类摇摆-浏览用户",
+        "category": "基本持平",
+        "display_category": "基本持平",
+        "action": "保持投放",
+        "tConv": 0.00021429336762027214,
+        "cConv": 0.00014601098002569793,
+        "own_share": 0.4070923841926197,
+        "analysis": "本店与竞店整体转化率基本持平"
+      },
+      {
+        "pool": "促转",
+        "tag3": "促转-店铺高潜-浏览用户",
+        "category": "人无我有",
+        "display_category": "人无我有",
+        "action": "保持投放",
+        "tConv": 0.006832857786454423,
+        "cConv": null,
+        "own_share": 1.0,
+        "analysis": "竞店无对应数据，属本店独家资产"
+      },
+      {
+        "pool": "促转",
+        "tag3": "促转-品牌高潜-浏览用户",
+        "category": "人有我无",
+        "display_category": "人有我无",
+        "action": "补齐投放",
+        "tConv": null,
+        "cConv": 0.006603773584905661,
+        "own_share": null,
+        "analysis": "竞店转化率 0.66% 高于类目均值 0.12%，成效突出，人群存在增量空间"
+      }
+    ]
+  },
+  "selected": [
+    {
+      "pool": "拉新",
+      "tag3": "拉新-竞品摇摆-浏览用户",
+      "category": "人有我弱",
+      "display_category": "人有我弱",
+      "action": "优化投放",
+      "source": "竞店",
+      "crowd_id": 44128440,
+      "include": "近3日竞店品牌浏览≥1",
+      "exclude": "近30日脱发白发、海外皮肤用药品类付款≥1",
+      "crowd_count": 5495.0,
+      "people": null,
+      "success": null,
+      "cost": null,
+      "hist_cvr": 0.008583690987124463,
+      "est_cvr": 0.006866952789699571,
+      "est_roi": 9.82272812091808,
+      "est_roi_unit": 9.82272812091808,
+      "ab": "无有效AB",
+      "reason": [
+        "该人群下竞店的平均转化率高于本店；竞店最高转化策略，予以推荐。"
+      ],
+      "analysis": "本店转化弱于竞店，存在借鉴补齐空间",
+      "tConv": 0.0005885382182005444,
+      "cConv": 0.0016355731892621981,
+      "own_share": 0.5929076158073803,
+      "est_gmv": null,
+      "est_conv_people": null
+    },
+    {
+      "pool": "拉新",
+      "tag3": "拉新-竞品摇摆-加购用户",
+      "category": "人有我无",
+      "display_category": "人有我无",
+      "action": "补齐投放",
+      "source": "竞店",
+      "crowd_id": 43986443,
+      "include": "近7日竞店品牌加购≥1",
+      "exclude": "近30日脱发白发、海外皮肤用药品类付款≥1",
+      "crowd_count": 2222.0,
+      "people": null,
+      "success": null,
+      "cost": null,
+      "hist_cvr": 0.007407407407407408,
+      "est_cvr": 0.0059259259259259265,
+      "est_roi": 8.476650563607086,
+      "est_roi_unit": 8.476650563607086,
+      "ab": "无有效AB",
+      "reason": [
+        "该人群属于人有我无，竞品已落地投放，且竞店投放转化率较高，本店暂未布局，补齐投放；该策略为竞店在此人群下的最优策略。"
+      ],
+      "analysis": "竞店转化率 0.74% 高于类目均值 0.12%，成效突出，人群存在增量空间",
+      "tConv": null,
+      "cConv": 0.007407407407407408,
+      "own_share": null,
+      "est_gmv": null,
+      "est_conv_people": null
+    },
+    {
+      "pool": "拉新",
+      "tag3": "拉新-品类摇摆-浏览用户",
+      "category": "基本持平",
+      "display_category": "基本持平",
+      "action": "保持投放",
+      "source": "本店",
+      "crowd_id": 36823130,
+      "include": "近180日本店付款≥1且≤1；近7日其他皮肤病、头皮屑、脱发白发品类加购≥1或近7日其他皮肤病、脱发白发、头皮屑品类浏览≥1",
+      "exclude": "近15日外呼/咚咚/短信已触达、近720日竞店付款≥1",
+      "crowd_count": 4921.0,
+      "people": null,
+      "success": null,
+      "cost": null,
+      "hist_cvr": 0.0005599104143337066,
+      "est_cvr": 0.0005599104143337066,
+      "est_roi": 0.8009153318077803,
+      "est_roi_unit": 0.8009153318077803,
+      "ab": "无有效AB",
+      "reason": [
+        "该人群属于基本持平，保持投放。本店在此人群下最优策略历史转化率达 0.06%，可直接沿用该策略。"
+      ],
+      "analysis": "本店与竞店整体转化率基本持平",
+      "tConv": 0.00021429336762027214,
+      "cConv": 0.00014601098002569793,
+      "own_share": 0.4070923841926197,
+      "est_gmv": null,
+      "est_conv_people": null
+    },
+    {
+      "pool": "拉新",
+      "tag3": "拉新-搜索词-竞品词搜索",
+      "category": "人有我无",
+      "display_category": "人有我无",
+      "action": "测试投放",
+      "source": "竞店",
+      "crowd_id": 39350942,
+      "include": "近7日搜索词(生发/脱发/米诺地尔/米诺)搜索≥5",
+      "exclude": "近7日外呼/咚咚/短信已触达、近30日脱发白发品类付款≥1",
+      "crowd_count": 24558.0,
+      "people": null,
+      "success": null,
+      "cost": null,
+      "hist_cvr": 0.003247863247863248,
+      "est_cvr": 0.0025982905982905985,
+      "est_roi": 3.71668524712003,
+      "est_roi_unit": 3.71668524712003,
+      "ab": "无有效AB",
+      "reason": [
+        "该人群属于人有我无，竞品已落地投放，本店暂未布局，可投放测试效果；该策略为竞店在此人群下的最优策略。若测试效果较佳，可投入更高预算，扩大该人群投放规模。"
+      ],
+      "analysis": "竞品已落地投放，人群具备测试价值（竞店转化率 0.03% 低于类目均值 0.12%）",
+      "tConv": null,
+      "cConv": 0.0003197953309881676,
+      "own_share": null,
+      "est_gmv": null,
+      "est_conv_people": null
+    },
+    {
+      "pool": "促转",
+      "tag3": "促转-品牌高潜-浏览用户",
+      "category": "人有我无",
+      "display_category": "人有我无",
+      "action": "补齐投放",
+      "source": "竞店",
+      "crowd_id": 35223255,
+      "include": "近30日关联品牌、竞店品牌浏览≥1且近30日本店品牌浏览≥1",
+      "exclude": "—",
+      "crowd_count": 20490.0,
+      "people": null,
+      "success": null,
+      "cost": null,
+      "hist_cvr": 0.006603773584905661,
+      "est_cvr": 0.005283018867924529,
+      "est_roi": 7.5570139458572605,
+      "est_roi_unit": 7.5570139458572605,
+      "ab": "无有效AB",
+      "reason": [
+        "该人群属于人有我无，竞品已落地投放，且竞店投放转化率较高，本店暂未布局，补齐投放；该策略为竞店在此人群下的最优策略。"
+      ],
+      "analysis": "竞店转化率 0.66% 高于类目均值 0.12%，成效突出，人群存在增量空间",
+      "tConv": null,
+      "cConv": 0.006603773584905661,
+      "own_share": null,
+      "est_gmv": null,
+      "est_conv_people": null
+    },
+    {
+      "pool": "促转",
+      "tag3": "促转-店铺高潜-浏览用户",
+      "category": "人无我有",
+      "display_category": "人无我有",
+      "action": "保持投放",
+      "source": "本店",
+      "crowd_id": 34936192,
+      "include": "近1日主推商品(sku)加购≥1或近1日主推商品(sku)浏览≥2",
+      "exclude": "近720日本店付款≥1、近15日外呼/咚咚/短信已触达",
+      "crowd_count": 1374.0,
+      "people": null,
+      "success": null,
+      "cost": null,
+      "hist_cvr": 0.026605504587155965,
+      "est_cvr": 0.026605504587155965,
+      "est_roi": 38.0574391703231,
+      "est_roi_unit": 38.0574391703231,
+      "ab": "无有效AB",
+      "reason": [
+        "该人群下本店最优策略转化率为2.66%，可选择沿用该策略。"
+      ],
+      "analysis": "竞店无对应数据，属本店独家资产",
+      "tConv": 0.006832857786454423,
+      "cConv": null,
+      "own_share": 1.0,
+      "est_gmv": null,
+      "est_conv_people": null
+    }
+  ],
+  "others": [],
+  "pools": [
+    {
+      "pool": "拉新",
+      "budget": 16000.0,
+      "people": null,
+      "est_cvr": null,
+      "est_roi": null,
+      "est_conv_people": null,
+      "est_gmv": null,
+      "used_cost": null,
+      "remaining": 16000.0,
+      "n_selected": 4
+    },
+    {
+      "pool": "促转",
+      "budget": 4000.0,
+      "people": null,
+      "est_cvr": null,
+      "est_roi": null,
+      "est_conv_people": null,
+      "est_gmv": null,
+      "used_cost": null,
+      "remaining": 4000.0,
+      "n_selected": 2
+    }
+  ],
+  "pack": {
+    "used_cost": null,
+    "budget": 20000.0,
+    "est_gmv": null,
+    "est_conv_people": null,
+    "est_roi": null,
+    "n_selected": 6,
+    "roi_note": "初版：人数/转化/roi 留空，待填写各策略可投人数后按预算切包"
+  }
+}
